@@ -29,18 +29,18 @@ export type NavItem = {
 
 export const PRIMARY_NAV: readonly NavItem[] = [
   { href: '/', label: 'Home', status: 'live' },
-  { href: '/how-it-works', label: 'How it works', status: 'planned' },
+  { href: '/how-it-works', label: 'How it works', status: 'live' },
   { href: '/your-pattern', label: 'Your pattern', status: 'live' },
-  { href: '/about', label: 'About KooS', status: 'planned' },
-  { href: '/research', label: 'Research', status: 'planned' },
+  { href: '/about', label: 'About KooS', status: 'live' },
+  { href: '/research', label: 'Research', status: 'live' },
 ]
 
 /** Secondary links. In the footer and the sitemap, not the header. */
 export const FOOTER_NAV: readonly NavItem[] = [
   { href: '/results', label: 'Research results', status: 'live' },
   { href: '/privacy', label: 'Privacy', status: 'live' },
-  { href: '/terms', label: 'Terms', status: 'planned' },
-  { href: '/contact', label: 'Contact', status: 'planned' },
+  { href: '/terms', label: 'Terms', status: 'live' },
+  { href: '/contact', label: 'Contact', status: 'live' },
 ]
 
 /** The entries that have a page behind them today. */
@@ -56,3 +56,25 @@ export const QUIZ_CTA = 'Discover your pattern'
 export const APP_SIGNIN = 'https://app.koos-ayo.com/signin'
 
 export const CONTACT_EMAIL = 'hello@koos-ayo.com'
+
+/**
+ * Routes that tell search engines to stay away.
+ *
+ * Two of them, for two different reasons. `/whatdoyouthink` is a research
+ * instrument: a stray search result would change who answers it, which is a
+ * sampling problem rather than a traffic one. `/privacy` is noindex because
+ * the notice it carries is for people who are already here.
+ *
+ * The sitemap reads this list so it cannot advertise a page that asks not to
+ * be indexed, which is the contradiction a crawler reports as an error. A
+ * test checks the list against the actual `robots` directive in each page, so
+ * the two cannot drift.
+ */
+export const NOINDEX_ROUTES: readonly string[] = ['/privacy', '/whatdoyouthink']
+
+/** Everything that should be in the sitemap: live, listed, and indexable. */
+export function indexableRoutes(): string[] {
+  return [...live(PRIMARY_NAV), ...live(FOOTER_NAV)]
+    .map((i) => i.href)
+    .filter((href) => !NOINDEX_ROUTES.includes(href))
+}

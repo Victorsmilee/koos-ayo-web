@@ -89,3 +89,35 @@ export function SectionTitle({
     </Tag>
   )
 }
+
+/**
+ * The top of a secondary page.
+ *
+ * Every page that is not the home page opens the same way: a label, a title,
+ * and one paragraph saying what the page is for. Writing that three different
+ * ways across five pages is how a site starts to feel like five sites, and it
+ * is the kind of inconsistency nobody can point at but everybody notices.
+ */
+export function PageIntro({
+  eyebrow,
+  title,
+  children,
+}: {
+  eyebrow: string
+  title: ReactNode
+  children?: ReactNode
+}) {
+  return (
+    <Section className="pb-4 pt-10 sm:pb-6 sm:pt-14 lg:pb-8 lg:pt-20">
+      <SectionEyebrow>{eyebrow}</SectionEyebrow>
+      <SectionTitle as="h1" className="max-w-4xl text-4xl sm:text-5xl">
+        {title}
+      </SectionTitle>
+      {children ? (
+        <Prose>
+          <p className="mt-5 text-lg text-ink">{children}</p>
+        </Prose>
+      ) : null}
+    </Section>
+  )
+}
