@@ -1,6 +1,8 @@
 # Photographs
 
-Empty on purpose. Nothing in here is committed yet.
+Five AI generated placeholders are committed here, and `src` is set on every
+entry. They are not licensed stock, and the Product Owner's decision stands:
+licensed photography replaces them before launch.
 
 `src/lib/photos.ts` lists every photograph the site expects, with the alt text
 that goes with it. While a file is missing, `<Figure>` draws a warm block
@@ -29,18 +31,14 @@ it cannot shrink a 6MB original below what the network has to carry once.
 
 ## The placeholders
 
-Generated on 9 Dec 2026 while the layout was being built, to be replaced with
-licensed photography. They are AI generated and are not licensed stock. They
-live in Canva rather than in this repository, because this session could not
-reach the Canva host to download the full resolution files:
+Generated on 9 Dec 2026 with Nano Banana 3 (`gemini-nano-banana-3`) from the
+prompts below, at 3:2 and 2K, then resized to 1600px wide and saved as JPG
+under 400KB each. They are AI generated and are not licensed stock, and they
+are placeholders until licensed photography replaces them.
 
-| Entry | Canva |
-| --- | --- |
-| `heroCouple` | https://www.canva.com/M/MAHdRP08d7c |
-| `listening` | https://www.canva.com/M/MAHdRhWvA7Y |
-| `walking` | https://www.canva.com/M/MAHdRuF7v10 |
-| `older` | https://www.canva.com/M/MAHdRjb_KAw |
-| `family` | https://www.canva.com/M/MAHdRq0oGqs |
+An earlier set was generated into Canva on the same day, before the files
+could be committed here. Those are superseded by the files in this directory
+and should not be used.
 
 ## The prompts
 

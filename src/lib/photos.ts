@@ -31,22 +31,27 @@ export type Photo = {
 
 export const PHOTOS = {
   heroCouple: {
+    src: '/photos/hero-couple.jpg',
     alt: 'A couple sitting close together on a sofa at home, talking and smiling.',
     subject: 'Couple at home, talking',
   },
   listening: {
+    src: '/photos/listening.jpg',
     alt: 'Two partners at a kitchen table in the evening, one listening closely to the other.',
     subject: 'One partner listening',
   },
   walking: {
+    src: '/photos/walking.jpg',
     alt: 'A couple laughing as they walk together along a tree lined street.',
     subject: 'Couple walking, laughing',
   },
   family: {
+    src: '/photos/family.jpg',
     alt: 'Two parents laughing with their young daughter in a bright kitchen.',
     subject: 'Parents and child, laughing',
   },
   older: {
+    src: '/photos/older.jpg',
     alt: 'An older couple sitting on their front steps, laughing quietly together.',
     subject: 'Older couple, front steps',
   },
