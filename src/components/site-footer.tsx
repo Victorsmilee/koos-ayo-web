@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import Wordmark from '@/components/wordmark'
-import { CONTACT_EMAIL, FOOTER_NAV, PRIMARY_NAV } from '@/lib/nav'
+import { CONTACT_EMAIL, FOOTER_NAV, PRIMARY_NAV, live } from '@/lib/nav'
 import { COPYRIGHT_HOLDER, OPERATOR_LINE } from '@/lib/operator'
 
 /**
@@ -30,7 +30,9 @@ export default function SiteFooter() {
           <nav aria-label="Footer">
             <h2 className="text-sm font-semibold text-ink">Explore</h2>
             <ul className="mt-3 space-y-2">
-              {PRIMARY_NAV.filter((i) => i.href !== '/').map((item) => (
+              {live(PRIMARY_NAV)
+                .filter((i) => i.href !== '/')
+                .map((item) => (
                 <li key={item.href}>
                   <Link
                     href={item.href}
@@ -46,7 +48,7 @@ export default function SiteFooter() {
           <nav aria-label="Legal and more">
             <h2 className="text-sm font-semibold text-ink">More</h2>
             <ul className="mt-3 space-y-2">
-              {FOOTER_NAV.map((item) => (
+              {live(FOOTER_NAV).map((item) => (
                 <li key={item.href}>
                   <Link
                     href={item.href}

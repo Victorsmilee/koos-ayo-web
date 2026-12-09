@@ -4,10 +4,12 @@ import type { ReactNode } from 'react'
 /**
  * The two buttons this site has.
  *
- * `primary` is the accent fill and there is **one per view**. The accent is
- * spent, not sprinkled: a page with it in six places has no focal point and
+ * `primary` is the accent fill and there is **one per screenful**. The accent
+ * is spent, not sprinkled: a view with it in six places has no focal point and
  * the reader has to decide what matters, which is the job the page was
- * supposed to do for them.
+ * supposed to do for them. A long page may carry it more than once, at the top
+ * and at the end, because by the time someone has scrolled past six sections
+ * the first button is no longer on screen to point at anything.
  *
  * `secondary` is an outline on the raised surface. It is the honest second
  * option, not a dimmer version of the first.
@@ -29,6 +31,19 @@ const tones = {
     'border border-line-strong bg-raised text-ink hover:border-accent hover:text-accent',
 } as const
 
+export type CTATone = keyof typeof tones
+
+/**
+ * The class list, on its own.
+ *
+ * `TrackedCTA` is a client component because it reports a click, and it must
+ * look identical to this one. Exporting the string is what stops the two
+ * drifting into two slightly different buttons.
+ */
+export function ctaClass(tone: CTATone = 'primary', className = '') {
+  return `${base} ${tones[tone]} ${className}`
+}
+
 export function CTA({
   href,
   children,
@@ -38,11 +53,11 @@ export function CTA({
 }: {
   href: string
   children: ReactNode
-  tone?: keyof typeof tones
+  tone?: CTATone
   className?: string
   external?: boolean
 }) {
-  const cls = `${base} ${tones[tone]} ${className}`
+  const cls = ctaClass(tone, className)
   if (external) {
     return (
       <a href={href} className={cls}>
