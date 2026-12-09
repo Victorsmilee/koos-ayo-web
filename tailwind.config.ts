@@ -28,7 +28,16 @@ export default {
       },
       fontFamily: {
         serif: ['var(--font-fraunces)', 'Georgia', 'serif'],
-        sans: ['var(--font-inter)', 'system-ui', 'sans-serif'],
+        sans: ['var(--font-montserrat)', 'system-ui', 'sans-serif'],
+        // The wordmark only. It is drawn against Inter's metrics and breaks
+        // without them; see docs/brand/logo/font-dependency-test.png.
+        mark: ['var(--font-inter)', 'system-ui', 'sans-serif'],
+      },
+      maxWidth: {
+        // Two caps on purpose: paragraph measure is a readability constraint,
+        // card layout is not, so a wide section and a narrow paragraph coexist.
+        content: '1440px',
+        prose: '640px',
       },
       borderRadius: { koos: '12px' },
       letterSpacing: { eyebrow: '0.08em' },

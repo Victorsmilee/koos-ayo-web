@@ -127,7 +127,7 @@ html {
 body {
   background-color: var(--koos-bg);
   color: var(--koos-ink);
-  font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
+  font-family: var(--font-montserrat), system-ui, -apple-system, sans-serif;
   font-synthesis-weight: none;
   line-height: 1.6;
   /* Mobile-first: a guaranteed gutter, and never a horizontal scrollbar. */

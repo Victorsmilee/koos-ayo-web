@@ -177,8 +177,10 @@ E2E specs that write to the database skip themselves when SUPABASE_URL is unset,
 so the UI suite still runs locally without credentials. CI supplies **staging**
 credentials. They must never see the production schema: these specs write rows.
 
-Locally the container has its own browser, so run e2e with
-`PLAYWRIGHT_CHROMIUM_PATH=/opt/pw-browsers/chromium-1194/chrome-linux/chrome`.
+Locally, just run `npm run e2e`. The config finds the container's own browser
+itself. It used to name `chromium-1194` here and in the config, and when the
+container was rebuilt with `chromium-1243` every spec failed with a path that
+read like a fact. A version number in a documented command expires.
 
 ## Nothing is hardcoded
 Product Owner rule, 23 Oct 2026. **Any value that must be hardcoded needs his

@@ -22,7 +22,7 @@ import SiteFooter from '@/components/site-footer'
 export default function HomePage() {
   return (
     <>
-      <SiteHeader wide badge="In development" />
+      <SiteHeader badge="In development" />
 
       <main id="main">
         {/* ---------------------------------------------------------------- */}

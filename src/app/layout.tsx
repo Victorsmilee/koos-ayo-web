@@ -1,11 +1,27 @@
 import type { Metadata, Viewport } from 'next'
-import { Fraunces, Inter } from 'next/font/google'
+import { Fraunces, Inter, Montserrat } from 'next/font/google'
 import { isNotProduction } from '@/lib/app-env'
 import './globals.css'
 
 // next/font self-hosts Inter at build time: no request to Google at runtime, no
 // third-party connection from a visitor's browser, no layout shift. One family
 // only, the serif was the main reason the pages read soft rather than sharp.
+/**
+ * Montserrat is the voice of the site: headings, navigation, buttons, body.
+ * Product Owner decision, 9 Dec 2026, replacing Inter in that role.
+ *
+ * INTER DOES NOT LEAVE. `wordmark.tsx` draws the logo as live <text>, and
+ * `docs/brand/logo/font-dependency-test.png` records what happens when the
+ * typeface it was drawn against is absent: the letters move, the geometry
+ * does not, and the word breaks. So Inter stays loaded for the mark alone.
+ * Remove it only by converting the wordmark to outlines first.
+ */
+const montserrat = Montserrat({
+  subsets: ['latin'],
+  variable: '--font-montserrat',
+  display: 'swap',
+})
+
 const inter = Inter({
   subsets: ['latin'],
   variable: '--font-inter',
@@ -72,7 +88,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     // suppressHydrationWarning: the script above sets data-theme on <html>
     // before React hydrates, so the server and client markup differ by design.
-    <html lang="en" className={`${inter.variable} ${fraunces.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${montserrat.variable} ${inter.variable} ${fraunces.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>

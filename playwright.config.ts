@@ -1,4 +1,24 @@
+import { existsSync, readdirSync } from 'node:fs'
+import { join } from 'node:path'
 import { defineConfig, devices } from '@playwright/test'
+
+/** The newest chromium this container happens to ship, or null. */
+function findContainerChromium(): string | null {
+  const root = '/opt/pw-browsers'
+  if (!existsSync(root)) return null
+  const builds = readdirSync(root)
+    .filter((d) => /^chromium-\d+$/.test(d))
+    .sort((a, b) => Number(b.split('-')[1]) - Number(a.split('-')[1]))
+  for (const build of builds) {
+    // The inner directory was renamed between builds: chrome-linux, then
+    // chrome-linux64. Try both rather than pin either.
+    for (const dir of ['chrome-linux64', 'chrome-linux']) {
+      const candidate = join(root, build, dir, 'chrome')
+      if (existsSync(candidate)) return candidate
+    }
+  }
+  return null
+}
 
 /**
  * The survey is answered on phones, so the phone viewport is a first-class run
@@ -21,12 +41,26 @@ export default defineConfig({
   reporter: process.env.CI ? [['github'], ['list']] : 'list',
   use: {
     baseURL: process.env.E2E_BASE_URL ?? 'http://127.0.0.1:3000',
-    // Use a browser that is already on the machine when one is provided.
-    // PLAYWRIGHT_CHROMIUM_PATH lets a container supply its own build instead of
-    // downloading one per run, which is what our dev container does.
-    launchOptions: process.env.PLAYWRIGHT_CHROMIUM_PATH
-      ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_PATH }
-      : {},
+    /*
+     * Use a browser that is already on the machine.
+     *
+     * PLAYWRIGHT_CHROMIUM_PATH still wins when it is set. When it is not, we
+     * LOOK for the container's build rather than requiring anyone to know the
+     * path, because the path carries a version number and the version changes
+     * when the container is rebuilt. It did: every spec failed with
+     * "executable doesn't exist at .../chromium-1194/..." on a machine that
+     * had chromium-1243 sitting next to it, and the dead path was written
+     * into CLAUDE.md where it read like a fact.
+     *
+     * Falling back to {} is deliberate: CI downloads its own browser, and
+     * there is nothing to find there.
+     */
+    launchOptions: (() => {
+      const explicit = process.env.PLAYWRIGHT_CHROMIUM_PATH
+      if (explicit) return { executablePath: explicit }
+      const found = findContainerChromium()
+      return found ? { executablePath: found } : {}
+    })(),
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },

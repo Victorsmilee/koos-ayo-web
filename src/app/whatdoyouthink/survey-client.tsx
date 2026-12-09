@@ -375,7 +375,7 @@ export default function SurveyClient({
 function Shell({ children }: { children: React.ReactNode }) {
   return (
     <>
-      <SiteHeader />
+      <SiteHeader sticky={false} />
       <main id="main" className="px-4 py-8 sm:px-6 sm:py-12">
         <div className="mx-auto max-w-2xl">{children}</div>
       </main>
