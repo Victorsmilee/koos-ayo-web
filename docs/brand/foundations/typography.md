@@ -1,8 +1,22 @@
 # Typography
 
-**Inter, everywhere.** Self-hosted by `next/font`, so no request reaches Google,
-no third-party connection is made from a visitor's browser, and there is no
-layout shift.
+**Montserrat, everywhere.** Product Owner decision, 9 Dec 2026. Self-hosted by
+`next/font`, so no request reaches Google, no third-party connection is made
+from a visitor's browser, and there is no layout shift.
+
+**Inter has not left, and must not.** `wordmark.tsx` draws the logo as live
+`<text>` against Inter's metrics, and `logo/font-dependency-test.png` records
+what happens without it: the letters move, the geometry does not, and the word
+breaks. Inter is still loaded, and the wordmark names it inline so no change to
+the body font can reach it. It is available as the `font-mark` utility and has
+no other use. Remove it only by converting the wordmark to outlines first.
+
+Fraunces is unchanged: headings and question text, nothing else.
+
+**What changed and why.** Inter was chosen for neutrality. The site is now a
+public brand rather than a survey, and Montserrat's wider forms and geometric
+capitals carry a heading at 48px in a way Inter does not. The trade is a
+slightly wider line at the same size, which the 640px prose cap absorbs.
 
 ## The scale
 

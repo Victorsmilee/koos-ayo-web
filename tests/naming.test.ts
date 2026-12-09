@@ -99,3 +99,82 @@ test('the sound is off until someone asks for it', () => {
   // very API that makes the file unnecessary.
   assert.ok(!/<audio[\s/>]/.test(code), 'no <audio> element on this route')
 })
+
+/* ---------------------------- the design foundation ----------------------- */
+
+test('Montserrat is the body font and Inter is kept for the mark alone', () => {
+  // The wordmark is drawn as live <text> against Inter's metrics. Without it
+  // the letters move, the geometry does not, and the word breaks; see
+  // docs/brand/logo/font-dependency-test.png.
+  const layout = readFileSync('src/app/layout.tsx', 'utf8')
+  const css = readFileSync('src/app/globals.css', 'utf8')
+  const mark = readFileSync('src/components/wordmark.tsx', 'utf8')
+
+  assert.ok(layout.includes('Montserrat'), 'Montserrat is not loaded')
+  assert.ok(layout.includes('Inter'), 'Inter must stay loaded for the wordmark')
+  assert.ok(
+    css.includes('--font-montserrat'),
+    'body still asks for a different family',
+  )
+  assert.ok(
+    mark.includes('--font-inter'),
+    'the wordmark must name Inter itself, so a body font change cannot reach it',
+  )
+})
+
+test('fonts are still self-hosted, so no request reaches Google', () => {
+  const layout = readFileSync('src/app/layout.tsx', 'utf8')
+  assert.ok(layout.includes("from 'next/font/google'"))
+  assert.ok(!layout.includes('fonts.googleapis.com'))
+  assert.ok(!layout.includes('fonts.gstatic.com'))
+})
+
+test('navigation is defined once, and the footer and header read it', () => {
+  // /results existed, was linked from the footer, and was missing from every
+  // written list of routes. One source stops that happening again.
+  const header = readFileSync('src/components/site-header.tsx', 'utf8')
+  const footer = readFileSync('src/components/site-footer.tsx', 'utf8')
+  for (const src of [header, footer]) {
+    assert.ok(src.includes("from '@/lib/nav'"), 'nav must come from lib/nav')
+  }
+  const nav = readFileSync('src/lib/nav.ts', 'utf8')
+  for (const href of ['/how-it-works', '/your-pattern', '/about', '/research']) {
+    assert.ok(nav.includes(href), `${href} missing from the nav source`)
+  }
+})
+
+test('the mobile menu is a real dialog, not a div with a z-index', () => {
+  // The browser then traps focus, closes on Escape, and makes the page behind
+  // it inert. Those are the three things a hand-rolled menu gets wrong.
+  const header = readFileSync('src/components/site-header.tsx', 'utf8')
+  const code = header.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1')
+  assert.ok(code.includes('<dialog'), 'the mobile menu must be a dialog element')
+  assert.ok(code.includes('showModal()'), 'open it modally or focus is not trapped')
+  assert.ok(/aria-expanded/.test(code), 'the toggle must report its state')
+})
+
+test('every photograph goes through Figure, which cannot be used without alt', () => {
+  const figure = readFileSync('src/components/ui/figure.tsx', 'utf8')
+  // Required in the type, not optional with a default.
+  assert.ok(/\n  alt: string\n/.test(figure), 'alt must be required')
+  assert.ok(figure.includes('sizes'), 'a phone must not be served a desktop file')
+  assert.ok(figure.includes('aspectRatio'), 'the box must exist before the bytes')
+  assert.ok(figure.includes("loading={priority ? undefined : 'lazy'}"))
+})
+
+test('the brand guide records both rule reversals', () => {
+  // A rule that changes without the guide changing is a rule the next person
+  // will apply from memory.
+  const type = readFileSync('docs/brand/foundations/typography.md', 'utf8')
+  const usage = readFileSync('docs/brand/foundations/usage.md', 'utf8')
+  assert.ok(type.includes('Montserrat'), 'typography guide still says Inter only')
+  assert.ok(
+    type.includes('font-dependency-test.png'),
+    'the guide must say why Inter stays',
+  )
+  assert.ok(usage.includes('9 Dec 2026'), 'the imagery reversal is undated')
+  assert.ok(
+    /nothing on the survey or quiz routes/i.test(usage),
+    'photography must still be kept off the question screens',
+  )
+})

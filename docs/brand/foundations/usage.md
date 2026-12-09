@@ -50,14 +50,39 @@ negative space is the Reaction Interrupt.
   `../logo/font-dependency-test.png`.
 
 ## Imagery
-**No stock photography of smiling couples.** It is the most clichéd move in this
-category, and it directly undercuts a product whose entire proposition is taking
-conflict seriously. A beaming pair on a beach says "we will make you happy";
-KOOS says "we will help you handle the hard bit."
+**Photography of real couples, from 9 Dec 2026.** Product Owner decision, and a
+reversal: this guide previously ruled photography out entirely. The argument
+against it was that a beaming pair on a beach says "we will make you happy"
+while KooS says "we will help you handle the hard bit." That argument still
+holds against *bad* photography. It does not hold against the category, and
+people connect to faces.
 
-Preferred: generous white space, the geometry of the marks themselves, and
-nothing on the survey route at all, illustration there competes with the
-questions.
+**What to use:**
 
-If photography becomes necessary later, the test is: **would someone mid-argument
-feel spoken to, or sold to?**
+- Real couples, warm and unposed. Black and white skin, and mixed couples,
+  across the set rather than one token frame.
+- With children and without. Not every relationship has them and not every
+  reader wants to be told theirs should.
+- A range of ages. The survey's respondents are not all twenty-five.
+- Quiet moments as well as happy ones. A couple talking, sitting together,
+  one listening. Joy is half the brand; the other half is the hard bit.
+
+**What to avoid:**
+
+- Anyone laughing directly at the camera. That is the stock cliché, and it is
+  the one thing that will make this look bought rather than chosen.
+- Perfect kitchens, white linen, soft focus everything. Aspirational staging
+  makes a reader mid-argument feel sold to.
+- Staged conflict. A posed row is worse than no picture.
+
+**The test is unchanged: would someone mid-argument feel spoken to, or sold
+to?** It now has to be passed by a photograph rather than avoided.
+
+**Still nothing on the survey or quiz routes.** Illustration and photography
+there compete with the question, which is the only thing on the screen that
+matters. The marks and white space carry those pages.
+
+**Every image goes through `<Figure>`.** It fixes the aspect ratio before the
+bytes arrive so nothing shifts, requires alt text in the type, passes `sizes`
+so a phone is not served a desktop file, and lazy-loads everything that is not
+above the fold.
