@@ -1,0 +1,55 @@
+/**
+ * The photographs the site uses, named in one place.
+ *
+ * WHY A MANIFEST RATHER THAN A PATH TYPED INTO EACH PAGE
+ * Alt text is the part that rots. A photograph gets swapped for a better one,
+ * the file keeps its name, and the alt text now describes a picture nobody can
+ * see any more. Keeping the file and its description in the same object makes
+ * replacing one without the other an obvious edit rather than an invisible
+ * one.
+ *
+ * THESE ARE PLACEHOLDERS. They were generated on 9 Dec 2026 to settle the
+ * layout, and the Product Owner's decision is that licensed photography
+ * replaces them before launch. Until a file exists in `public/photos/`, `src`
+ * stays undefined and `<Figure>` draws a warm block naming the subject, so the
+ * page is honest about the gap instead of shipping a broken image.
+ *
+ * TO PUT A REAL PHOTOGRAPH IN: drop the file into `public/photos/` under the
+ * name below, then set `src` on that entry. Nothing else changes.
+ *
+ * See `public/photos/README.md` for the Canva links to the generated versions.
+ */
+
+export type Photo = {
+  /** Set once the file is in `public/photos/`. */
+  src?: string
+  /** What someone who cannot see it needs to know. */
+  alt: string
+  /** Drawn on the placeholder while `src` is missing. */
+  subject: string
+}
+
+export const PHOTOS = {
+  heroCouple: {
+    alt: 'A couple sitting close together on a sofa at home, talking and smiling.',
+    subject: 'Couple at home, talking',
+  },
+  listening: {
+    alt: 'Two partners at a kitchen table in the evening, one listening closely to the other.',
+    subject: 'One partner listening',
+  },
+  walking: {
+    alt: 'A couple laughing as they walk together along a tree lined street.',
+    subject: 'Couple walking, laughing',
+  },
+  family: {
+    alt: 'Two parents laughing with their young daughter in a bright kitchen.',
+    subject: 'Parents and child, laughing',
+  },
+  older: {
+    alt: 'An older couple sitting on their front steps, laughing quietly together.',
+    subject: 'Older couple, front steps',
+  },
+} as const satisfies Record<string, Photo>
+
+export type PhotoId = keyof typeof PHOTOS

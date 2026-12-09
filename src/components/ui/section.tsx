@@ -31,7 +31,7 @@ export function Section({
     <section
       id={id}
       className={[
-        'px-4 py-12 sm:px-6 sm:py-16 lg:py-24',
+        'px-4 py-12 sm:px-6 sm:py-16 lg:px-10 lg:py-24',
         tone === 'surface' ? 'border-y border-line bg-surface' : '',
         className,
       ].join(' ')}

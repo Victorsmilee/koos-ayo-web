@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
-import { PRIMARY_NAV, QUIZ_CTA, QUIZ_HREF } from '@/lib/nav'
+import { PRIMARY_NAV, QUIZ_CTA, QUIZ_HREF, live } from '@/lib/nav'
 import ThemeToggle from './theme-toggle'
 import Wordmark from './wordmark'
 
@@ -78,7 +78,7 @@ export default function SiteHeader({
             and a horizontally scrolling nav is worse than a menu. */}
         <nav aria-label="Main" className="hidden lg:block">
           <ul className="flex items-center gap-7">
-            {PRIMARY_NAV.map((item) => {
+            {live(PRIMARY_NAV).map((item) => {
               const current = pathname === item.href
               return (
                 <li key={item.href}>
@@ -166,7 +166,7 @@ export default function SiteHeader({
 
           <nav aria-label="Menu" className="mt-6 flex-1 overflow-y-auto">
             <ul className="space-y-1">
-              {PRIMARY_NAV.map((item) => (
+              {live(PRIMARY_NAV).map((item) => (
                 <li key={item.href}>
                   <Link
                     href={item.href}
