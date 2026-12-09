@@ -22,8 +22,9 @@ export default function SiteFooter() {
           <div>
             <p className="font-serif text-xl text-ink">Together, with joy.</p>
             <p className="mt-3 max-w-prose text-sm text-muted">
-              KooS helps you notice the patterns in how you and your partner
-              handle the hard moments, and choose how you respond to them.
+              KooS is being built to help you notice the patterns in how you
+              and your partner handle the hard moments, and choose how you
+              respond to them.
             </p>
           </div>
 

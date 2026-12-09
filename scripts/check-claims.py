@@ -42,6 +42,26 @@ FEATURES = [
 # fine; "learns" is not.
 CLAIMS = r"\b(learns?|remembers?|tracks?|analyses|analyzes|detects?|predicts?|knows|understands|adapts?|personalises|personalizes)\b"
 
+# The product name as the SUBJECT of a capability verb.
+#
+# Added 9 Dec 2026. The guard only looked at sentences naming one of the six
+# experiences, so "KooS helps you pause before you react" sailed through and
+# sat in the site-wide meta description, which is the single most syndicated
+# sentence on the site.
+#
+# Why this is a tight pattern rather than "KooS" in the FEATURES list: the
+# sentence splitter sees a TSX file without punctuation as one long sentence,
+# and "KooS" appears in imports, package names and titles. The blunt version
+# flagged four files and none of them was a claim. This requires the verb to
+# follow the name directly, with at most an adverb between and no punctuation,
+# so "KooS helps you" is caught while "KooS: learn how your relationship
+# works" and "KooS is being built to help" are not.
+SUBJECT_CLAIM = (
+    r"\bKooS\s+(?:\w+ly\s+)?"
+    r"(?:helps?|coaches|guides?|teaches|shows|learns|remembers|tracks|knows|"
+    r"understands|analyses|analyzes|detects|predicts|adapts|fixes|solves)\b"
+)
+
 # Phrasings that make a sentence a plan rather than a claim.
 HEDGES = r"\b(will|planned|roadmap|is designed to|designed to|not yet|coming|when it|once it|intends?|aims? to|would)\b"
 
@@ -50,11 +70,45 @@ HEDGES = r"\b(will|planned|roadmap|is designed to|designed to|not yet|coming|whe
 # run of this guard flagged exactly that, which would have taught everyone to
 # ignore it. Note the curly apostrophe: the copy is HTML and uses &rsquo;,
 # which decodes to U+2019, so a straight-quote-only pattern misses "won't".
-NEGATED = (
-    r"\b(no|not|never|cannot|can't|can\u2019t|won't|won\u2019t|doesn't|doesn\u2019t|"
-    r"does not|will not|isn't|isn\u2019t|is not|without|neither|nor|avoid|refuses?)\b"
-    r"|&rsquo;t\b"
-)
+# A negation only counts when it is NEAR the thing it negates.
+#
+# This used to be "does a negation word appear anywhere in the sentence", and
+# on 9 Dec 2026 that was widened to include "nothing". Testing the widened
+# version with a deliberately false sentence showed the hole: "Relationship
+# Playbook learns what works for you and nothing wider" was waved through,
+# because the word "nothing" was in the sentence at all. A guard that can be
+# switched off by an unrelated clause is worse than no guard, because people
+# trust it.
+#
+# So the window is six words before the match. "it won't diagnose you" and
+# "Nothing on this site is a diagnosis of you" both pass. A claim with a
+# negation somewhere else in the sentence does not.
+NEGATIONS = {
+    "no", "not", "never", "nothing", "none", "nobody", "cannot", "without",
+    "neither", "nor", "avoid", "avoids", "refuse", "refuses", "isn", "doesn",
+    "won", "can", "don", "aren", "wasn",
+}
+
+# Words that only mean negation when an apostrophe-t follows, e.g. "can't".
+# Splitting on word characters turns "won't" into "won" and "t", so the stems
+# above are matched and "can" alone would be a false negative. Accepted: "can"
+# on its own before a claim verb is almost always "can learn", which is a
+# hedge anyway.
+
+NEGATION_WINDOW = 6
+
+
+def negated_near(sentence: str, start: int) -> bool:
+    """True when a negation sits within NEGATION_WINDOW words before `start`."""
+    before = re.findall(r"[\w\u2019']+", sentence[:start].lower())
+    for word in before[-NEGATION_WINDOW:]:
+        if word in NEGATIONS:
+            return True
+        # &rsquo;t and the straight-quote form, once the entity is split up.
+        if word.endswith("rsquo") or word == "t":
+            return True
+    return False
+
 
 FORBIDDEN = [
     # Absolute promises nobody can keep, in a category where a false promise
@@ -99,21 +153,35 @@ def main() -> int:
             rel = path.relative_to(ROOT)
 
             for sentence in sentences(code):
-                negated = re.search(NEGATED, sentence, re.I) is not None
-
                 for pattern, why in FORBIDDEN:
-                    if re.search(pattern, sentence, re.I) and not negated:
-                        problems.append(f"{rel}: {why}\n      {sentence[:110]}")
+                    for m in re.finditer(pattern, sentence, re.I):
+                        if not negated_near(sentence, m.start()):
+                            problems.append(f"{rel}: {why}\n      {sentence[:110]}")
+                            break
+
+                for m in re.finditer(SUBJECT_CLAIM, sentence):
+                    if negated_near(sentence, m.start()) or re.search(
+                        HEDGES, m.group(0), re.I
+                    ):
+                        continue
+                    problems.append(
+                        f"{rel}: KooS is the subject of a present-tense capability"
+                        f"\n      {m.group(0)}"
+                    )
+                    break
 
                 if not any(f in sentence for f in FEATURES):
                     continue
-                if re.search(HEDGES, sentence, re.I) or negated:
+                if re.search(HEDGES, sentence, re.I):
                     continue
-                if re.search(CLAIMS, sentence, re.I):
+                for m in re.finditer(CLAIMS, sentence, re.I):
+                    if negated_near(sentence, m.start()):
+                        continue
                     problems.append(
                         f"{rel}: present-tense capability claim for an unbuilt feature"
                         f"\n      {sentence[:110]}"
                     )
+                    break
 
     if problems:
         print(f"check-claims: {len(problems)} problem(s) in {checked} files\n")

@@ -51,11 +51,11 @@ export const metadata: Metadata = {
     template: '%s · KooS',
   },
   description:
-    'KooS helps you pause before you react, choose a better response, and learn over time what actually works in your relationship.',
+    'KooS is being built to help you pause before you react, choose a better response, and learn over time what actually works in your relationship.',
   openGraph: {
     title: 'KooS: learn how your relationship works',
     description:
-      'Pause before you react, choose a better response, and learn what actually works.',
+      'Pause before you react, choose a better response, and learn what actually works. In development.',
     url: siteUrl,
     siteName: 'KooS',
     type: 'website',

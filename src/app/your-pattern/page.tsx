@@ -23,6 +23,7 @@ import QuizClient from './quiz-client'
  */
 export const metadata: Metadata = {
   title: 'Your pattern',
+  alternates: { canonical: '/your-pattern' },
   description:
     'Eight questions about what happens when you disagree, and the one thing most likely to change how the next one goes.',
   openGraph: {
