@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next'
 import { Fraunces, Inter, Montserrat } from 'next/font/google'
 import { isNotProduction } from '@/lib/app-env'
+import SiteAnalytics from '@/components/analytics'
 import './globals.css'
 
 // next/font self-hosts Inter at build time: no request to Google at runtime, no
@@ -96,6 +97,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <a href="#main" className="koos-skip">
           Skip to content
         </a>
+        {/* Everywhere except /whatdoyouthink. See the component for why. */}
+        <SiteAnalytics />
         {showEnvBanner && (
           <div
             role="status"
