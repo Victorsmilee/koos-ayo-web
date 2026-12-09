@@ -347,6 +347,45 @@ export default function PrivacyPage() {
           </p>
         </Block>
 
+        <Block title="Measuring how the site is used">
+          <p>
+            Everywhere except the research survey, we count page views and a
+            short list of actions: a button clicked, the quiz started, the quiz
+            finished, the point someone stopped. It tells us which parts of the
+            site work and which are confusing.
+          </p>
+          <p className="mt-3">
+            <strong className="font-semibold text-ink">
+              It never includes an answer.
+            </strong>{' '}
+            Not which option you chose, not the result you were shown, not your
+            email address. The furthest it goes is a question number, so we can
+            see that people tend to stop at question seven. That says nothing
+            about you.
+          </p>
+          <p className="mt-3">
+            <strong className="font-semibold text-ink">
+              No cookie, and no new company.
+            </strong>{' '}
+            It is provided by Vercel, who already run this site and are already
+            named below. There is no advertising network, no tracking pixel and
+            nothing shared with anyone else.
+          </p>
+          <p className="mt-3">
+            <strong className="font-semibold text-ink">
+              The research survey is excluded entirely.
+            </strong>{' '}
+            Its own section above says it carries one strictly necessary cookie
+            and no analytics, and that is still true.
+          </p>
+          <p className="mt-3">
+            We also show some visitors a different version of the home page, to
+            learn which wording helps people more. The only thing recorded is
+            which version you saw, one of two letters. The questions, the
+            result and this notice are never varied.
+          </p>
+        </Block>
+
         <Block title="Changes">
           <p>
             If we change this notice we will update this page. The research survey itself

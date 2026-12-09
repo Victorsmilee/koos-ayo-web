@@ -64,7 +64,16 @@ const COOKIE_MAX_AGE_SECONDS = 60 * 60 * 24 * 30
  */
 const answersSchema = z.record(z.string(), z.array(z.string()))
 
+/** One of two letters, or nothing. Anything else is dropped, not stored. */
+const variantSchema = z.enum(['a', 'b']).optional()
+
 const payloadSchema = z.object({
+  /**
+   * Which homepage variant sent them here. Recorded so completion can be
+   * compared per variant in SQL, on any Vercel plan, next to the answers it
+   * describes rather than only in a dashboard.
+   */
+  variant: variantSchema,
   answers: answersSchema,
   // The longest path either branch can produce. The solo path is shorter, so
   // the main one sets the ceiling.
@@ -111,7 +120,7 @@ export async function saveProgress(input: unknown): Promise<QuizResult> {
   const parsed = payloadSchema.safeParse(input)
   if (!parsed.success) return { ok: false, message: GENERIC_ERROR }
 
-  const { answers, questionIndex, honeypot } = parsed.data
+  const { answers, questionIndex, honeypot, variant } = parsed.data
   // Bot: answer as though it worked, write nothing.
   if (honeypot && honeypot.trim().length > 0) return { ok: true }
 
@@ -148,6 +157,9 @@ export async function saveProgress(input: unknown): Promise<QuizResult> {
       quiz_version: QUIZ_VERSION,
       answers: payload,
       last_question: questionIndex,
+      // Written once, on the row's first save. An update would let a variant
+      // change mid-quiz and put one person on both sides of the test.
+      variant: variant ?? null,
     })
     if (error) {
       logSaveFailure('quiz-start', error)
