@@ -70,13 +70,39 @@ The icons were never affected, pure geometry, no text.
 ## Regenerating the outlined files
 
 ```bash
+npm run build                       # self-hosts Inter under .next/static/media
 pip install fonttools brotli
-npm pack @fontsource/inter          # gives files/inter-latin-700-normal.woff2
-python3 scripts/outline-wordmark.py <path-to>/inter-latin-700-normal.woff2
+python3 scripts/outline-wordmark.py "$(python3 - <<'PY'
+import glob
+from fontTools.ttLib import TTFont
+for f in glob.glob('.next/static/media/*.woff2'):
+    t = TTFont(f, lazy=True)
+    if t['name'].getDebugName(4) == 'Inter Bold' and all(
+        ord(c) in t.getBestCmap() for c in 'KSAY'):
+        print(f); break
+PY
+)"
 ```
 
 Edit the live-text `.svg`, then re-run. Never hand-edit an `.outlined.svg`, it
 is generated, and your change will be overwritten.
+
+**Use the Inter the site actually serves**, the one `next/font` writes into
+`.next/static/media`, not a separately downloaded copy. Inter's metrics have
+moved between releases, and outlining against a different build gives letters
+that are subtly the wrong width in a file whose whole purpose is to be correct
+where the font is absent.
+
+**The script applies the font's kerning.** It did not until 10 Dec 2026, and
+Inter Bold kerns A against Y by -161 units, which is the one pair this wordmark
+is built on. Every outlined file produced before that date drew the Y about
+3.5px right of where the browser draws it. If a future font reports no kerning
+at all, the script now refuses to run rather than quietly repeat that.
+
+`tests/wordmark.test.ts` fails the build if an `.outlined.svg` and
+`src/components/wordmark.tsx` disagree on the viewBox, the circles or the joy
+rays. That guard exists because the outlined files sat on stale geometry
+through two wordmark changes and nothing noticed.
 
 ## Colour
 Every mark uses `currentColor` and the theme's CSS custom properties, so it

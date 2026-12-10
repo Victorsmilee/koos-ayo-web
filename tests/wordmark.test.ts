@@ -1,0 +1,71 @@
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { test } from 'node:test'
+
+/**
+ * The outlined logo files must carry the same geometry as the component.
+ *
+ * `src/components/wordmark.tsx` draws the mark with live <text>, pinned to
+ * Inter. `docs/brand/logo/*.outlined.svg` draw the same mark with the letters
+ * converted to paths, for anywhere Inter is not installed: a print shop, a
+ * partner's deck, a PDF.
+ *
+ * They are two copies of one drawing, and copies drift. These did. The wordmark
+ * was tightened twice, on 9 and 10 Dec 2026, and both times the outlined files
+ * were left on the old coordinates, so the brand folder quietly held a logo the
+ * site had stopped using. Nothing failed, because nothing was looking.
+ *
+ * This looks. It compares the numbers that define the mark rather than the
+ * whole file, because the letterforms legitimately differ: one is text, the
+ * other is paths.
+ */
+const component = readFileSync('src/components/wordmark.tsx', 'utf8')
+const short = readFileSync('docs/brand/logo/06-wordmark-koos-short.outlined.svg', 'utf8')
+const full = readFileSync('docs/brand/logo/07-wordmark-koos-ayo-joy.outlined.svg', 'utf8')
+
+/** Every `cx="..." cy="..." r="..."` triple, in document order. */
+function circles(src: string): string[] {
+  return [...src.matchAll(/cx="([\d.]+)"\s+cy="([\d.]+)"\s+r="([\d.]+)"/g)].map(
+    (m) => `${m[1]},${m[2]},${m[3]}`,
+  )
+}
+
+/** Every `d="M..."` ray path, in document order. */
+function rays(src: string): string[] {
+  return [...src.matchAll(/d="(M[\d.]+ [\d.]+L[\d.]+ [\d.]+)"/g)].map((m) => m[1])
+}
+
+test('the outlined wordmarks carry the component viewBox', () => {
+  const vbs = [...component.matchAll(/'0 0 (\d+) 64'/g)].map((m) => m[1])
+  assert.equal(vbs.length, 2, 'expected the short and full viewBox in the component')
+  const [fullVb, shortVb] = vbs // short ? full-short : full-long, in that order
+  assert.ok(
+    short.includes(`viewBox="0 0 ${fullVb} 64"`),
+    `06 outlined is not on viewBox ${fullVb}`,
+  )
+  assert.ok(
+    full.includes(`viewBox="0 0 ${shortVb} 64"`),
+    `07 outlined is not on viewBox ${shortVb}`,
+  )
+})
+
+test('the outlined wordmarks carry the component circle geometry', () => {
+  const want = circles(component)
+  assert.ok(want.length >= 4, 'found no circles in the component; the guard is not reading it')
+  // The short file holds the KOOS circles: the lens clip and the two rings.
+  for (const c of circles(short)) {
+    assert.ok(want.includes(c), `06 outlined has a circle at ${c} that the component does not`)
+  }
+  // The full file holds those plus the AYO O.
+  assert.deepEqual(
+    circles(full),
+    want,
+    'the outlined wordmark and the component disagree on circle geometry',
+  )
+})
+
+test('the outlined wordmark carries the component joy rays', () => {
+  const want = rays(component)
+  assert.equal(want.length, 6, 'expected six joy rays in the component')
+  assert.deepEqual(rays(full), want, 'the joy rays have drifted from the component')
+})
