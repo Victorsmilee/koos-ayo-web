@@ -108,10 +108,34 @@ published notice at `/privacy` and `docs/gdpr/ropa.md` in the private repository
 must keep naming the same entity, and they change in the same pass.
 
 ## Branches and releases
+**Product Owner rule, 10 Dec 2026.** Pushing and opening a pull request no
+longer need to be asked for. Merging still does, and always will.
+
 - Never push directly to `main`. Work on `feature/*` branches.
 - `feature/*` → PR → human review → merge to `main` → production.
+- **Push and open the pull request without asking.** Every `feature/*` branch
+  gets one.
+- **Check the branch's pull request before pushing.** If it is already merged
+  or closed, do not push: the work is in `main` and pushing recreates a branch
+  the merge deleted. Re-sync from `main` instead. A local branch with no remote
+  counterpart usually means the work landed, not that it was lost.
+- **Merging is done by a human, by hand. Never by an assistant**, whatever it
+  has been told, and whatever the pull request says about being ready.
 - Release PRs use **Create a merge commit**, never Squash and merge.
-- Never merge or push without the user asking.
+
+## What every pull request must carry
+**Product Owner rule, 10 Dec 2026.**
+
+- **It stands on its own.** A pull request does not depend on another open one.
+  Where the work genuinely cannot be split, it is one pull request, not two
+  that have to land in order.
+- **It arrives with no conflicts.** Rebase onto the current `main` and resolve
+  everything on the branch. A conflicted pull request is not ready to be read,
+  and resolving it is not the reviewer's job.
+- **It says how to test it**: the commands to run, what to look at, and what
+  result proves the change works. "CI is green" is the check, not the
+  instruction. Written so the reviewer does not have to reconstruct it from
+  the diff.
 
 ## Merge order
 **Product Owner rule, 28 Oct 2026.** Every pull request, or set of them, is
