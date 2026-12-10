@@ -1,25 +1,17 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import SiteFooter from '@/components/site-footer'
+import JsonLd from '@/components/json-ld'
+import ThemeToggle from '@/components/theme-toggle'
 import Wordmark from '@/components/wordmark'
+import { quizPageSchema } from '@/lib/schema'
 import QuizClient from './quiz-client'
 
 /**
  * The onboarding quiz, at /your-pattern.
  *
- * The route is part of the product, not decoration. An advertisement points
- * here, so the slug is what carries any search value: "your pattern" is close
- * to what people actually type when the same argument keeps coming back, and
- * it is specific enough not to be one of ten thousand pages called /quiz.
- *
- * Indexed, unlike the survey. /whatdoyouthink is noindex because it is a
- * research instrument and a stray search result would skew who answers it.
- * This is a landing page and wants to be found.
- *
- * No analytics, no pixel, no third-party script. The survey found that data
- * security and privacy were respondents' first and second objections, and
- * roughly half said a privacy concern would make them stop using a product
- * like this. A tracking pixel on the page where we ask how someone argues
- * would be the cheapest possible way to prove them right.
+ * No analytics, no pixel, no third-party script. Focused top bar carries only
+ * the wordmark and theme control so nothing competes with the questions.
  */
 export const metadata: Metadata = {
   title: 'Your pattern',
@@ -30,18 +22,31 @@ export const metadata: Metadata = {
     title: 'Your pattern, in eight questions',
     description:
       'Two minutes. At the end, the one thing most likely to change how your next disagreement goes.',
+    url: '/your-pattern',
     type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Your pattern, in eight questions',
+    description:
+      'Two minutes. At the end, the one thing most likely to change how your next disagreement goes.',
   },
 }
 
 export default function YourPattern() {
   return (
     <>
-      <header className="border-b border-line px-4 py-4 sm:px-6">
-        <div className="mx-auto flex max-w-5xl justify-center sm:justify-start">
-          <a href="/" aria-label="KooS home">
-            <Wordmark width="140px" />
-          </a>
+      <JsonLd data={quizPageSchema()} />
+      <header className="border-b border-line/70 bg-bg/85 px-4 py-3.5 backdrop-blur-md sm:px-6 lg:px-10">
+        <div className="mx-auto flex max-w-content items-center justify-between gap-4">
+          <Link
+            href="/"
+            aria-label="KooS home"
+            className="inline-flex shrink-0 items-center text-ink no-underline transition-opacity hover:opacity-85"
+          >
+            <Wordmark width="136px" />
+          </Link>
+          <ThemeToggle />
         </div>
       </header>
 

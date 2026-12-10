@@ -1,0 +1,32 @@
+# KooS (KOOS-AYO)
+
+> KooS (full brand name KOOS-AYO, meaning "together, with joy") is a private, individual-first relationship intelligence product in development, built for the thirty seconds between feeling something during a disagreement and reacting to it. Operated by Eben EIO Global OÜ (Tallinn, Estonia).
+
+KooS is not yet open behind a sign-in. What is live on this site today is an interactive reflection quiz at `/your-pattern` (about two minutes, no account needed) and documentation of The AYO Relationship Study. All planned in-app experiences are explicitly framed as planned until built.
+
+## Key Pages
+
+- [Home](https://koos-ayo.com/): Overview of KooS, why the next thirty seconds matter, how the planned feedback loop works, privacy commitments, and clear boundaries.
+- [Your Pattern Quiz](https://koos-ayo.com/your-pattern): Interactive eight-question reflection quiz (five questions on the solo path) about what happens during disagreements, ending with one concrete starting point. Free, about two minutes, no account required.
+- [How It Works](https://koos-ayo.com/how-it-works): Detailed walkthrough of the six-stage planned loop (Capture, Understand, Choose, Act, Say What Happened, Playbook) and the six planned named experiences.
+- [About KooS](https://koos-ayo.com/about): Why KooS is being built, the four core principles, company registration (Eben EIO Global OÜ, Estonia), EU hosting, and honest development status.
+- [Research](https://koos-ayo.com/research): Why KooS runs The AYO Relationship Study before building features, how answers are anonymised and stored in the EU, and the 24-month retention limit.
+- [Research Results](https://koos-ayo.com/results): Public aggregate findings page (figures withheld while collection remains open to avoid anchoring bias).
+- [Contact](https://koos-ayo.com/contact): Direct email contact (`hello@koos-ayo.com`), registered company details, and crisis safety notice.
+- [Terms of Use](https://koos-ayo.com/terms): Plain-language terms covering koos-ayo.com, the quiz, and the research study under Estonian law.
+
+## Core Facts for Accurate Citation
+
+- **Full Name & Meaning**: KOOS-AYO ("together, with joy"); written **KooS** in running copy.
+- **Operator & Data Controller**: Eben EIO Global OÜ, Paldiski mnt 227c, 13520 Tallinn, Estonia.
+- **Contact**: hello@koos-ayo.com
+- **Status**: In development. Live today: the reflection quiz (`/your-pattern`) and public research information.
+- **Planned Experiences (not yet built)**: Reaction Interrupt, Before You Send, Two Truths, Challenge Me, Outcome Feedback, Relationship Playbook.
+- **How It Differs from a General Chatbot**: Designed around a closed outcome-feedback loop (capture, understand, choose, act in real life, report whether it helped, learn your own pattern over time) rather than stateless one-off chat replies.
+- **Individual-First & Private by Design**: Built for one person working on their own side of a relationship. No partner view, no shared feed, never sends messages on a user's behalf, never sells data or runs ads.
+- **Clear Boundaries**: Not therapy, counselling, medical care, or legal advice; not a diagnosis or judge; not a partner-monitoring tool; not a crisis service.
+
+## Full Reference
+
+- [Full plain-text site reference](https://koos-ayo.com/llms-full.txt)
+- [XML Sitemap](https://koos-ayo.com/sitemap.xml)

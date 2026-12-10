@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import SiteHeader from '@/components/site-header'
 import SiteFooter from '@/components/site-footer'
+import JsonLd from '@/components/json-ld'
 import { PageIntro, Section } from '@/components/ui/section'
 import { CONTACT_EMAIL } from '@/lib/nav'
 import {
@@ -10,6 +11,7 @@ import {
   OPERATOR_COUNTRY,
   OPERATOR_NAME,
 } from '@/lib/operator'
+import { termsPageSchema } from '@/lib/schema'
 
 /**
  * Terms of use, version 1.
@@ -41,13 +43,20 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'Terms of use',
     description: 'The terms that apply to using koos-ayo.com.',
+    url: '/terms',
     type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Terms of use',
+    description: 'The terms that apply to using koos-ayo.com.',
   },
 }
 
 export default function Terms() {
   return (
     <>
+      <JsonLd data={termsPageSchema()} />
       <SiteHeader />
 
       <main id="main">

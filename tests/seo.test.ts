@@ -88,9 +88,50 @@ test('every indexable page sets its own canonical and description', () => {
       assert.equal(prev, undefined, `${route} reuses the description from ${prev}`)
       seen.set(match[1], route)
     }
-    // /results predates this rule and is generated; it is allowed to inherit.
-    if (route !== '/results') {
-      assert.ok(canonical, `${route} has no canonical URL`)
+    assert.ok(canonical, `${route} has no canonical URL`)
+  }
+})
+
+test('llms.txt and llms-full.txt exist and never advertise noindex routes', () => {
+  for (const file of ['public/llms.txt', 'public/llms-full.txt']) {
+    assert.ok(existsSync(file), `${file} is missing`)
+    const text = readFileSync(file, 'utf8')
+    assert.ok(text.includes('https://koos-ayo.com'), `${file} missing canonical domain`)
+    for (const hidden of NOINDEX_ROUTES) {
+      assert.ok(
+        !text.includes(`https://koos-ayo.com${hidden}`),
+        `${file} leaks noindex route ${hidden}`,
+      )
     }
+  }
+})
+
+test('robots.ts welcomes AI search bots while blocking noindex routes', () => {
+  const robotsSrc = readFileSync('src/app/robots.ts', 'utf8')
+  const siteSrc = readFileSync('src/lib/site.ts', 'utf8')
+  assert.ok(robotsSrc.includes('AI_SEARCH_BOTS'), 'robots.ts does not configure AI search bots')
+  assert.ok(robotsSrc.includes('NOINDEX_ROUTES'), 'robots.ts must derive disallow from NOINDEX_ROUTES')
+  assert.ok(robotsSrc.includes('/llms.txt'), 'robots.ts should explicitly allow /llms.txt')
+  for (const bot of ['OAI-SearchBot', 'PerplexityBot', 'Claude-SearchBot', 'Google-Extended']) {
+    assert.ok(siteSrc.includes(bot), `${bot} missing from AI_SEARCH_BOTS`)
+  }
+})
+
+test('Schema.org structured data, manifest, and dynamic share cards are wired', () => {
+  assert.ok(existsSync('src/app/opengraph-image.tsx'), 'missing opengraph-image.tsx')
+  assert.ok(existsSync('src/app/twitter-image.tsx'), 'missing twitter-image.tsx')
+  assert.ok(existsSync('src/app/manifest.ts'), 'missing manifest.ts')
+  assert.ok(existsSync('src/components/json-ld.tsx'), 'missing json-ld.tsx')
+
+  const layout = readFileSync('src/app/layout.tsx', 'utf8')
+  assert.ok(layout.includes('siteGraphSchema'), 'root layout missing site-wide JSON-LD graph')
+  assert.ok(layout.includes('/llms.txt'), 'root layout missing llms.txt alternate link')
+  assert.ok(layout.includes('summary_large_image'), 'root layout missing Twitter summary_large_image card')
+
+  for (const route of indexableRoutes()) {
+    const page = all.find((p) => p.route === route)
+    if (!page) continue
+    const src = readFileSync(page.file, 'utf8')
+    assert.ok(src.includes('JsonLd'), `${route} does not render Schema.org JSON-LD`)
   }
 })

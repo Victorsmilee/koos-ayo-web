@@ -2,28 +2,15 @@
 
 import Link from 'next/link'
 import type { ReactNode } from 'react'
-import { ctaClass, type CTATone } from './ui/button'
+import { ButtonArrow, ctaClass, type CTATone } from './ui/button'
 import { homeCtaClicked } from '@/lib/events'
 import type { VariantId } from '@/lib/experiments'
 
 /**
  * A call to action that reports that it was clicked.
  *
- * WHY THIS IS SEPARATE FROM <CTA>
- * The homepage is a server component so the split test variant is decided
- * before anything reaches the browser, which is what stops the headline
- * flickering from one version to the other on load. Only the buttons need to
- * run in the browser, so only the buttons are a client component.
- *
- * WHAT IT SENDS
- * The variant letter and the placement, nothing else. There is no person in
- * that, and `lib/events.ts` is the only file allowed to call the analytics
- * library at all.
- *
- * The click is reported and then the navigation happens as normal. It is not
- * awaited: a button that waits for an analytics request before moving is a
- * button that feels broken on a slow connection, and a lost event matters far
- * less than a lost visitor.
+ * Shares the exact styling and directional affordance of `<CTA>` so tracked
+ * and untracked actions stay visually identical across the site.
  */
 export default function TrackedCTA({
   href,
@@ -32,6 +19,7 @@ export default function TrackedCTA({
   placement,
   tone = 'primary',
   className = '',
+  arrow,
 }: {
   href: string
   children: ReactNode
@@ -40,14 +28,17 @@ export default function TrackedCTA({
   placement: string
   tone?: CTATone
   className?: string
+  arrow?: boolean
 }) {
+  const showArrow = arrow ?? tone === 'primary'
   return (
     <Link
       href={href}
       className={ctaClass(tone, className)}
       onClick={() => homeCtaClicked(variant, placement)}
     >
-      {children}
+      <span>{children}</span>
+      {showArrow && <ButtonArrow />}
     </Link>
   )
 }

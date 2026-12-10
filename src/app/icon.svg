@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <style>
-    .m { stroke: #2F6F6B; }
-    @media (prefers-color-scheme: dark) { .m { stroke: #5FA8A2; } }
+    .m { stroke: #6B4EA8; }
+    @media (prefers-color-scheme: dark) { .m { stroke: #B49BE4; } }
   </style>
   <mask id="cut">
     <rect width="64" height="64" fill="#fff"/>

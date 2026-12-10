@@ -1,0 +1,67 @@
+# KooS (KOOS-AYO) - Full Public Reference
+
+Canonical domain: https://koos-ayo.com
+Brand name in copy: KooS
+Full wordmark: KOOS-AYO ("together, with joy")
+Operator & Data Controller: Eben EIO Global OÜ, Paldiski mnt 227c, 13520 Tallinn, Estonia
+Contact email: hello@koos-ayo.com
+Infrastructure: Web functions executed in Frankfurt, Germany (Vercel); database hosted in the European Union (Supabase).
+
+---
+
+## 1. What KooS Is
+
+KooS is a private relationship intelligence product currently in development for the moment a misunderstanding or argument starts. Most people do not lack general relationship advice; they lack calm, practical support at nine on a Tuesday evening in the half minute between feeling something intensely and reacting in a way that makes things worse.
+
+KooS is designed as a togetherness product that takes conflict seriously, built for one person working on their own side of a relationship. It does not require a partner to join, download an app, or view any shared feed.
+
+## 2. What Exists Live Today
+
+There is no sign-in product open yet. What exists on koos-ayo.com today is:
+
+1. **Your Pattern Quiz** (https://koos-ayo.com/your-pattern): A free, two-minute interactive reflection quiz (eight questions for people currently in a relationship, or a tailored five-question past-pattern path for people who are single, separated, or divorced). No account or email is required to view the result. It points to one concrete starting area rather than assigning a score or clinical label.
+2. **The AYO Relationship Study Overview & Results** (https://koos-ayo.com/research and https://koos-ayo.com/results): Public documentation of why KooS is researching real relationship conflict before deciding what to build first, plus the public aggregate results page (which withholds figures until collection closes so early aggregates do not bias later respondents).
+
+## 3. The Planned Six-Stage Loop (In Development)
+
+Everything listed below is planned and not yet built:
+
+1. **Something happened**: Capture the moment briefly while it is fresh: what happened, what you feel, and what you are tempted to do.
+2. **Understand it**: Separate feeling, fact, and story. Planned experiences: **Two Truths** (holding your perspective and your partner's possible perspective simultaneously) and **Challenge Me** (opt-in respectful pushback on your interpretation).
+3. **Choose a response**: Pick from six directions (pause, calm, curious, constructive, repair, or hold a boundary) with editable phrasing. Planned experience: **Reaction Interrupt** (a brief pause before reacting).
+4. **Act in real life**: You act, never the app. Planned experience: **Before You Send** (reading back how a draft message might land in tone before you choose whether to send it). KooS never sends messages or contacts anyone on a user's behalf.
+5. **Say what happened**: Planned experience: **Outcome Feedback** (one-tap follow-up later: better, the same, or worse).
+6. **It gets more useful**: Planned experience: **Relationship Playbook** (a private, editable, deletable record of approaches that have actually worked in your own situation, never a score or a profile of your partner).
+
+## 4. How KooS Differs from General AI Chatbots and Couples Apps
+
+- **General AI chatbots**: Ask, then answer. Stateless across weeks and never checks whether its advice actually helped in real life.
+- **Couples apps**: Typically focus on shared prompts, activities, and both partners participating from day one.
+- **KooS (planned)**: Experience, understand, choose, act, measure, learn, improve. Works for one person privately and closes the feedback loop on whether a response helped.
+
+## 5. Privacy & Data Principles
+
+- Private by default: no partner view, no shared feed, no social graph.
+- Quiz answers on `/your-pattern` are stored without a name or email address, and the quiz route runs zero analytics, zero advertising pixels, and zero third-party tracking scripts.
+- Survey answers and optional follow-up emails are stored in separate database tables with nothing linking them, kept in the European Union, and deleted after 24 months.
+- Data is never sold, never used for advertising, and never used to train public AI models.
+
+## 6. Clear Boundaries (What KooS Is Not)
+
+- **Not therapy or counselling**: Not clinical care, medical care, or legal advice, and not a substitute for professional help.
+- **Not a judge or diagnostic tool**: Never diagnoses a user or partner and never decides who was right.
+- **Not a monitoring tool**: Never helps track, test, or control a partner.
+- **Not automatic**: Never sends a message or takes an action on a user's behalf.
+- **Not a guarantee**: No app can guarantee a relationship outcome.
+- **Not a crisis service**: Anyone in immediate danger or experiencing abuse should contact local emergency services or a domestic abuse helpline.
+
+## 7. Indexable Public URLs
+
+- https://koos-ayo.com/
+- https://koos-ayo.com/your-pattern
+- https://koos-ayo.com/how-it-works
+- https://koos-ayo.com/about
+- https://koos-ayo.com/research
+- https://koos-ayo.com/results
+- https://koos-ayo.com/contact
+- https://koos-ayo.com/terms

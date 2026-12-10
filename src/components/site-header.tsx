@@ -4,35 +4,28 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 import { PRIMARY_NAV, QUIZ_CTA, QUIZ_HREF, live } from '@/lib/nav'
+import { ButtonArrow } from './ui/button'
 import ThemeToggle from './theme-toggle'
 import Wordmark from './wordmark'
 
 /**
  * One header for every page.
  *
- * THE MOBILE MENU IS A <dialog>, not a div with a z-index. The browser then
- * does the three things a hand-rolled menu almost always gets wrong: it traps
- * focus inside, it closes on Escape, and it makes everything behind it inert
- * so a screen reader cannot wander into the page underneath while the menu is
- * open.
+ * Strictly three zones: Wordmark, single-line navigation links, primary action
+ * (plus the quiet theme toggle). No header pills or status badges attached to
+ * the brand lockup.
  *
- * It compacts on scroll rather than hiding. A header that disappears and
- * reappears is the single most common way a sticky bar becomes annoying on a
- * phone, and the quiz button is the thing we least want to take away.
+ * The mobile menu uses a native <dialog> via showModal() so focus trapping,
+ * Escape-to-close, and inert background handling come straight from the browser.
  */
 export default function SiteHeader({
-  badge,
   sticky = true,
 }: {
+  /** Kept optional for backwards compatibility; header badges are intentionally omitted. */
   badge?: string
   /**
-   * Off for the survey and the quiz.
-   *
-   * Those are focused task flows with their own sticky bar at the bottom, and
-   * a marketing header pinned at the top squeezes the question between two
-   * fixed bars on a phone. It also broke the survey's own test, which checks
-   * nothing is left hidden behind a sticky bar once you have scrolled as far
-   * as you can.
+   * Off for the survey and the quiz so focused task flows with a bottom sticky
+   * bar are never squeezed between two fixed bars on a phone.
    */
   sticky?: boolean
 }) {
@@ -42,14 +35,12 @@ export default function SiteHeader({
   const pathname = usePathname()
 
   useEffect(() => {
-    const onScroll = () => setCompact(window.scrollY > 24)
+    const onScroll = () => setCompact(window.scrollY > 20)
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
-  // Route change closes the menu. Without this, tapping a link navigates and
-  // leaves the menu covering the page you just asked for.
   useEffect(() => {
     setOpen(false)
   }, [pathname])
@@ -64,20 +55,29 @@ export default function SiteHeader({
   return (
     <header
       className={[
-        'z-40 border-b bg-bg/90 transition-all',
-        sticky ? 'sticky top-0 backdrop-blur' : '',
-        compact && sticky ? 'border-line py-2' : 'border-transparent py-4',
+        'z-40 border-b transition-[background-color,border-color,padding,box-shadow] duration-200 ease-koos',
+        sticky ? 'sticky top-0 backdrop-blur-md' : '',
+        compact && sticky
+          ? 'border-line bg-bg/92 py-2.5 shadow-[0_1px_12px_rgba(42,35,32,0.05)]'
+          : 'border-line/50 bg-bg/80 py-3.5',
       ].join(' ')}
     >
-      <div className="mx-auto flex max-w-content items-center justify-between gap-4 px-4 sm:px-6">
-        <Link href="/" aria-label="KooS, home" className="shrink-0 no-underline">
-          <Wordmark className="text-ink" width={compact && sticky ? '116px' : '132px'} />
+      <div className="mx-auto flex max-w-content items-center justify-between gap-8 px-4 sm:px-6 lg:px-10">
+        {/* Zone 1: Brand wordmark (always >= 120px per brand minimum) */}
+        <Link
+          href="/"
+          aria-label="KooS, home"
+          className="inline-flex shrink-0 items-center no-underline transition-opacity duration-200 hover:opacity-85"
+        >
+          <Wordmark
+            className="text-ink"
+            width={compact && sticky ? '124px' : '136px'}
+          />
         </Link>
 
-        {/* Desktop. Hidden below lg because seven items do not fit on a phone
-            and a horizontally scrolling nav is worse than a menu. */}
+        {/* Zone 2: Clean single-line navigation links */}
         <nav aria-label="Main" className="hidden lg:block">
-          <ul className="flex items-center gap-7">
+          <ul className="flex items-center gap-8">
             {live(PRIMARY_NAV).map((item) => {
               const current = pathname === item.href
               return (
@@ -86,8 +86,10 @@ export default function SiteHeader({
                     href={item.href}
                     aria-current={current ? 'page' : undefined}
                     className={[
-                      'text-sm font-medium no-underline transition-colors',
-                      current ? 'text-accent' : 'text-ink hover:text-accent',
+                      'relative inline-flex py-1.5 text-sm font-medium whitespace-nowrap shrink-0 no-underline transition-colors duration-150',
+                      current
+                        ? 'text-accent after:absolute after:inset-x-0 after:-bottom-0.5 after:h-[2px] after:rounded-full after:bg-accent'
+                        : 'text-muted hover:text-ink',
                     ].join(' ')}
                   >
                     {item.label}
@@ -98,19 +100,16 @@ export default function SiteHeader({
           </ul>
         </nav>
 
-        <div className="flex items-center gap-2 sm:gap-3">
-          {badge && (
-            <span className="hidden rounded-full border border-line bg-raised px-3 py-1 text-xs font-semibold text-muted sm:inline">
-              {badge}
-            </span>
-          )}
+        {/* Zone 3: Theme control + single primary action */}
+        <div className="flex shrink-0 items-center gap-2.5 sm:gap-3">
           <ThemeToggle />
 
           <Link
             href={QUIZ_HREF}
-            className="hidden min-h-[44px] items-center rounded-koos bg-accent px-5 text-sm font-semibold text-on-accent no-underline transition-colors hover:bg-accent-hover sm:inline-flex"
+            className="group hidden min-h-[42px] items-center gap-2 whitespace-nowrap shrink-0 rounded-koos bg-accent px-5 text-sm font-semibold text-on-accent no-underline shadow-koos-cta transition-[transform,background-color,box-shadow] duration-200 ease-koos hover:-translate-y-px hover:bg-accent-hover hover:shadow-koos-cta-hover active:translate-y-0 active:scale-[0.985] sm:inline-flex"
           >
-            {QUIZ_CTA}
+            <span>{QUIZ_CTA}</span>
+            <ButtonArrow />
           </Link>
 
           <button
@@ -118,14 +117,14 @@ export default function SiteHeader({
             onClick={() => setOpen(true)}
             aria-expanded={open}
             aria-haspopup="dialog"
-            className="inline-flex h-[44px] w-[44px] items-center justify-center rounded-koos border border-line text-ink lg:hidden"
+            className="inline-flex h-[42px] w-[42px] items-center justify-center rounded-koos border border-line bg-raised text-ink shadow-koos-card transition-colors hover:border-line-strong lg:hidden"
           >
             <span className="sr-only">Open menu</span>
             <svg viewBox="0 0 20 20" aria-hidden="true" className="h-5 w-5" fill="none">
               <path
-                d="M3 6h14M3 10h14M3 14h14"
+                d="M3.5 6h13M3.5 10h13M3.5 14h13"
                 stroke="currentColor"
-                strokeWidth="1.8"
+                strokeWidth="1.75"
                 strokeLinecap="round"
               />
             </svg>
@@ -137,55 +136,65 @@ export default function SiteHeader({
         ref={dialog}
         onClose={() => setOpen(false)}
         onClick={(e) => {
-          // Clicking the backdrop closes it. The dialog element reports a
-          // click on itself when the backdrop is hit.
           if (e.target === dialog.current) setOpen(false)
         }}
         aria-label="Menu"
         className="m-0 h-dvh max-h-none w-full max-w-none bg-bg p-0 text-ink backdrop:bg-ink/40"
       >
         <div className="flex h-full flex-col px-4 py-4 sm:px-6">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between border-b border-line pb-4">
             <Wordmark className="text-ink" width="132px" />
             <button
               type="button"
               onClick={() => setOpen(false)}
-              className="inline-flex h-[44px] w-[44px] items-center justify-center rounded-koos border border-line"
+              className="inline-flex h-[44px] w-[44px] items-center justify-center rounded-koos border border-line bg-raised text-ink transition-colors hover:border-line-strong"
             >
               <span className="sr-only">Close menu</span>
               <svg viewBox="0 0 20 20" aria-hidden="true" className="h-5 w-5" fill="none">
                 <path
                   d="M5 5l10 10M15 5L5 15"
                   stroke="currentColor"
-                  strokeWidth="1.8"
+                  strokeWidth="1.75"
                   strokeLinecap="round"
                 />
               </svg>
             </button>
           </div>
 
-          <nav aria-label="Menu" className="mt-6 flex-1 overflow-y-auto">
-            <ul className="space-y-1">
-              {live(PRIMARY_NAV).map((item) => (
-                <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    aria-current={pathname === item.href ? 'page' : undefined}
-                    className="flex min-h-[56px] items-center rounded-koos px-3 text-lg font-medium text-ink no-underline hover:bg-surface"
-                  >
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
+          <nav aria-label="Menu" className="mt-4 flex-1 overflow-y-auto">
+            <ul className="divide-y divide-line">
+              {live(PRIMARY_NAV).map((item) => {
+                const current = pathname === item.href
+                return (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      aria-current={current ? 'page' : undefined}
+                      className={[
+                        'flex min-h-[56px] items-center justify-between px-2 text-lg font-medium no-underline transition-colors',
+                        current ? 'text-accent' : 'text-ink hover:text-accent',
+                      ].join(' ')}
+                    >
+                      <span>{item.label}</span>
+                      {current && (
+                        <span className="text-xs font-semibold uppercase tracking-eyebrow text-accent">
+                          Current
+                        </span>
+                      )}
+                    </Link>
+                  </li>
+                )
+              })}
             </ul>
           </nav>
 
           {/* Pinned to the bottom, where a thumb is. */}
           <Link
             href={QUIZ_HREF}
-            className="mt-4 flex min-h-[56px] items-center justify-center rounded-koos bg-accent px-6 text-base font-semibold text-on-accent no-underline"
+            className="group mt-4 flex min-h-[54px] items-center justify-center gap-2 rounded-koos bg-accent px-6 text-base font-semibold text-on-accent no-underline shadow-koos-cta transition-colors hover:bg-accent-hover"
           >
-            {QUIZ_CTA}
+            <span>{QUIZ_CTA}</span>
+            <ButtonArrow />
           </Link>
         </div>
       </dialog>

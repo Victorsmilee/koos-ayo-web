@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import SiteHeader from '@/components/site-header'
 import SiteFooter from '@/components/site-footer'
+import JsonLd from '@/components/json-ld'
 import Figure from '@/components/ui/figure'
 import { CTA } from '@/components/ui/button'
 import {
@@ -14,20 +15,13 @@ import {
 import { PHOTOS } from '@/lib/photos'
 import { QUIZ_CTA, QUIZ_HREF } from '@/lib/nav'
 import { OPERATOR_ADDRESS, OPERATOR_COUNTRY, OPERATOR_NAME } from '@/lib/operator'
+import { aboutPageSchema } from '@/lib/schema'
 
 /**
  * About KooS.
  *
- * WHAT THIS PAGE IS NOT. It is not the strategy. This repository is public,
- * so pricing, roadmap and competitive positioning stay in the private
- * repository; see the CLAUDE.md rule. What belongs here is what anyone would
- * reasonably want to know before typing something personal into a website:
- * what this is, who is behind it, where they are, and what they believe.
- *
- * The company details come from lib/operator.ts rather than being typed in,
- * because the footer and the privacy notice read the same constants and a
- * regulator compares the published notice against the Article 30 record. Two
- * spellings of one company reads as two companies.
+ * Company details come from lib/operator.ts so footer, About, and privacy
+ * notice always carry the exact same legal entity.
  */
 
 export const metadata: Metadata = {
@@ -41,13 +35,22 @@ export const metadata: Metadata = {
     description:
       'What KooS is being built for, who is building it, and the one rule ' +
       'that decides what goes in.',
+    url: '/about',
     type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'About KooS',
+    description:
+      'What KooS is being built for, who is building it, and the one rule ' +
+      'that decides what goes in.',
   },
 }
 
 export default function About() {
   return (
     <>
+      <JsonLd data={aboutPageSchema()} />
       <SiteHeader />
 
       <main id="main">
@@ -58,18 +61,18 @@ export default function About() {
         </PageIntro>
 
         {/* Why ----------------------------------------------------------- */}
-        <Section className="pt-4 sm:pt-6 lg:pt-8">
-          <div className="grid gap-10 lg:grid-cols-2 lg:items-center lg:gap-16">
-            <div>
+        <Section className="pt-10 sm:pt-14 lg:pt-16">
+          <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
+            <div className="lg:col-span-6">
               <SectionEyebrow>Why we started</SectionEyebrow>
               <SectionTitle>The gap is not knowledge</SectionTitle>
               <Prose>
-                <p className="mt-5 text-lg">
+                <p className="mt-5 text-lg leading-relaxed text-ink">
                   There is no shortage of good relationship advice. There is a
                   shortage of help at nine on a Tuesday evening, in the half
                   minute between feeling something and doing something about it.
                 </p>
-                <p className="mt-4 text-base text-muted">
+                <p className="mt-4 text-base leading-relaxed text-muted">
                   Therapy is valuable and most people cannot reach it in that
                   half minute. A general chatbot will answer well and will not
                   remember your relationship next week, or ever find out whether
@@ -78,11 +81,13 @@ export default function About() {
                 </p>
               </Prose>
             </div>
-            <Figure
-              {...PHOTOS.walking}
-              ratio="3 / 2"
-              sizes="(max-width: 1024px) 100vw, 640px"
-            />
+            <div className="lg:col-span-6">
+              <Figure
+                {...PHOTOS.walking}
+                ratio="3 / 2"
+                sizes="(max-width: 1024px) 100vw, 620px"
+              />
+            </div>
           </div>
         </Section>
 
@@ -90,23 +95,23 @@ export default function About() {
         <Section tone="surface">
           <SectionEyebrow>What we hold to</SectionEyebrow>
           <SectionTitle>Four things that decide what goes in</SectionTitle>
-          <div className="mt-8 grid gap-5 md:grid-cols-2">
-            <Belief title="You are the only person you can change">
+          <div className="mt-10 grid gap-px overflow-hidden rounded-koos-lg border border-line bg-line shadow-koos-card md:grid-cols-2">
+            <Belief n="01" title="You are the only person you can change">
               Everything is written for one person working on their own side of
               it. Nothing here is for getting someone else to behave
               differently, and nothing would be built to help with that.
             </Belief>
-            <Belief title="Private means private">
+            <Belief n="02" title="Private means private">
               No partner view, no shared feed, no way for anyone else to read
               what you wrote. Relationship content is the most sensitive thing
               a person can type into a website, and it is treated that way.
             </Belief>
-            <Belief title="Measure it or do not claim it">
+            <Belief n="03" title="Measure it or do not claim it">
               The point of asking whether something helped is that we find out
               when it did not. A product that never asks can never be wrong,
               which is a comfortable place for us and a useless one for you.
             </Belief>
-            <Belief title="Evidence before features">
+            <Belief n="04" title="Evidence before features">
               What gets built first is being decided by what people tell us they
               need. That is slower than building the interesting thing first,
               and it is the reason the survey exists.
@@ -116,32 +121,36 @@ export default function About() {
 
         {/* Who ------------------------------------------------------------ */}
         <Section>
-          <div className="grid gap-10 lg:grid-cols-2 lg:items-center lg:gap-16">
-            <Figure
-              {...PHOTOS.older}
-              ratio="3 / 2"
-              sizes="(max-width: 1024px) 100vw, 640px"
-              className="lg:order-last"
-            />
-            <div>
+          <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
+            <div className="lg:order-last lg:col-span-6">
+              <Figure
+                {...PHOTOS.older}
+                ratio="3 / 2"
+                sizes="(max-width: 1024px) 100vw, 620px"
+              />
+            </div>
+            <div className="lg:col-span-6">
               <SectionEyebrow>Who is behind it</SectionEyebrow>
               <SectionTitle>{OPERATOR_NAME}</SectionTitle>
               <Prose>
-                <p className="mt-5 text-lg">
+                <p className="mt-5 text-lg leading-relaxed text-ink">
                   KooS is developed and operated by {OPERATOR_NAME}, registered
                   in {OPERATOR_COUNTRY} at {OPERATOR_ADDRESS}.
                 </p>
-                <p className="mt-4 text-base text-muted">
+                <p className="mt-4 text-base leading-relaxed text-muted">
                   The same company is the data controller for the research
                   study, which means the name on this page, the name in the{' '}
-                  <Link className="font-semibold text-accent underline" href="/privacy">
+                  <Link
+                    className="font-semibold text-accent underline decoration-accent/50 underline-offset-4 transition-colors hover:decoration-accent"
+                    href="/privacy"
+                  >
                     privacy notice
                   </Link>{' '}
                   and the name in our record of processing are deliberately the
                   same name. A small thing that is easy to get wrong and
                   unpleasant to explain afterwards.
                 </p>
-                <p className="mt-4 text-base text-muted">
+                <p className="mt-4 text-base leading-relaxed text-muted">
                   The site runs in Frankfurt and the database is in the European
                   Union.
                 </p>
@@ -155,21 +164,24 @@ export default function About() {
           <SectionEyebrow>Where this is</SectionEyebrow>
           <SectionTitle>In development, in the open</SectionTitle>
           <Prose>
-            <p className="mt-5 text-lg">
+            <p className="mt-5 text-lg leading-relaxed text-ink">
               There is no product behind a sign in yet. What exists today is the
               quiz and the research. Everything described on this site as
               planned is exactly that, and we would rather say so than let a
               well written page imply otherwise.
             </p>
-            <p className="mt-4 text-base text-muted">
+            <p className="mt-4 text-base leading-relaxed text-muted">
               If you want to see where it is going, the{' '}
-              <Link className="font-semibold text-accent underline" href="/research">
+              <Link
+                className="font-semibold text-accent underline decoration-accent/50 underline-offset-4 transition-colors hover:decoration-accent"
+                href="/research"
+              >
                 research page
               </Link>{' '}
               explains what we have been asking people and why.
             </p>
           </Prose>
-          <div className="mt-8">
+          <div className="mt-9">
             <CTA href={QUIZ_HREF}>{QUIZ_CTA}</CTA>
           </div>
         </Section>
@@ -180,11 +192,24 @@ export default function About() {
   )
 }
 
-function Belief({ title, children }: { title: string; children: React.ReactNode }) {
+function Belief({
+  n,
+  title,
+  children,
+}: {
+  n: string
+  title: string
+  children: React.ReactNode
+}) {
   return (
-    <div className="rounded-koos border border-line bg-raised p-6">
-      <h3 className="font-serif text-xl leading-tight">{title}</h3>
-      <p className="mt-3 text-base text-muted">{children}</p>
+    <div className="bg-raised p-7 sm:p-8">
+      <span className="text-xs font-semibold tracking-eyebrow text-accent tabular-nums">
+        {n}
+      </span>
+      <h3 className="mt-3 font-serif text-xl font-medium leading-tight text-ink">
+        {title}
+      </h3>
+      <p className="mt-3 text-[15px] leading-relaxed text-muted">{children}</p>
     </div>
   )
 }

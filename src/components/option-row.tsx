@@ -4,15 +4,8 @@
  * A single selectable option.
  *
  * The real <input> stays in the DOM as `sr-only`, visually hidden but still
- * focusable and still in the accessibility tree. `display:none` would remove it
- * from both and silently break keyboard use.
- *
- * The visible circle (radio) or rounded square (checkbox) is drawn by us, so it
- * looks identical in every browser. Native inputs with `accent-color` render
- * differently per platform and never look designed.
- *
- * Focus is shown on the whole row via `has-[:focus-visible]`, so a keyboard user
- * sees the same target a mouse user clicks.
+ * focusable and in the accessibility tree. The visible radio or checkbox is
+ * custom-drawn so every browser renders the exact same crisp control.
  */
 export default function OptionRow({
   id,
@@ -35,13 +28,14 @@ export default function OptionRow({
     <label
       htmlFor={id}
       className={[
-        'relative flex min-h-[52px] items-center gap-3 rounded-koos border p-3.5 text-base transition-colors',
+        'relative flex min-h-[54px] items-center gap-3.5 rounded-koos border px-4 py-3.5 text-base',
+        'transition-[background-color,border-color,box-shadow,transform] duration-150 ease-koos',
         'has-[:focus-visible]:outline has-[:focus-visible]:outline-2',
         'has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent',
         checked
-          ? 'border-accent bg-accent-soft'
-          : 'border-line bg-raised hover:border-line-strong',
-        disabled ? 'cursor-not-allowed opacity-45' : 'cursor-pointer',
+          ? 'border-accent bg-accent-soft shadow-[0_0_0_1px_var(--koos-accent)]'
+          : 'border-line bg-raised shadow-koos-card hover:border-line-strong hover:bg-surface',
+        disabled ? 'cursor-not-allowed opacity-45' : 'cursor-pointer active:scale-[0.995]',
       ].join(' ')}
     >
       <input
@@ -58,7 +52,7 @@ export default function OptionRow({
       <span
         aria-hidden="true"
         className={[
-          'grid h-5 w-5 shrink-0 place-items-center border-2 transition-colors',
+          'grid h-5 w-5 shrink-0 place-items-center border-2 transition-colors duration-150',
           multiple ? 'rounded-[6px]' : 'rounded-full',
           checked ? 'border-accent bg-accent' : 'border-control-line bg-transparent',
         ].join(' ')}
@@ -79,7 +73,7 @@ export default function OptionRow({
           ))}
       </span>
 
-      <span className="text-ink">{label}</span>
+      <span className={checked ? 'font-medium text-ink' : 'text-ink'}>{label}</span>
     </label>
   )
 }

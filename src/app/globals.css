@@ -60,6 +60,12 @@
   --koos-sec-8: #8a6a2e;
 
   --koos-ring: 0 0 0 3px rgb(107 78 168 / 0.35);
+
+  /* Crisp, single-elevation architectural depth */
+  --koos-shadow-card: 0 1px 2px rgb(42 35 32 / 0.04), 0 1px 1px rgb(42 35 32 / 0.02);
+  --koos-shadow-media: 0 18px 44px -18px rgb(42 35 32 / 0.16), 0 4px 12px -4px rgb(42 35 32 / 0.06);
+  --koos-shadow-cta: 0 1px 2px rgb(42 35 32 / 0.14), inset 0 1px 0 rgb(255 255 255 / 0.18);
+  --koos-shadow-cta-hover: 0 10px 24px -8px rgb(107 78 168 / 0.44), inset 0 1px 0 rgb(255 255 255 / 0.22);
 }
 
 /* No-JS and first-paint default: follow the operating system. */
@@ -89,6 +95,10 @@
     --koos-sec-7: #e0a0af;
     --koos-sec-8: #d5b570;
     --koos-ring: 0 0 0 3px rgb(180 155 228 / 0.40);
+    --koos-shadow-card: 0 1px 2px rgb(0 0 0 / 0.28);
+    --koos-shadow-media: 0 22px 48px -16px rgb(0 0 0 / 0.55);
+    --koos-shadow-cta: 0 1px 2px rgb(0 0 0 / 0.35), inset 0 1px 0 rgb(255 255 255 / 0.24);
+    --koos-shadow-cta-hover: 0 10px 26px -8px rgb(180 155 228 / 0.36), inset 0 1px 0 rgb(255 255 255 / 0.32);
   }
 }
 
@@ -118,10 +128,15 @@
   --koos-sec-7: #e0a0af;
   --koos-sec-8: #d5b570;
   --koos-ring: 0 0 0 3px rgb(180 155 228 / 0.40);
+  --koos-shadow-card: 0 1px 2px rgb(0 0 0 / 0.28);
+  --koos-shadow-media: 0 22px 48px -16px rgb(0 0 0 / 0.55);
+  --koos-shadow-cta: 0 1px 2px rgb(0 0 0 / 0.35), inset 0 1px 0 rgb(255 255 255 / 0.24);
+  --koos-shadow-cta-hover: 0 10px 26px -8px rgb(180 155 228 / 0.36), inset 0 1px 0 rgb(255 255 255 / 0.32);
 }
 
 html {
   -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
 }
 
 body {
@@ -129,32 +144,41 @@ body {
   color: var(--koos-ink);
   font-family: var(--font-montserrat), system-ui, -apple-system, sans-serif;
   font-synthesis-weight: none;
-  line-height: 1.6;
+  line-height: 1.65;
   /* Mobile-first: a guaranteed gutter, and never a horizontal scrollbar. */
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
+}
+
+/* Subtle dark-mode optical compensation so light type stays crisp */
+:root[data-theme='dark'] body {
+  letter-spacing: 0.005em;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) body {
+    letter-spacing: 0.005em;
+  }
 }
 
 * {
   box-sizing: border-box;
 }
 
+::selection {
+  background-color: var(--koos-accent-soft);
+  color: var(--koos-ink);
+}
+
 /* ---------------------------------------------------------------------------
    The background wash.
 
-   CSS rather than an image, deliberately. A photograph behind text cannot be
-   guaranteed to clear WCAG at every scroll position, it costs real bytes on a
-   phone partway through an eight minute survey, and the brand guide already
-   rules out stock photography of couples as the category cliche
-   (docs/brand/foundations/usage.md).
-
-   Two soft washes and a faint ring motif, echoing the overlapping O's of the
-   wordmark. Fixed, so it does not move while scrolling and never repaints.
-
-   It changes NO contrast measurement: every card, option and control sits on an
-   opaque fill above it, which is why scripts/contrast.py still describes what a
-   respondent actually sees.
+   Whisper-quiet atmospheric light over the warm paper canvas, with no dot grid
+   noise, keeping the surface architectural and calm. Fixed so it never
+   repaints on scroll, and changes no contrast measurement because every
+   elevated band and control sits on an opaque fill above it.
    --------------------------------------------------------------------------- */
 body::before {
   content: '';
@@ -164,62 +188,41 @@ body::before {
   pointer-events: none;
   background-image:
     radial-gradient(
-      42rem 30rem at 85% -5%,
-      rgb(107 78 168 / 0.10),
-      transparent 70%
+      52rem 34rem at 88% -6%,
+      rgb(107 78 168 / 0.075),
+      transparent 68%
     ),
     radial-gradient(
-      38rem 28rem at -10% 15%,
-      rgb(160 84 104 / 0.07),
-      transparent 70%
-    ),
-    radial-gradient(
-      circle at 50% 50%,
-      var(--koos-line) 0.9px,
-      transparent 1px
+      44rem 30rem at -8% 18%,
+      rgb(160 84 104 / 0.05),
+      transparent 68%
     );
-  background-size:
-    auto,
-    auto,
-    2.25rem 2.25rem;
-  opacity: 0.9;
+  opacity: 0.95;
 }
 
-/* Lower in dark mode: the same wash that reads as warmth on paper reads as
-   haze on near black. */
 :root[data-theme='dark'] body::before {
-  opacity: 0.5;
+  opacity: 0.55;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) body::before {
-    opacity: 0.5;
+    opacity: 0.55;
   }
 }
 
-/* The ring grid is the quietest part and should stay quiet when a respondent
-   has asked for less movement and less noise. */
-@media (prefers-reduced-motion: reduce) {
-  body::before {
-    background-image:
-      radial-gradient(
-        42rem 30rem at 85% -5%,
-        rgb(107 78 168 / 0.08),
-        transparent 70%
-      );
-  }
-}
-
-/* Headings are tight and heavy, this is most of what reads as "crisp". */
+/* Crisp editorial typography: optical-sized serif headings stay sculpted and
+   balanced rather than synthetically heavy. */
 h1,
 h2,
 h3 {
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.02em;
   line-height: 1.15;
+  font-optical-sizing: auto;
 }
 h1 {
-  letter-spacing: -0.03em;
+  letter-spacing: -0.028em;
+  line-height: 1.09;
 }
 
 /* One visible focus treatment everywhere, on the drawn control not the input. */
@@ -230,6 +233,9 @@ h1 {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
   *,
   *::before,
   *::after {

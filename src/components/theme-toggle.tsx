@@ -5,9 +5,8 @@ import { useEffect, useState } from 'react'
 /**
  * Cycles system -> light -> dark -> system.
  *
- * The *initial* theme is not set here. It is set by a blocking inline script in
- * layout.tsx, before first paint, because a React effect runs after paint and
- * would produce a visible flash of the wrong theme on every load.
+ * The *initial* theme is set by a blocking inline script in layout.tsx before
+ * first paint so there is never a flash of the wrong theme on load.
  */
 
 export const THEME_KEY = 'koos-theme'
@@ -30,7 +29,6 @@ export default function ThemeToggle() {
     if (stored && ORDER.includes(stored)) setMode(stored)
   }, [])
 
-  // While following the system, track changes to it live.
   useEffect(() => {
     if (mode !== 'system') return
     const mq = window.matchMedia('(prefers-color-scheme: dark)')
@@ -46,8 +44,7 @@ export default function ThemeToggle() {
       if (next === 'system') localStorage.removeItem(THEME_KEY)
       else localStorage.setItem(THEME_KEY, next)
     } catch {
-      // Private browsing can throw on write. The toggle still works for
-      // this page view; it just will not be remembered.
+      // Private browsing can throw on write; toggle still works for this view.
     }
     applyMode(next)
   }
@@ -64,7 +61,7 @@ export default function ThemeToggle() {
       onClick={cycle}
       aria-label={labels[mode]}
       title={labels[mode]}
-      className="grid h-9 w-9 place-items-center rounded-koos border border-line bg-raised text-muted transition-colors hover:border-line-strong hover:text-ink"
+      className="grid h-[42px] w-[42px] shrink-0 place-items-center rounded-koos border border-line bg-raised text-muted shadow-koos-card transition-[color,border-color,background-color,transform] duration-150 ease-koos hover:border-line-strong hover:text-ink active:scale-[0.96]"
     >
       {mode === 'system' && <MonitorIcon />}
       {mode === 'light' && <SunIcon />}
@@ -76,7 +73,7 @@ export default function ThemeToggle() {
 const stroke = {
   fill: 'none',
   stroke: 'currentColor',
-  strokeWidth: 1.6,
+  strokeWidth: 1.65,
   strokeLinecap: 'round' as const,
   strokeLinejoin: 'round' as const,
 }

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import SiteHeader from '@/components/site-header'
 import SiteFooter from '@/components/site-footer'
+import JsonLd from '@/components/json-ld'
 import Figure from '@/components/ui/figure'
 import { CTA } from '@/components/ui/button'
 import {
@@ -12,21 +13,13 @@ import {
 } from '@/components/ui/section'
 import { PHOTOS } from '@/lib/photos'
 import { QUIZ_CTA, QUIZ_HREF } from '@/lib/nav'
+import { howItWorksSchema } from '@/lib/schema'
 
 /**
  * How KooS would work, in detail.
  *
- * This is the page that names the six experiences from Brief v2 section 6.
- * None of them is built, so every sentence here is in the conditional and
- * scripts/check-claims.py fails the build on anything that slips into the
- * present tense. That guard is not a formality on this page: it is the one
- * page on the site where a reader could reasonably come away believing they
- * can go and use these today.
- *
- * The order is the loop from Brief v2 sections 4 and 5, not a feature list.
- * A feature list invites someone to pick the one they like; the loop is the
- * argument, because each step only earns its place by what the step before
- * produced.
+ * Every sentence here stays in the conditional and scripts/check-claims.py
+ * guards against present-tense claims for unbuilt features.
  */
 
 export const metadata: Metadata = {
@@ -40,13 +33,22 @@ export const metadata: Metadata = {
     description:
       'Capture the moment, understand it, choose a response, act, then say ' +
       'whether it helped. The loop KooS is being built around.',
+    url: '/how-it-works',
     type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'How KooS would work',
+    description:
+      'Capture the moment, understand it, choose a response, act, then say ' +
+      'whether it helped.',
   },
 }
 
 export default function HowItWorks() {
   return (
     <>
+      <JsonLd data={howItWorksSchema()} />
       <SiteHeader />
 
       <main id="main">
@@ -57,8 +59,8 @@ export default function HowItWorks() {
         </PageIntro>
 
         {/* The loop, in order ------------------------------------------- */}
-        <Section className="pt-4 sm:pt-6 lg:pt-8">
-          <ol className="grid gap-10 lg:grid-cols-2 lg:gap-x-16">
+        <Section className="pt-10 sm:pt-14 lg:pt-16">
+          <ol className="grid gap-px overflow-hidden rounded-koos-lg border border-line bg-line shadow-koos-card lg:grid-cols-2">
             <Stage
               n={1}
               title="Something happened"
@@ -169,17 +171,17 @@ export default function HowItWorks() {
 
         {/* The principle ------------------------------------------------- */}
         <Section tone="surface">
-          <div className="grid gap-10 lg:grid-cols-2 lg:items-center lg:gap-16">
-            <div>
+          <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
+            <div className="lg:col-span-6">
               <SectionEyebrow>The rule underneath it</SectionEyebrow>
               <SectionTitle>It has to work on your own</SectionTitle>
               <Prose>
-                <p className="mt-5 text-lg">
+                <p className="mt-5 text-lg leading-relaxed text-ink">
                   In most relationships one person is ready to work on things
                   before the other one is. A product that needs both of you on
                   day one is a product that helps nobody on day one.
                 </p>
-                <p className="mt-4 text-base text-muted">
+                <p className="mt-4 text-base leading-relaxed text-muted">
                   So everything above is written for one person. There is no
                   partner view, no shared feed, and no invitation anybody has to
                   accept before you get value. If your partner joins later, good.
@@ -187,43 +189,35 @@ export default function HowItWorks() {
                 </p>
               </Prose>
             </div>
-            <Figure
-              {...PHOTOS.listening}
-              ratio="3 / 2"
-              sizes="(max-width: 1024px) 100vw, 640px"
-            />
+            <div className="lg:col-span-6">
+              <Figure
+                {...PHOTOS.listening}
+                ratio="3 / 2"
+                sizes="(max-width: 1024px) 100vw, 620px"
+              />
+            </div>
           </div>
         </Section>
 
         {/* Where it is ---------------------------------------------------- */}
         <Section>
-          <div className="grid gap-10 lg:grid-cols-2 lg:items-center lg:gap-16">
-            <div>
-              <SectionEyebrow>Where this is</SectionEyebrow>
-              <SectionTitle>None of this is built yet</SectionTitle>
-              <Prose>
-                <p className="mt-5 text-lg">
-                  Everything on this page is in the conditional for a reason.
-                  The order these get built in is being decided by what people
-                  tell us they actually need, not by which one is the most
-                  interesting to build.
-                </p>
-                <p className="mt-4 text-base text-muted">
-                  The quiz is the part that exists today. It takes about two
-                  minutes, it asks what happens when you disagree, and it ends
-                  with the one thing most likely to change how the next one
-                  goes.
-                </p>
-              </Prose>
-              <div className="mt-8">
-                <CTA href={QUIZ_HREF}>{QUIZ_CTA}</CTA>
-              </div>
-            </div>
-            <Figure
-              {...PHOTOS.family}
-              ratio="3 / 2"
-              sizes="(max-width: 1024px) 100vw, 640px"
-            />
+          <SectionEyebrow>Where this is</SectionEyebrow>
+          <SectionTitle>None of this is built yet</SectionTitle>
+          <Prose>
+            <p className="mt-5 text-lg leading-relaxed text-ink">
+              Everything on this page is in the conditional for a reason. The
+              order these get built in is being decided by what people tell us
+              they actually need, not by which one is the most interesting to
+              build.
+            </p>
+            <p className="mt-4 text-base leading-relaxed text-muted">
+              The quiz is the part that exists today. It takes about two
+              minutes, it asks what happens when you disagree, and it ends with
+              the one thing most likely to change how the next one goes.
+            </p>
+          </Prose>
+          <div className="mt-9">
+            <CTA href={QUIZ_HREF}>{QUIZ_CTA}</CTA>
           </div>
         </Section>
       </main>
@@ -250,15 +244,19 @@ function Stage({
   children: React.ReactNode
 }) {
   return (
-    <li>
-      <div className="flex items-center gap-4">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent text-base font-bold text-on-accent">
-          {n}
+    <li className="bg-raised p-7 sm:p-9">
+      <div className="flex items-baseline gap-3">
+        <span className="text-xs font-semibold tracking-eyebrow text-accent tabular-nums">
+          {String(n).padStart(2, '0')}
         </span>
-        <h2 className="font-serif text-2xl leading-tight">{title}</h2>
+        <h2 className="font-serif text-2xl font-medium leading-tight text-ink">
+          {title}
+        </h2>
       </div>
-      <p className="mt-4 text-lg text-ink">{lead}</p>
-      <div className="mt-3 space-y-3 text-base text-muted">{children}</div>
+      <p className="mt-4 text-base font-medium text-ink">{lead}</p>
+      <div className="mt-3 space-y-3 text-[15px] leading-relaxed text-muted">
+        {children}
+      </div>
     </li>
   )
 }

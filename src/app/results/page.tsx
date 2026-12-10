@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import Eyebrow from '@/components/eyebrow'
 import SiteHeader from '@/components/site-header'
+import JsonLd from '@/components/json-ld'
 import { CompletionDonut, DropOffChart, SurveyProgress } from '@/components/charts'
 import {
   type Progress,
@@ -10,6 +11,7 @@ import {
   getProgress,
 } from '@/lib/progress'
 import { results, share, showFigures } from '@/lib/results'
+import { resultsPageSchema } from '@/lib/schema'
 
 /**
  * What the research found. INF-109.
@@ -30,8 +32,22 @@ export const revalidate = 3600
 
 export const metadata: Metadata = {
   title: 'What the research found',
+  alternates: { canonical: '/results' },
   description:
     'Anonymous summary statistics from The AYO Relationship Study: counts and percentages across all respondents, never individual answers.',
+  openGraph: {
+    title: 'What the research found',
+    description:
+      'Anonymous summary statistics from The AYO Relationship Study: counts and percentages across all respondents.',
+    url: '/results',
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'What the research found',
+    description:
+      'Anonymous summary statistics from The AYO Relationship Study.',
+  },
 }
 
 const { collectionWindow: window } = results
@@ -49,6 +65,7 @@ export default async function ResultsPage() {
   const progress = await getProgress()
   return (
     <>
+      <JsonLd data={resultsPageSchema()} />
       <SiteHeader />
       <main id="main" className="px-4 py-10 sm:px-6 sm:py-14">
         <article className="mx-auto max-w-2xl">

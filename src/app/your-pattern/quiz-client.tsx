@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import OptionRow from '@/components/option-row'
 import QuietSound from '@/components/quiet-sound'
 import QuizMark from '@/components/quiz-mark'
+import { ButtonArrow, ctaClass } from '@/components/ui/button'
 import {
   PATHS,
   SOLO_PATHS,
@@ -187,9 +188,10 @@ export default function QuizClient() {
         <button
           type="button"
           onClick={() => setStep(0)}
-          className="mt-8 min-h-[52px] w-full rounded-koos bg-accent px-6 text-base font-semibold text-on-accent transition-colors hover:bg-accent-hover"
+          className={ctaClass('primary', 'mt-8 w-full')}
         >
-          I agree, start
+          <span>I agree, start</span>
+          <ButtonArrow />
         </button>
         <p className="mt-3 text-center text-sm text-muted">
           Starting is how you agree. Nothing is stored before you do.
@@ -289,9 +291,10 @@ export default function QuizClient() {
               ? `https://app.koos-ayo.com/signin?quiz=${encodeURIComponent(claimToken)}`
               : 'https://app.koos-ayo.com/signin'
           }
-          className="mt-8 block min-h-[52px] rounded-koos bg-accent px-6 py-3.5 text-center text-base font-semibold text-on-accent transition-colors hover:bg-accent-hover"
+          className={ctaClass('primary', 'mt-8 w-full')}
         >
-          Create an account and start here
+          <span>Create an account and start here</span>
+          <ButtonArrow />
         </a>
         {claimToken ? (
           <p className="mt-3 text-center text-sm text-muted">
@@ -315,7 +318,7 @@ export default function QuizClient() {
   return (
     <Shell progress={index / total}>
       <div className="flex items-center justify-between text-sm text-muted">
-        <span>
+        <span className="tabular-nums">
           {index + 1} of {total}
         </span>
         {index > 0 && (
@@ -376,9 +379,10 @@ export default function QuizClient() {
           type="button"
           disabled={selected.length === 0 || busy}
           onClick={() => advance(answers, index)}
-          className="mt-7 min-h-[52px] w-full rounded-koos bg-accent px-6 text-base font-semibold text-on-accent transition-colors hover:bg-accent-hover disabled:opacity-50"
+          className={ctaClass('primary', 'mt-7 w-full disabled:pointer-events-none disabled:opacity-45')}
         >
-          {index + 1 >= total ? 'See where to start' : 'Continue'}
+          <span>{index + 1 >= total ? 'See where to start' : 'Continue'}</span>
+          <ButtonArrow />
         </button>
       )}
     </Shell>
@@ -423,7 +427,7 @@ function Shell({
           style={{ width: `${Math.max(progress * 100, 2)}%` }}
         />
       </div>
-      <div className="mt-8 rounded-koos border border-line bg-surface p-5 sm:p-7">
+      <div className="mt-8 rounded-koos-lg border border-line bg-surface p-6 shadow-koos-card sm:p-8">
         {children}
       </div>
       {/* Below the card, not in the header: it is an option, not a control

@@ -1,20 +1,16 @@
+import { useId } from 'react'
+
 /**
- * The mark at the top of the quiz.
+ * The mark at the top of the quiz and closing section.
  *
- * Two overlapping circles, with the lens where they meet picked out. That is
- * the wordmark's idea, not a new one: the two O's of the wordmark overlap, *koos*
- * means together, and the shape they share is the point. Using it here means
- * the landing page is recognisably the same brand as the logo above it without
- * repeating the logo.
- *
- * Deliberately not an illustration of a couple. The brand guide rules out
- * stock photography of couples as the category cliche, and a drawing of two
- * people has the same problem: it tells someone what their relationship is
- * supposed to look like before they have answered a single question.
- *
- * Tokens only, so it follows the theme. No fixed colours.
+ * Two overlapping circles with the shared lens picked out, the same geometric
+ * principle as the wordmark's interlocking O's, drawn with tokens only so it
+ * adapts cleanly between light and dark themes.
  */
 export default function QuizMark({ className = '' }: { className?: string }) {
+  const uid = useId()
+  const lensId = `quiz-lens-${uid.replace(/[^a-zA-Z0-9_-]/g, '')}`
+
   return (
     <svg
       viewBox="0 0 120 72"
@@ -23,32 +19,36 @@ export default function QuizMark({ className = '' }: { className?: string }) {
       className={className}
     >
       <defs>
-        {/* The lens: the intersection of the two discs, drawn by clipping one
-            with the other rather than by approximating the shape by hand. */}
-        <clipPath id="koos-lens">
-          <circle cx="46" cy="36" r="26" />
+        <clipPath id={lensId}>
+          <circle cx="46" cy="36" r="24" />
         </clipPath>
       </defs>
 
       <circle
         cx="46"
         cy="36"
-        r="26"
+        r="24"
         fill="var(--koos-accent-soft)"
+      />
+      <g clipPath={`url(#${lensId})`}>
+        <circle cx="74" cy="36" r="24" fill="var(--koos-rose)" opacity="0.28" />
+      </g>
+      <circle
+        cx="46"
+        cy="36"
+        r="24"
+        fill="none"
         stroke="var(--koos-accent)"
-        strokeWidth="2.5"
+        strokeWidth="2.4"
       />
       <circle
         cx="74"
         cy="36"
-        r="26"
+        r="24"
         fill="none"
         stroke="var(--koos-rose)"
-        strokeWidth="2.5"
+        strokeWidth="2.4"
       />
-      <g clipPath="url(#koos-lens)">
-        <circle cx="74" cy="36" r="26" fill="var(--koos-accent)" opacity="0.22" />
-      </g>
     </svg>
   )
 }

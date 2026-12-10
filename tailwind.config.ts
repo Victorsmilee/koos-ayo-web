@@ -36,11 +36,25 @@ export default {
       maxWidth: {
         // Two caps on purpose: paragraph measure is a readability constraint,
         // card layout is not, so a wide section and a narrow paragraph coexist.
-        content: '1440px',
+        content: '1240px',
         prose: '640px',
       },
-      borderRadius: { koos: '12px' },
-      letterSpacing: { eyebrow: '0.08em' },
+      borderRadius: {
+        koos: '10px',
+        'koos-lg': '16px',
+      },
+      boxShadow: {
+        'koos-card': 'var(--koos-shadow-card)',
+        'koos-media': 'var(--koos-shadow-media)',
+        'koos-cta': 'var(--koos-shadow-cta)',
+        'koos-cta-hover': 'var(--koos-shadow-cta-hover)',
+      },
+      transitionTimingFunction: {
+        koos: 'cubic-bezier(0.16, 1, 0.3, 1)',
+      },
+      letterSpacing: {
+        eyebrow: '0.09em',
+      },
     },
   },
   plugins: [],

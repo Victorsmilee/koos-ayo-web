@@ -3,14 +3,9 @@ import type { ReactNode } from 'react'
 /**
  * Vertical rhythm and horizontal caps, in one place.
  *
- * Two width caps, deliberately different. `content` is 1440px and governs
- * layout: heroes, card grids, anything the eye scans. `prose` is 640px and
- * governs running text, because paragraph measure is a readability constraint
- * and card layout is not. A wide section holding a narrow paragraph is correct,
- * not an inconsistency.
- *
- * Section padding steps 48 / 64 / 96 by breakpoint. Picking spacing per section
- * is how a page ends up with eleven different gaps and no rhythm.
+ * Two width caps, deliberately different: `content` (1240px) governs editorial
+ * grids and photography splits, while `prose` (640px) keeps running copy at
+ * an effortless reading measure.
  */
 export function Section({
   children,
@@ -31,7 +26,7 @@ export function Section({
     <section
       id={id}
       className={[
-        'px-4 py-12 sm:px-6 sm:py-16 lg:px-10 lg:py-24',
+        'px-4 py-14 sm:px-6 sm:py-20 lg:px-10 lg:py-28',
         tone === 'surface' ? 'border-y border-line bg-surface' : '',
         className,
       ].join(' ')}
@@ -53,23 +48,30 @@ export function Prose({
 }
 
 /**
- * The small uppercase label above a heading.
- *
- * Wide tracking is not decoration: uppercase at normal tracking reads as
- * shouting, and this appears above the most emotionally loaded headings on
- * the site.
+ * Editorial section kicker with a crisp architectural hairline rule.
  */
-export function SectionEyebrow({ children }: { children: ReactNode }) {
+export function SectionEyebrow({
+  children,
+  align = 'left',
+}: {
+  children: ReactNode
+  align?: 'left' | 'center'
+}) {
   return (
-    <p className="text-sm font-semibold uppercase tracking-eyebrow text-accent">
-      {children}
+    <p
+      className={[
+        'inline-flex items-center gap-2.5 text-xs font-semibold uppercase tracking-eyebrow text-accent',
+        align === 'center' ? 'justify-center' : '',
+      ].join(' ')}
+    >
+      <span aria-hidden="true" className="h-px w-5 shrink-0 bg-accent/60" />
+      <span>{children}</span>
     </p>
   )
 }
 
 /**
- * Section heading. `balance` stops a two-word orphan on the last line, which
- * is the single most common way a good headline looks accidental.
+ * Section heading. Balanced line wrapping stops isolated orphan words.
  */
 export function SectionTitle({
   children,
@@ -82,7 +84,7 @@ export function SectionTitle({
 }) {
   return (
     <Tag
-      className={`mt-3 text-pretty font-serif text-3xl leading-tight sm:text-4xl lg:text-[2.75rem] ${className}`}
+      className={`mt-3.5 text-pretty font-serif text-3xl font-medium leading-[1.14] tracking-[-0.022em] text-ink sm:text-4xl lg:text-[2.75rem] ${className}`}
       style={{ textWrap: 'balance' }}
     >
       {children}
@@ -91,12 +93,8 @@ export function SectionTitle({
 }
 
 /**
- * The top of a secondary page.
- *
- * Every page that is not the home page opens the same way: a label, a title,
- * and one paragraph saying what the page is for. Writing that three different
- * ways across five pages is how a site starts to feel like five sites, and it
- * is the kind of inconsistency nobody can point at but everybody notices.
+ * The top of a secondary page. Every secondary page opens with the same
+ * disciplined cadence: kicker, balanced display title, and concise lead.
  */
 export function PageIntro({
   eyebrow,
@@ -108,14 +106,19 @@ export function PageIntro({
   children?: ReactNode
 }) {
   return (
-    <Section className="pb-4 pt-10 sm:pb-6 sm:pt-14 lg:pb-8 lg:pt-20">
+    <Section className="border-b border-line/70 pb-10 pt-12 sm:pb-12 sm:pt-16 lg:pb-14 lg:pt-20">
       <SectionEyebrow>{eyebrow}</SectionEyebrow>
-      <SectionTitle as="h1" className="max-w-4xl text-4xl sm:text-5xl">
+      <SectionTitle
+        as="h1"
+        className="max-w-4xl text-4xl leading-[1.09] tracking-[-0.028em] sm:text-5xl lg:text-[3.35rem]"
+      >
         {title}
       </SectionTitle>
       {children ? (
         <Prose>
-          <p className="mt-5 text-lg text-ink">{children}</p>
+          <p className="mt-5 text-lg leading-relaxed text-muted sm:text-[1.15rem]">
+            {children}
+          </p>
         </Prose>
       ) : null}
     </Section>

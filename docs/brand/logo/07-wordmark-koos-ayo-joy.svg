@@ -1,37 +1,42 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 284 64" role="img" aria-label="KOOS-AYO">
   <title>KOOS-AYO — primary wordmark</title>
-  <desc>The two O's of KOOS overlap (koos = together); the O of AYO carries a halo
-  of short rays (ayo = joy). Both halves of the name in one lockup.</desc>
+  <desc>The two O's of KOOS overlap (koos = together) with the rose lens layered
+  cleanly beneath the strokes; an optically centred dash joins AYO, whose O carries
+  six joy rays spaced at 36-degree intervals.</desc>
   <defs>
-    <clipPath id="jlens"><circle cx="62" cy="33" r="16"/></clipPath>
+    <clipPath id="jlens"><circle cx="60" cy="31.8" r="14.8"/></clipPath>
   </defs>
 
-  <text x="6" y="49" font-family="Inter, system-ui, sans-serif" font-size="46"
+  <text x="4" y="48" font-family="Inter, system-ui, sans-serif" font-size="45"
         font-weight="700" letter-spacing="-1" fill="currentColor">K</text>
 
-  <g fill="none" stroke="currentColor" stroke-width="5.5">
-    <circle cx="62" cy="33" r="16"/>
-    <circle cx="89" cy="33" r="16"/>
-  </g>
   <g clip-path="url(#jlens)">
-    <circle cx="89" cy="33" r="16" fill="var(--mark-accent, #B86B7E)"/>
+    <circle cx="84" cy="31.8" r="14.8" fill="var(--mark-accent, #A05468)"/>
+  </g>
+  <g fill="none" stroke="currentColor" stroke-width="5.2">
+    <circle cx="60" cy="31.8" r="14.8"/>
+    <circle cx="84" cy="31.8" r="14.8"/>
   </g>
 
-  <text x="110" y="49" font-family="Inter, system-ui, sans-serif" font-size="46"
+  <text x="107" y="48" font-family="Inter, system-ui, sans-serif" font-size="45"
         font-weight="700" letter-spacing="-1" fill="currentColor">S</text>
-  <text x="146" y="49" font-family="Inter, system-ui, sans-serif" font-size="46"
-        font-weight="700" letter-spacing="-1"
-        fill="var(--mark-accent, #B86B7E)">-AY</text>
 
-  <!-- The O of AYO.
-       NO centre dot: a filled counter stops it being a letter. Ring radius and
-       stroke match the two O's of KOOS so it reads as the same glyph, and the
-       rays are short and pushed out so they never touch the Y. -->
-  <g stroke="var(--mark-accent, #B86B7E)">
-    <circle cx="248" cy="33" r="16" fill="none" stroke-width="5.5"/>
-    <g class="rays" stroke-width="3.4" stroke-linecap="round">
-      <path d="M248 7.5v4M248 54.5v4M272.5 33h4"/>
-      <path d="M264.5 16.5l2.8-2.8M264.5 49.5l2.8 2.8"/>
+  <line x1="145" y1="31.8" x2="156" y2="31.8"
+        stroke="var(--mark-accent, #A05468)" stroke-width="4.4" stroke-linecap="round"/>
+
+  <text x="164" y="48" font-family="Inter, system-ui, sans-serif" font-size="45"
+        font-weight="700" letter-spacing="-1.2"
+        fill="var(--mark-accent, #A05468)">AY</text>
+
+  <g stroke="var(--mark-accent, #A05468)">
+    <circle cx="249" cy="31.8" r="14.8" fill="none" stroke-width="5.2"/>
+    <g class="rays" stroke-width="2.6" stroke-linecap="round">
+      <path d="M249 10.6L249 6.2"/>
+      <path d="M261.5 14.6L264.0 11.1"/>
+      <path d="M269.2 25.2L273.3 23.9"/>
+      <path d="M269.2 38.4L273.3 39.7"/>
+      <path d="M261.5 49.0L264.0 52.5"/>
+      <path d="M249 53.0L249 57.4"/>
     </g>
   </g>
 </svg>
