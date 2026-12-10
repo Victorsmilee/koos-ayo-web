@@ -65,6 +65,21 @@ export const PHOTOS = {
     alt: 'An older couple sitting on their front steps, laughing quietly together.',
     subject: 'Older couple, front steps',
   },
+  pause: {
+    src: '/photos/pause.jpg',
+    alt: 'A woman sitting alone at a wooden table in warm evening light, her phone face-down beside a ceramic mug as she takes a steady breath.',
+    subject: 'A quiet pause before replying',
+  },
+  reconnection: {
+    src: '/photos/reconnection.jpg',
+    alt: 'A couple sitting side by side on a sunlit wooden window bench in quiet stillness after a long conversation.',
+    subject: 'Quiet reconnection by the window',
+  },
+  reflection: {
+    src: '/photos/reflection.jpg',
+    alt: 'A man sitting calmly by a bright morning window with a cup of tea and a closed linen notebook, looking out in quiet reflection.',
+    subject: 'Private morning reflection',
+  },
 } as const satisfies Record<string, Photo>
 
 export type PhotoId = keyof typeof PHOTOS

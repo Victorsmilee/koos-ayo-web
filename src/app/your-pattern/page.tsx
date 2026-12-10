@@ -17,9 +17,9 @@ export const metadata: Metadata = {
   title: 'Your pattern',
   alternates: { canonical: '/your-pattern' },
   description:
-    'Eight questions about what happens when you disagree, and the one thing most likely to change how the next one goes.',
+    'A few questions about what happens when you disagree, and the one thing most likely to change how the next one goes.',
   openGraph: {
-    title: 'Your pattern, in eight questions',
+    title: 'Your pattern, in about two minutes',
     description:
       'Two minutes. At the end, the one thing most likely to change how your next disagreement goes.',
     url: '/your-pattern',
@@ -27,7 +27,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Your pattern, in eight questions',
+    title: 'Your pattern, in about two minutes',
     description:
       'Two minutes. At the end, the one thing most likely to change how your next disagreement goes.',
   },

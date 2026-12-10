@@ -161,8 +161,8 @@ export default function About() {
 
         {/* Status --------------------------------------------------------- */}
         <Section tone="surface">
-          <div className="grid gap-10 lg:grid-cols-2 lg:items-center lg:gap-16">
-            <div>
+          <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
+            <div className="lg:col-span-6">
               <SectionEyebrow>Where this is</SectionEyebrow>
               <SectionTitle>In development, in the open</SectionTitle>
               <Prose>
@@ -186,13 +186,14 @@ export default function About() {
               <div className="mt-9">
                 <CTA href={QUIZ_HREF}>{QUIZ_CTA}</CTA>
               </div>
-        
             </div>
-            <Figure
-              {...PHOTOS.familyBreakfast}
-              ratio="3 / 2"
-              sizes="(max-width: 1024px) 100vw, 640px"
-            />
+            <div className="lg:col-span-6">
+              <Figure
+                {...PHOTOS.familyBreakfast}
+                ratio="3 / 2"
+                sizes="(max-width: 1024px) 100vw, 620px"
+              />
+            </div>
           </div>
         </Section>
       </main>

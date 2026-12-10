@@ -3,6 +3,7 @@ import Link from 'next/link'
 import SiteHeader from '@/components/site-header'
 import SiteFooter from '@/components/site-footer'
 import JsonLd from '@/components/json-ld'
+import Figure from '@/components/ui/figure'
 import { CTA } from '@/components/ui/button'
 import {
   PageIntro,
@@ -11,6 +12,7 @@ import {
   SectionEyebrow,
   SectionTitle,
 } from '@/components/ui/section'
+import { PHOTOS } from '@/lib/photos'
 import { CONTACT_EMAIL, RETENTION_PERIOD, intro } from '@/lib/questions'
 import { OPERATOR_NAME } from '@/lib/operator'
 import { QUIZ_CTA, QUIZ_HREF } from '@/lib/nav'
@@ -61,39 +63,48 @@ export default function Research() {
 
         {/* Why ----------------------------------------------------------- */}
         <Section className="pt-10 sm:pt-14 lg:pt-16">
-          <div className="grid gap-12 lg:grid-cols-2 lg:gap-16">
-            <div>
-              <SectionEyebrow>Why bother</SectionEyebrow>
-              <SectionTitle>Guessing is cheaper and worse</SectionTitle>
-              <Prose>
-                <p className="mt-5 text-lg leading-relaxed text-ink">
-                  It would have been faster to build the feature that sounded
-                  best in a meeting. The problem with that is you find out in a
-                  year, and by then the thing is built.
-                </p>
-                <p className="mt-4 text-base leading-relaxed text-muted">
-                  So the order of work is set by what people said they need,
-                  not by what is most interesting to build. Honest negative
-                  answers were the most useful ones we received.
-                </p>
-              </Prose>
+          <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
+            <div className="space-y-10 lg:col-span-6">
+              <div>
+                <SectionEyebrow>Why bother</SectionEyebrow>
+                <SectionTitle>Guessing is cheaper and worse</SectionTitle>
+                <Prose>
+                  <p className="mt-5 text-lg leading-relaxed text-ink">
+                    It would have been faster to build the feature that sounded
+                    best in a meeting. The problem with that is you find out in a
+                    year, and by then the thing is built.
+                  </p>
+                  <p className="mt-4 text-base leading-relaxed text-muted">
+                    So the order of work is set by what people said they need,
+                    not by what is most interesting to build. Honest negative
+                    answers were the most useful ones we received.
+                  </p>
+                </Prose>
+              </div>
+              <div>
+                <SectionEyebrow>What it asks about</SectionEyebrow>
+                <SectionTitle>The difficult half hour</SectionTitle>
+                <Prose>
+                  <p className="mt-5 text-lg leading-relaxed text-ink">
+                    What happens in a misunderstanding or an argument, what
+                    people actually do in the moment, what they wish they had
+                    done, and what would have to be true for them to trust
+                    anything with it.
+                  </p>
+                  <p className="mt-4 text-base leading-relaxed text-muted">
+                    It is open to people in a relationship and to people who are
+                    not. Who you are turns out to matter at least as much as who
+                    you are with.
+                  </p>
+                </Prose>
+              </div>
             </div>
-            <div>
-              <SectionEyebrow>What it asks about</SectionEyebrow>
-              <SectionTitle>The difficult half hour</SectionTitle>
-              <Prose>
-                <p className="mt-5 text-lg leading-relaxed text-ink">
-                  What happens in a misunderstanding or an argument, what
-                  people actually do in the moment, what they wish they had
-                  done, and what would have to be true for them to trust
-                  anything with it.
-                </p>
-                <p className="mt-4 text-base leading-relaxed text-muted">
-                  It is open to people in a relationship and to people who are
-                  not. Who you are turns out to matter at least as much as who
-                  you are with.
-                </p>
-              </Prose>
+            <div className="lg:col-span-6">
+              <Figure
+                {...PHOTOS.reflection}
+                ratio="3 / 2"
+                sizes="(max-width: 1024px) 100vw, 620px"
+              />
             </div>
           </div>
         </Section>
@@ -153,24 +164,35 @@ export default function Research() {
 
         {/* Findings ------------------------------------------------------- */}
         <Section>
-          <SectionEyebrow>What came back</SectionEyebrow>
-          <SectionTitle>The findings are public</SectionTitle>
-          <Prose>
-            <p className="mt-5 text-lg leading-relaxed text-ink">
-              The results page is generated from the answers rather than
-              written by hand, and it suppresses any group too small to report
-              without pointing at somebody.
-            </p>
-            <p className="mt-4 text-base leading-relaxed text-muted">
-              It is the same set of numbers we use to decide what to build, not
-              a selected version of it.
-            </p>
-          </Prose>
-          <div className="mt-9 flex flex-col gap-3 sm:flex-row">
-            <CTA href="/results">Read what the research found</CTA>
-            <CTA href={QUIZ_HREF} tone="secondary">
-              {QUIZ_CTA}
-            </CTA>
+          <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
+            <div className="lg:col-span-6">
+              <SectionEyebrow>What came back</SectionEyebrow>
+              <SectionTitle>The findings are public</SectionTitle>
+              <Prose>
+                <p className="mt-5 text-lg leading-relaxed text-ink">
+                  The results page is generated from the answers rather than
+                  written by hand, and it suppresses any group too small to report
+                  without pointing at somebody.
+                </p>
+                <p className="mt-4 text-base leading-relaxed text-muted">
+                  It is the same set of numbers we use to decide what to build, not
+                  a selected version of it.
+                </p>
+              </Prose>
+              <div className="mt-9 flex flex-col gap-3 sm:flex-row">
+                <CTA href="/results">Read what the research found</CTA>
+                <CTA href={QUIZ_HREF} tone="secondary">
+                  {QUIZ_CTA}
+                </CTA>
+              </div>
+            </div>
+            <div className="lg:col-span-6">
+              <Figure
+                {...PHOTOS.reconnection}
+                ratio="3 / 2"
+                sizes="(max-width: 1024px) 100vw, 620px"
+              />
+            </div>
           </div>
         </Section>
       </main>

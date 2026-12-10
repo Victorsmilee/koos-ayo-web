@@ -30,6 +30,9 @@ it cannot shrink a 6MB original below what the network has to carry once.
 | `family-breakfast.jpg` | `familyBreakfast` | Parents and son at breakfast |
 | `family-toddler.jpg` | `familyToddler` | Parents and toddler, cooking |
 | `older.jpg` | `older` | Older couple, front steps |
+| `pause.jpg` | `pause` | A quiet pause before replying |
+| `reconnection.jpg` | `reconnection` | Quiet reconnection by the window |
+| `reflection.jpg` | `reflection` | Private morning reflection |
 
 ## The placeholders
 

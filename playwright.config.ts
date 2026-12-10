@@ -4,17 +4,21 @@ import { defineConfig, devices } from '@playwright/test'
 
 /** The newest chromium this container happens to ship, or null. */
 function findContainerChromium(): string | null {
-  const root = '/opt/pw-browsers'
-  if (!existsSync(root)) return null
-  const builds = readdirSync(root)
-    .filter((d) => /^chromium-\d+$/.test(d))
-    .sort((a, b) => Number(b.split('-')[1]) - Number(a.split('-')[1]))
-  for (const build of builds) {
-    // The inner directory was renamed between builds: chrome-linux, then
-    // chrome-linux64. Try both rather than pin either.
-    for (const dir of ['chrome-linux64', 'chrome-linux']) {
-      const candidate = join(root, build, dir, 'chrome')
-      if (existsSync(candidate)) return candidate
+  for (const root of ['/opt/pw-browsers', '/ms-playwright']) {
+    if (!existsSync(root)) continue
+    const builds = readdirSync(root)
+      .filter((d) => /^chromium(?:_headless_shell)?-\d+$/.test(d))
+      .sort((a, b) => Number(b.split('-').pop()) - Number(a.split('-').pop()))
+    for (const build of builds) {
+      const candidates = [
+        join(root, build, 'chrome-linux64', 'chrome'),
+        join(root, build, 'chrome-linux', 'chrome'),
+        join(root, build, 'chrome-headless-shell-linux64', 'chrome-headless-shell'),
+        join(root, build, 'chrome-linux', 'headless_shell'),
+      ]
+      for (const candidate of candidates) {
+        if (existsSync(candidate)) return candidate
+      }
     }
   }
   return null
