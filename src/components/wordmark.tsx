@@ -40,7 +40,7 @@ export default function Wordmark({
 
   return (
     <svg
-      viewBox={short ? '0 0 130 64' : '0 0 270 64'}
+      viewBox={short ? '0 0 130 64' : '0 0 268 64'}
       role="img"
       aria-label={label}
       className={className}
@@ -112,14 +112,14 @@ export default function Wordmark({
 
           {/* ayo: open O matching KOOS geometry, framed by six 36-degree joy rays */}
           <g stroke="var(--koos-rose)">
-            <circle cx="235" cy="31.8" r="14.8" fill="none" strokeWidth="5.2" />
+            <circle cx="232.6" cy="31.8" r="14.8" fill="none" strokeWidth="5.2" />
             <g className="hidden sm:inline" strokeWidth="2.6" strokeLinecap="round">
-              <path d="M235 10.6L235 6.2" />
-              <path d="M247.5 14.6L250.0 11.1" />
-              <path d="M255.2 25.2L259.3 23.9" />
-              <path d="M255.2 38.4L259.3 39.7" />
-              <path d="M247.5 49.0L250.0 52.5" />
-              <path d="M235 53.0L235 57.4" />
+              <path d="M232.6 10.6L232.6 6.2" />
+              <path d="M245.1 14.6L247.6 11.1" />
+              <path d="M252.8 25.2L256.9 23.9" />
+              <path d="M252.8 38.4L256.9 39.7" />
+              <path d="M245.1 49.0L247.6 52.5" />
+              <path d="M232.6 53.0L232.6 57.4" />
             </g>
           </g>
         </>

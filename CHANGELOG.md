@@ -21,6 +21,31 @@ whether the instrument moved. So far it never has.
 
 ## 10 Dec 2026
 
+### The AYO gap closed, and the photograph width rule says why
+`AY` and the final `O` were 5.00 units apart in a 268-unit wordmark, while the
+gap between the second `O` and the `S` of KOOS is 2.60. The gap inside the word
+was as wide as the air around the separating dash, so `AYO` read as two things
+rather than one. Measured in the browser against the real Inter Bold metrics
+rather than guessed: the AYO circle and its six rays moved 2.4 units left, which
+puts the gap at 2.86 and matches the rhythm of the rest of the mark. The viewBox
+narrowed from 270 to 268 so the trailing space did not grow by the same amount.
+`docs/brand/logo/07-wordmark-koos-ayo-joy.svg` carries the identical geometry
+and moved with it. The two `.outlined.svg` variants were already on different
+geometry and still need a re-export; they were left alone rather than half
+corrected.
+
+`public/photos/README.md` gained a rule for how wide a photograph has to be: at
+least twice the widest slot it is rendered in, and nothing more. It had carried
+"1600px wide" for a month as a bare number with no reason attached, which is how
+it came to be treated as optional, and 1600 is the right answer only for the
+full-bleed hero. `pause.jpg`, `reconnection.jpg` and `reflection.jpg` are
+1264 x 848 and sit in 620px columns, which needs 1240px, so they clear the bar.
+Writing the reason down turns that from an undocumented deviation into a
+decision, and tells the next person what to do when a photograph moves into a
+wider slot.
+
+The instrument did not move.
+
 ### The quiz stopped promising a number, and grew four questions
 The copy said "eight questions" in seven places. It stopped being true the day
 the solo path was added: someone who answers "Single at the moment" is asked

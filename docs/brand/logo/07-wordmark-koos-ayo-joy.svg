@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 270 64" role="img" aria-label="KOOS-AYO">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 268 64" role="img" aria-label="KOOS-AYO">
   <title>KOOS-AYO — primary wordmark</title>
   <desc>The two O's of KOOS overlap (koos = together) with the rose lens layered
   cleanly beneath the strokes; an optically centred dash joins AYO, whose O carries
@@ -29,14 +29,14 @@
         fill="var(--mark-accent, #A05468)">AY</text>
 
   <g stroke="var(--mark-accent, #A05468)">
-    <circle cx="235" cy="31.8" r="14.8" fill="none" stroke-width="5.2"/>
+    <circle cx="232.6" cy="31.8" r="14.8" fill="none" stroke-width="5.2"/>
     <g class="rays" stroke-width="2.6" stroke-linecap="round">
-      <path d="M235 10.6L235 6.2"/>
-      <path d="M247.5 14.6L250.0 11.1"/>
-      <path d="M255.2 25.2L259.3 23.9"/>
-      <path d="M255.2 38.4L259.3 39.7"/>
-      <path d="M247.5 49.0L250.0 52.5"/>
-      <path d="M235 53.0L235 57.4"/>
+      <path d="M232.6 10.6L232.6 6.2"/>
+      <path d="M245.1 14.6L247.6 11.1"/>
+      <path d="M252.8 25.2L256.9 23.9"/>
+      <path d="M252.8 38.4L256.9 39.7"/>
+      <path d="M245.1 49.0L247.6 52.5"/>
+      <path d="M232.6 53.0L232.6 57.4"/>
     </g>
   </g>
 </svg>
