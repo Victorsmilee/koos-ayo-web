@@ -18,7 +18,7 @@ const WEIGHT: Record<
     images: [
       PHOTOS.heroCouple.src,
       PHOTOS.listening.src,
-      PHOTOS.walking.src,
+      PHOTOS.familyToddler.src,
       PHOTOS.older.src,
     ]
       .filter(Boolean)
@@ -28,16 +28,24 @@ const WEIGHT: Record<
   '/how-it-works': {
     priority: 0.8,
     changeFrequency: 'monthly',
-    images: PHOTOS.listening.src ? [siteHref(PHOTOS.listening.src)] : undefined,
+    images: [PHOTOS.pause.src, PHOTOS.family.src]
+      .filter(Boolean)
+      .map((s) => siteHref(s)),
   },
   '/about': {
     priority: 0.7,
     changeFrequency: 'monthly',
-    images: [PHOTOS.walking.src, PHOTOS.older.src]
+    images: [PHOTOS.walking.src, PHOTOS.older.src, PHOTOS.familyBreakfast.src]
       .filter(Boolean)
       .map((s) => siteHref(s)),
   },
-  '/research': { priority: 0.7, changeFrequency: 'monthly' },
+  '/research': {
+    priority: 0.7,
+    changeFrequency: 'monthly',
+    images: [PHOTOS.reflection.src, PHOTOS.reconnection.src]
+      .filter(Boolean)
+      .map((s) => siteHref(s)),
+  },
   '/results': { priority: 0.6, changeFrequency: 'weekly' },
   '/contact': { priority: 0.4, changeFrequency: 'yearly' },
   '/terms': { priority: 0.2, changeFrequency: 'yearly' },

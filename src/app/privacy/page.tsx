@@ -259,7 +259,7 @@ export default function PrivacyPage() {
         <Block title="The quiz: Your pattern">
           <p>
             Everything above is about the research survey. This section is
-            about the eight question quiz at{' '}
+            about the quiz at{' '}
             <Link href="/your-pattern" className="text-accent underline underline-offset-4">
               /your-pattern
             </Link>

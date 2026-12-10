@@ -123,10 +123,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           href="/llms.txt"
           title="LLMs.txt"
         />
-        <JsonLd data={siteGraphSchema()} />
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body>
+        <JsonLd data={siteGraphSchema()} />
         <a href="#main" className="koos-skip">
           Skip to content
         </a>

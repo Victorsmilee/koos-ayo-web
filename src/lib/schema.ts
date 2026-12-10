@@ -5,7 +5,6 @@ import {
   OPERATOR_NAME,
 } from '@/lib/operator'
 import { PHOTOS } from '@/lib/photos'
-import { TOTAL_QUESTIONS } from '@/lib/quiz'
 import { SITE_BRAND_FULL, SITE_NAME, SITE_URL, siteHref } from '@/lib/site'
 
 /**
@@ -105,7 +104,7 @@ export function homePageSchema(): Record<string, unknown> {
         inLanguage: 'en',
         creator: { '@id': ORG_ID },
         description:
-          `A free ${TOTAL_QUESTIONS}-question reflection quiz about what happens when you disagree, with no account required.`,
+          'A free reflection quiz about what happens when you disagree, taking about two minutes with no account required.',
         offers: {
           '@type': 'Offer',
           price: '0',
@@ -231,7 +230,7 @@ export function quizPageSchema(): Record<string, unknown> {
         name: 'Your pattern: relationship disagreement reflection quiz',
         isPartOf: { '@id': WEBSITE_ID },
         description:
-          `${TOTAL_QUESTIONS} questions about what happens when you disagree, taking about two minutes with no account required.`,
+          'A few questions about what happens when you disagree, taking about two minutes with no account required.',
         mainEntity: {
           '@type': 'Quiz',
           name: 'Discover your disagreement pattern',

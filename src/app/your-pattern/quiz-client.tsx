@@ -11,6 +11,7 @@ import {
   SOLO_PATHS,
   isSolo,
   questionsFor,
+  resultPath,
   type PathId,
   type QuizAnswers,
 } from '@/lib/quiz'
@@ -103,8 +104,15 @@ export default function QuizClient() {
           setBusy(true)
           complete({ answers: next, questionIndex: length })
             .then((r) => {
-              setPath((r.path as PathId) ?? 'interrupt')
+              setPath((r.path as PathId) ?? resultPath(next))
               setClaimToken(r.claimToken ?? null)
+              setStep('result')
+            })
+            .catch(() => {
+              // Network or server-action failure must never trap someone on
+              // the last question. Compute the path locally with no claim token.
+              setPath(resultPath(next))
+              setClaimToken(null)
               setStep('result')
             })
             .finally(() => setBusy(false))
@@ -112,7 +120,7 @@ export default function QuizClient() {
           setStep(from + 1)
           // Fire and forget: the answer is already in React, and a save that
           // fails must not stop anyone finishing.
-          void saveProgress({ answers: next, questionIndex: from + 1 })
+          void saveProgress({ answers: next, questionIndex: from + 1 }).catch(() => {})
         }
       }
       if (reduced) go()
@@ -151,7 +159,7 @@ export default function QuizClient() {
           tabIndex={-1}
           className="text-center font-serif text-3xl leading-tight focus-visible:[outline:none] sm:text-4xl"
         >
-          Eight questions about what happens when you disagree
+          A few questions about what happens when you disagree
         </h1>
         <p className="mt-4 text-center text-base text-muted">
           About two minutes. At the end you get the one thing most likely to

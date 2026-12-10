@@ -26,8 +26,12 @@ import {
  * apart.
  */
 
-test('eight questions, four or five options each', () => {
-  assert.equal(TOTAL_QUESTIONS, 8)
+test('twelve questions, four or five options each', () => {
+  // Twelve on the partnered path from 10 Dec 2026, up from eight. The number is
+  // asserted rather than derived so that growing the funnel is a decision
+  // somebody makes here, not a side effect of appending to an array.
+  assert.equal(TOTAL_QUESTIONS, 12)
+  assert.equal(TOTAL_SOLO_QUESTIONS, 8)
   for (const q of QUIZ) {
     assert.ok(
       q.options.length >= 4 && q.options.length <= 5,
@@ -58,7 +62,7 @@ test('the quiz never asks about faith or religion', () => {
 })
 
 test('every combination of answers reaches a result', () => {
-  // A blank result screen after eight questions is a broken promise, so the
+  // A blank result screen at the end of the quiz is a broken promise, so the
   // fallback matters more than the branching. Exhaustive over every
   // single-select answer, plus the empty case.
   assert.ok(resultPath({}) in PATHS, 'no answers must still produce a path')

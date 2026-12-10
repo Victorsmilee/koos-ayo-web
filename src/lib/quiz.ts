@@ -12,11 +12,21 @@
  * instrument's rules, nobody could improve the funnel without invalidating the
  * study.
  *
- * WHY EIGHT, AND WHY THESE
- * Every question here changes what KooS does on someone's first day. The
- * fifteen-question draft was cut on that test alone: duration, past challenges,
+ * WHY TWELVE, AND WHY THESE
+ * Every question here changes what KooS does on someone's first day. That test
+ * cut the fifteen-question draft down to eight: duration, past challenges,
  * feelings during conversations, habit to improve and what progress looks like
  * all overlapped something kept, or changed nothing.
+ *
+ * Four were added on 10 Dec 2026 by the same test, not to make the funnel
+ * longer. `trigger` and `timing` say WHERE to put Reaction Interrupt, which is
+ * useless if it fires at the wrong moment: "late at night" and "over text" are
+ * different products. `repair` is the strongest single signal in the set,
+ * because how a disagreement ENDS predicts far more than how loud it got, and
+ * "it is never mentioned again" is the answer that routes to Two Truths.
+ * `strength` earns its place differently: eight screens of what is wrong is a
+ * bad first experience of a product about togetherness, and the answer gives
+ * the result screen something true to build on.
  *
  * `escalates` is the longitudinal baseline. It is behavioural rather than
  * attitudinal, which is the point: "how would you describe your relationship"
@@ -98,6 +108,41 @@ export const QUESTIONS = [
     ],
   },
   {
+    id: 'trigger',
+    text: 'What does it usually start over?',
+    help: 'Pick the one that comes up most, not the worst one.',
+    options: [
+      'Money',
+      'Time, chores, who does what',
+      'Feeling unheard or dismissed',
+      'Family, or people outside the two of you',
+      'Something small that was not really the thing',
+    ],
+  },
+  {
+    id: 'timing',
+    text: 'When does it tend to go wrong?',
+    options: [
+      'Late at night',
+      'Over text, while we are apart',
+      'In the rush of the morning',
+      'When one of us is already stretched thin',
+      'There is no pattern I can see',
+    ],
+  },
+  {
+    id: 'repair',
+    text: 'Once it has blown over, what usually happens?',
+    help: 'How a disagreement ends matters more than how loud it got.',
+    options: [
+      'We talk it through properly',
+      'One of us apologises and we move on',
+      'It fades out without being resolved',
+      'It is never mentioned again',
+      'It stays in the air for days',
+    ],
+  },
+  {
     id: 'challenge',
     text: 'What is hardest for you?',
     options: [
@@ -117,6 +162,18 @@ export const QUESTIONS = [
       'We feel close again',
       'I understand myself better',
       'We break the pattern we keep repeating',
+    ],
+  },
+  {
+    id: 'strength',
+    text: 'What already works between you?',
+    help: 'There is always something. This is what KooS builds on.',
+    options: [
+      'We always come back to each other',
+      'We can laugh, even after a bad one',
+      'We are honest, even when it stings',
+      'We are good at the practical side of life',
+      'I could not say right now',
     ],
   },
   {
@@ -155,11 +212,17 @@ export const QUESTIONS = [
  * whose options all begin with "We". Offering those two answers and then
  * ignoring them is worse than not offering them.
  *
- * Four questions instead of seven, about patterns rather than a partner, and
+ * Seven questions instead of eleven, about patterns rather than a partner, and
  * all of it in the past tense. The last one ends where the Product Owner's
  * original question 9 ended, on preparing for a healthier future relationship,
  * because that is the honest version of what KooS offers someone who is not
- * with anyone right now.
+ * with anyone right now. It stays last: a test asserts it, because ending on a
+ * question about the past would leave someone exactly where they started.
+ *
+ * It stays the shorter path, and deliberately so. Someone who is not with
+ * anyone has less to tell us that changes what KooS does on day one, and
+ * padding the path to match would be asking for our benefit rather than
+ * theirs.
  *
  * Separate ids, not reworded versions of the main ones. "What was hardest"
  * answered about a relationship that ended is not the same measurement as
@@ -198,6 +261,41 @@ export const SOLO_QUESTIONS = [
       'Once or twice',
       'Not that I have noticed',
       'I have not thought about it that way',
+    ],
+  },
+  {
+    id: 'soloTrigger',
+    text: 'What did it usually start over?',
+    help: 'Pick the one that came up most, not the worst one.',
+    options: [
+      'Money',
+      'Time, and who did what',
+      'Feeling unheard or dismissed',
+      'Family, or people outside it',
+      'Something small that was not really the thing',
+    ],
+  },
+  {
+    id: 'soloRepair',
+    text: 'Once a row had blown over, how did it usually end?',
+    options: [
+      'It got talked through properly',
+      'Someone apologised and it moved on',
+      'It faded out, unresolved',
+      'It was never mentioned again',
+      'It sat there for days',
+    ],
+  },
+  {
+    id: 'soloStrength',
+    text: 'What did you do well, even then?',
+    help: 'This is the part worth keeping.',
+    options: [
+      'Stayed kind when it was hard',
+      'Was honest, even when it cost me',
+      'Kept showing up',
+      'Knew when to give space',
+      'I could not say yet',
     ],
   },
   {
@@ -258,7 +356,7 @@ export const QUIZ: readonly QuizQuestion[] = QUESTIONS
 
 export const TOTAL_QUESTIONS = QUESTIONS.length
 
-/** The solo path: the first question, then four. */
+/** The solo path: the first question, then the solo ones. */
 export const TOTAL_SOLO_QUESTIONS = 1 + SOLO_QUESTIONS.length
 
 /** Every id, derived. Nothing downstream may spell one out. */
@@ -398,7 +496,7 @@ export const SOLO_PATHS: Record<PathId, { headline: string; body: string }> = {
  * is checked first.
  *
  * It never returns "nothing". Someone who skipped every question still gets a
- * path, because a blank result screen after eight questions is a broken promise.
+ * path, because a blank result screen at the end of the quiz is a broken promise.
  */
 export function resultPath(answers: QuizAnswers): PathId {
   const has = (id: string, text: string) => (answers[id] ?? []).includes(text)
@@ -414,9 +512,22 @@ export function resultPath(answers: QuizAnswers): PathId {
     if (
       first('soloPattern') === 'Yes, more than once' ||
       has('soloLooking', 'The same argument, over and over') ||
-      has('soloGoal', 'Notice a pattern before it repeats')
+      has('soloGoal', 'Notice a pattern before it repeats') ||
+      has('soloTrigger', 'Something small that was not really the thing')
     ) {
       return 'playbook'
+    }
+    /*
+     * A row that was never mentioned again is not a row that ended. It is the
+     * clearest past-tense signal for Two Truths, and it is checked before the
+     * reaction rule because what someone did in the moment matters less than
+     * whether anything was ever said afterwards.
+     */
+    if (
+      has('soloRepair', 'It was never mentioned again') ||
+      has('soloRepair', 'It faded out, unresolved')
+    ) {
+      return 'twoTruths'
     }
     const past = first('soloReaction')
     if (
@@ -442,9 +553,31 @@ export function resultPath(answers: QuizAnswers): PathId {
     return 'playbook'
   }
 
-  // Asked for help with messages specifically.
-  if (has('when', 'Before I send a message I might regret')) {
+  /*
+   * Asked for help with messages specifically, or said the trouble happens
+   * over text. Someone whose disagreements happen while they are apart cannot
+   * be helped by anything that assumes the other person is in the room.
+   */
+  if (
+    has('when', 'Before I send a message I might regret') ||
+    has('timing', 'Over text, while we are apart')
+  ) {
     return 'beforeYouSend'
+  }
+
+  /*
+   * How it ENDS, before what happens in the moment. A disagreement that is
+   * never mentioned again, or that sits in the air for days, leaves two people
+   * holding different accounts of it, which is what Two Truths is for. Being
+   * told you feel unheard is the same signal said another way.
+   */
+  if (
+    has('repair', 'It is never mentioned again') ||
+    has('repair', 'It fades out without being resolved') ||
+    has('repair', 'It stays in the air for days') ||
+    has('trigger', 'Feeling unheard or dismissed')
+  ) {
+    return 'twoTruths'
   }
 
   // Reacts fast, or escalation is frequent: the gap before speaking is the work.

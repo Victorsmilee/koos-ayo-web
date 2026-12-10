@@ -11,7 +11,6 @@ import { Prose, Section, SectionEyebrow, SectionTitle } from '@/components/ui/se
 import { EXPERIMENT_COOKIE, variantFor } from '@/lib/experiments'
 import { PHOTOS } from '@/lib/photos'
 import { QUIZ_CTA, QUIZ_HREF } from '@/lib/nav'
-import { TOTAL_QUESTIONS } from '@/lib/quiz'
 import { homePageSchema } from '@/lib/schema'
 
 /**
@@ -90,8 +89,8 @@ export default async function HomePage() {
                   {hero.lead}
                 </p>
                 <p className="mt-4 text-base leading-relaxed text-muted">
-                  Start with the pattern you already have. {TOTAL_QUESTIONS} questions,
-                  about two minutes, no account and nothing to download.
+                  Start with the pattern you already have. The quiz takes about
+                  two minutes, with no account and nothing to download.
                 </p>
               </Prose>
               <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -103,10 +102,6 @@ export default async function HomePage() {
                 </CTA>
               </div>
               <div className="mt-7 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-medium text-muted tabular-nums">
-                <span>{TOTAL_QUESTIONS} questions</span>
-                <span aria-hidden="true" className="text-line-strong">
-                  &middot;
-                </span>
                 <span>About two minutes</span>
                 <span aria-hidden="true" className="text-line-strong">
                   &middot;
@@ -187,8 +182,8 @@ export default async function HomePage() {
                 </p>
               </Prose>
               <dl className="mt-8 grid gap-6 border-t border-line pt-6 sm:grid-cols-3">
-                <Fact term={`${TOTAL_QUESTIONS} questions`}>
-                  Tap to answer, no typing
+                <Fact term="Tap to answer">
+                  No typing, no account
                 </Fact>
                 <Fact term="Two minutes">
                   Finish it on a phone, standing up
@@ -376,8 +371,8 @@ export default async function HomePage() {
             <SectionEyebrow align="center">Two people, one journey</SectionEyebrow>
             <SectionTitle>Start with your own pattern</SectionTitle>
             <p className="mx-auto mt-5 max-w-prose text-lg leading-relaxed text-muted">
-              {TOTAL_QUESTIONS} questions, about two minutes, and you can read the
-              result without giving us anything. If it is useful, you can keep it.
+              About two minutes, and you can read the result without giving us
+              anything. If it is useful, you can keep it.
             </p>
             <div className="mt-9 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
               <TrackedCTA href={QUIZ_HREF} variant={variant} placement="footer-cta">

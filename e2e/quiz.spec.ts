@@ -63,7 +63,7 @@ test('the consent screen says what is kept and links the notice', async ({ page 
   )
 })
 
-test('all eight questions answer through to a result', async ({ page }) => {
+test('every question on the partnered path answers through to a result', async ({ page }) => {
   await start(page)
   for (let i = 0; i < TOTAL_QUESTIONS; i++) {
     await expect(page.getByText(`${i + 1} of ${TOTAL_QUESTIONS}`)).toBeVisible()

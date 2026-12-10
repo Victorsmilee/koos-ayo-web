@@ -113,6 +113,10 @@ longer need to be asked for. Merging still does, and always will.
 
 - Never push directly to `main`. Work on `feature/*` branches.
 - `feature/*` → PR → human review → merge to `main` → production.
+- **Check the latest `main` and open pull requests before starting or pushing.**
+  Multiple assistants and contributors write to this repository. Always check
+  what has landed on `main` and what is already open in a pull request so
+  concurrent work is never overwritten.
 - **Push and open the pull request without asking.** Every `feature/*` branch
   gets one.
 - **Check the branch's pull request before pushing.** If it is already merged

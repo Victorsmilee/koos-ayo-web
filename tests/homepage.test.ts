@@ -43,15 +43,48 @@ test('the homepage links to the quiz through the one constant', () => {
   )
 })
 
-test('the question count is derived, not typed', () => {
-  // The quiz is going from eight questions to twelve. Any number written into
-  // the marketing copy becomes a lie on the day that lands, and nothing would
-  // fail.
-  assert.ok(code.includes('TOTAL_QUESTIONS'), 'the count should come from lib/quiz')
-  assert.ok(
-    !/\b(eight|twelve|\b8|12)\s+questions\b/i.test(code),
-    'the homepage states a question count in words or digits',
-  )
+test('no page promises a number of questions', () => {
+  /*
+   * Product Owner decision, 10 Dec 2026: the copy states no count at all.
+   *
+   * It used to say "eight questions", and for a while that was true of
+   * everybody. It stopped being true the day the solo path was added, because
+   * someone who answers "Single at the moment" is asked eight questions and
+   * someone dating is asked twelve. A single number cannot describe a quiz
+   * that branches, and the number was the one promise on the page that a
+   * visitor could catch us breaking within ninety seconds.
+   *
+   * Time replaces it. "About two minutes" is true on both paths and is what
+   * someone actually wants to know before they start.
+   *
+   * The progress indicator inside the quiz is exempt and stays: "3 of 8" is
+   * counted from the path the visitor is actually on, so it cannot be wrong.
+   */
+  const strip = (src: string) =>
+    src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1')
+  const pages = [
+    'src/app/page.tsx',
+    'src/app/your-pattern/page.tsx',
+    'src/app/your-pattern/quiz-client.tsx',
+    'src/app/privacy/page.tsx',
+    'src/lib/schema.ts',
+  ]
+  /*
+   * "one" is left out on purpose. The privacy notice says "One question asks
+   * how important faith or religion is", which is the research survey
+   * describing itself and is not a claim about the quiz's length. A count of
+   * one was never the promise this guard exists to catch.
+   */
+  const spelled =
+    /\b(two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\d+)[-\s]questions?\b/i
+  for (const file of pages) {
+    const body = strip(readFileSync(file, 'utf8'))
+    assert.ok(!spelled.test(body), `${file} states a question count in words or digits`)
+    assert.ok(
+      !/TOTAL_QUESTIONS/.test(body),
+      `${file} interpolates TOTAL_QUESTIONS; the count is no longer stated in copy`,
+    )
+  }
 })
 
 test('both hero variants exist and actually differ', () => {
