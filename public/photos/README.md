@@ -19,6 +19,31 @@ broken.
 Keep each file under about 400KB. `<Figure>` serves a phone-sized version, but
 it cannot shrink a 6MB original below what the network has to carry once.
 
+## How wide a photograph has to be
+
+**Product Owner rule, 10 Dec 2026.** At least **twice the widest slot the
+photograph is rendered in**, which is the `sizes` attribute on its `<Figure>`.
+Nothing more.
+
+Twice, because a 2x screen asks for twice the CSS width and anything less is
+upscaled. Nothing more, because Next.js re-encodes to WebP or AVIF at the width
+actually served: a larger original costs repository size and build time and
+gives the visitor nothing.
+
+- A photograph in a `620px` column needs **1240px**. 1264 is enough.
+- A photograph at `100vw` on a phone is the widest case: a 430px phone at 3x
+  asks for **1290px**.
+- The hero runs full-bleed on a desktop, which is why **1600px** is the number
+  the set was generated at, and why it stays the default when a slot is not
+  known in advance.
+
+This rule is written down because "1600px wide" was carried for a month as a
+bare number with no reason attached, which is how it came to be treated as
+optional. `pause.jpg`, `reconnection.jpg` and `reflection.jpg` are 1264 x 848:
+they sit in 620px columns, they clear the bar, and they were a deliberate
+decision rather than a slip. Any photograph that moves into a wider slot is
+regenerated at the width that slot needs.
+
 ## What the site expects
 
 | File | Entry | Subject |
@@ -73,8 +98,9 @@ Ask for imperfection. "Natural skin texture", "unposed" and "not looking at
 the camera" are the three phrases that keep a generated photograph from
 looking like a stock photograph.
 
-Generate at 2K, landscape 3:2, and save as JPG. Resize to 1600px wide and keep
-each file under about 400KB before committing it.
+Generate at 2K, landscape 3:2, and save as JPG. Resize to 1600px wide, or to
+whatever "How wide a photograph has to be" calls for if the slot is already
+known, and keep each file under about 400KB before committing it.
 
 ### hero-couple.jpg
 

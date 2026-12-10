@@ -46,8 +46,51 @@ def attr(attrs: str, name: str, default=None):
     return m.group(1) if m else default
 
 
+def kern_pairs(font: TTFont) -> dict:
+    """Every GPOS pair adjustment in the font, as {(left, right): x_advance}.
+
+    WHY THIS EXISTS. Until 10 Dec 2026 this script advanced the pen by the
+    glyph's own width and nothing else, which is correct for most pairs and
+    wrong for exactly the pair this wordmark is built on. Inter Bold kerns A
+    against Y by -161 units, so every outlined file this script has ever
+    produced drew the Y 3.5px right of where the browser draws it. The letters
+    were right, the spacing was not, and nobody could see it because the
+    outlined files are only opened off this repository.
+
+    Extension lookups (type 9) wrap the real subtable and must be unwrapped, or
+    a font that uses them reads as having no kerning at all. Inter does use
+    them, which is how a first attempt at this came back with 0.
+    """
+    out: dict = {}
+    if "GPOS" not in font:
+        return out
+    for lookup in font["GPOS"].table.LookupList.Lookup:
+        for sub in lookup.SubTable:
+            kind, st = lookup.LookupType, sub
+            if kind == 9:
+                st, kind = sub.ExtSubTable, 2
+            if kind != 2:
+                continue
+            coverage = st.Coverage.glyphs
+            if st.Format == 1:
+                for left, pairset in zip(coverage, st.PairSet):
+                    for rec in pairset.PairValueRecord:
+                        v = rec.Value1
+                        if v and v.XAdvance:
+                            out[(left, rec.SecondGlyph)] = out.get(
+                                (left, rec.SecondGlyph), 0) + v.XAdvance
+            else:
+                c1, c2 = st.ClassDef1.classDefs, st.ClassDef2.classDefs
+                for left in coverage:
+                    for right, rc in c2.items():
+                        v = st.Class1Record[c1.get(left, 0)].Class2Record[rc].Value1
+                        if v and v.XAdvance:
+                            out[(left, right)] = out.get((left, right), 0) + v.XAdvance
+    return out
+
+
 def outline(font: TTFont, text: str, x: float, y: float,
-            size: float, tracking: float) -> str:
+            size: float, tracking: float, kerns: dict) -> str:
     """Glyph outlines for `text`, already positioned in SVG user units."""
     upem = font["head"].unitsPerEm
     scale = size / upem
@@ -57,10 +100,14 @@ def outline(font: TTFont, text: str, x: float, y: float,
 
     commands = []
     pen_x = x
+    previous = None
     for ch in text:
         name = cmap.get(ord(ch))
         if name is None:
             raise SystemExit(f"  glyph missing from the font: {ch!r}")
+
+        if previous is not None:
+            pen_x += kerns.get((previous, name), 0) * scale
 
         spen = SVGPathPen(glyphs)
         # Fonts draw y-up, SVG draws y-down, hence the negative y scale.
@@ -71,11 +118,12 @@ def outline(font: TTFont, text: str, x: float, y: float,
 
         advance = hmtx[name][0] * scale
         pen_x += advance + tracking
+        previous = name
 
     return " ".join(commands)
 
 
-def convert(font: TTFont, src: Path) -> Path:
+def convert(font: TTFont, src: Path, kerns: dict) -> Path:
     svg = src.read_text()
     replaced = 0
 
@@ -90,6 +138,7 @@ def convert(font: TTFont, src: Path) -> Path:
             float(attr(a, "y", 0)),
             float(attr(a, "font-size", 16)),
             float(attr(a, "letter-spacing", 0)),
+            kerns,
         )
         replaced += 1
         fill = attr(a, "fill", "currentColor")
@@ -125,14 +174,21 @@ def main() -> int:
         raise SystemExit(f"font not found: {font_path}")
 
     font = TTFont(str(font_path))
-    print(f"font: {font_path.name}  upem={font['head'].unitsPerEm}")
+    kerns = kern_pairs(font)
+    print(f"font: {font_path.name}  upem={font['head'].unitsPerEm}  "
+          f"kern pairs: {len(kerns)}")
+    if not kerns:
+        raise SystemExit(
+            "  this font reports no kerning at all, which no real text font does.\n"
+            "  Outlining it would place every kerned pair wrong. Check the file."
+        )
 
     for name in SOURCES:
         src = LOGO / name
         if not src.exists():
             print(f"  skipped (missing): {name}")
             continue
-        convert(font, src)
+        convert(font, src, kerns)
     return 0
 
 
