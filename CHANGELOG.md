@@ -21,6 +21,48 @@ whether the instrument moved. So far it never has.
 
 ## 10 Dec 2026
 
+### The changelog stopped colliding, and the build loop got gates
+Every changelog entry went under today's date heading in one file, so every
+branch inserted text at the same line of the same file. Two branches open on
+one day conflicted, every time, with no exceptions: four of them on 10 Dec
+alone, and `CLAUDE.md` already named `CHANGELOG.md` as the usual offender
+without drawing the conclusion. The conflicts were never about content. They
+were about the shape of the file.
+
+Entries are now one file each, at `changelog/YYYY-MM-DD-NN-slug.md`, and
+`CHANGELOG.md` is generated from them by `scripts/build-changelog.py`. Two
+branches touch two different paths and git has nothing to reconcile. All 51
+existing entries were split out mechanically and the result was differenced
+against the original: the content is identical, three blank lines were added
+where entries used to run together. `npm run changelog:check` is in `verify`
+and in CI, so the generated file cannot go stale, which was checked by adding a
+stray line and watching it go red.
+
+`CLAUDE.md` gains a section on who writes and who reviews. Google AI Studio is
+the only thing that commits to a feature branch; Claude reviews it and does not
+push to it. The important part is the distinction the plan it came from did not
+draw: **a single writing tool buys serialisation, not correctness.** It stops
+two tools editing the same line and finds no bugs at all.
+
+So the correctness comes from gates, and they are named. A review arrives with
+evidence, which means a failing test, a diff or a measurement rather than an
+opinion, and the reviewer therefore runs the code instead of only reading it.
+Reading `scripts/outline-wordmark.py` shows a plausible loop over glyph widths;
+the missing kerning only appears when you run it and difference the output.
+Findings that block a merge are listed rather than left to judgement, and they
+are this repository's existing hard rules. Review goes two passes and then
+becomes a Product Owner decision. One feature branch is in flight at a time,
+which is the expensive rule and is written down as expensive. Somebody opens
+the page on production after merging, because on 10 Dec a merged commit
+silently reverted a photograph block that an earlier pull request had added,
+both were green, and the page was wrong for a day.
+
+`docs/workflow/ai-studio-and-claude.md` carries the loop with the prompts to
+paste at each step, and separates what is portable to another project from what
+is ours.
+
+The instrument did not move.
+
 ### The AYO gap closed, and the photograph width rule says why
 `AY` and the final `O` were 5.00 units apart in a 270-unit wordmark, while the
 gap between the second `O` and the `S` of KOOS is 2.60. The gap inside the word
@@ -148,6 +190,7 @@ and gains `familyBreakfast`, `/how-it-works` keeps `listening` and regains
 
 Still AI generated placeholders, still not licensed stock. The instrument did
 not move.
+
 ### The wordmark's letters close up
 `KOOS` was reading as three pieces, `K`, `OO`, `S`, rather than one word. The
 gap between the K and the first O was 9.6px of clear space at the drawn size,
@@ -170,6 +213,7 @@ geometry from the component before this change, and bringing them into line
 means re-exporting outlined letterforms, not editing numbers.
 
 No colour moved, both guards pass, and the instrument did not move.
+
 ### How pull requests are made and merged, written down
 Three rules changed in conversation, and only one place makes them stick, so
 `CLAUDE.md` now carries them. A session that has not read that thread reads
@@ -216,6 +260,7 @@ and the Product Owner's decision that licensed photography replaces them
 before launch is unchanged. The README said the directory was empty on purpose
 and pointed at an earlier set generated into Canva; both statements were true
 when written and are not now, so the README says what is actually here.
+
 ### Five pages, a sitemap, and a guard that was letting claims through
 `/how-it-works`, `/about`, `/research`, `/terms` and `/contact`. Their menu
 entries were already in `lib/nav.ts` marked `planned`, so this pull request
@@ -443,7 +488,6 @@ approval before they count as baseline.
 
 The instrument did not move.
 
-
 ### A shorter path for someone who is not with anyone
 The first question offered "Single at the moment" and "Separated or divorced",
 and then asked six more questions about a relationship the person had just said
@@ -559,7 +603,6 @@ on every run rather than once, so the branch could not build at all until the
 upgrade was underneath it.
 
 The instrument did not move. No survey copy changed.
-
 
 ### The product is written KooS
 **Product Owner rule, 16 Nov 2026.** Capital K, two lower-case o's, capital S,
@@ -711,8 +754,6 @@ reappears on the page without a matching check in the survey route.
 
 **The instrument did not move.**
 
-
-
 ### The results page shows how the study is going
 Product Owner: 150 respondents, closing 15 November 2026, running count shown
 from 10. The page now carries the target, the days left and a progress bar
@@ -739,8 +780,6 @@ the alternative, a daily job committing the number, would have had to push past
 branch protection on `main`.
 
 A failed count never takes the page down: it renders without the number.
-
-
 
 ### A failed save now says why, without saying what
 The first live save failure on Vercel produced "Sorry, that didn't save" and no
@@ -795,7 +834,6 @@ canonical host, the `fra1` region, and why the Namecheap nameservers must not
 be moved.
 
 **The instrument did not move.**
-
 
 ### How work is done here is now written down
 `docs/engineering-standards.md` is the Product Owner's universal project rules:
@@ -919,7 +957,6 @@ Verified no tracked file is shadowed by the new rules.
 
 ---
 
-
 ### The data controller is now Eben EIO Global OU
 Estonian registration completed, so the controller named in the privacy notice
 changes from Victor Ibrahim, a natural person, to the company. Under GDPR that
@@ -956,7 +993,6 @@ class. In 14px footer type that renders the mark at 99px wide, under the 120px
 minimum the brand guide sets. It now takes an explicit `width`, and an
 end-to-end test measures the rendered width rather than trusting the markup,
 because nothing short of a render catches this.
-
 
 ## 26 Oct 2026
 
@@ -1007,7 +1043,6 @@ decided yet, so the answer counts. That is the whole argument for filling it in.
 Marketing copy, not the instrument. `questions.ts` is untouched, so nothing here
 affects comparison across responses.
 
-
 ### The notice says European Union, not Frankfurt
 The project was created in Supabase's general **Europe** region, which deploys
 to an available EU region by capacity rather than to a named city. The published
@@ -1056,7 +1091,6 @@ Rewritten while fixing it:
   need from the instrument, so renumbering cannot silently point them at the
   wrong one.
 
-
 ### Navigation sticks to the bottom of the screen
 Back used to be a scroll away at the end of a long section. The options
 considered were a clickable progress bar and a second Back/Next pair at the top;
@@ -1094,7 +1128,6 @@ Screen 0 became a named `INTRO` for the same reason, and the no-hardcode guard
 now flags section indices as well as question ids and table names. Verified by
 regression.
 
-
 ### The privacy notice opens in a new tab
 Reading it mid-survey used to navigate away from the form. The resume fix would
 now bring answers back, but making someone rely on that to read the notice they
@@ -1107,7 +1140,6 @@ silently is disorienting for screen reader users.
 
 Covered by an end-to-end check, verified by regression: removing `target` fails
 the suite, restoring it passes.
-
 
 ### Nothing ships untested: Playwright and CI
 Product Owner rule: work is not complete until it is tested, confirmed and
@@ -1131,7 +1163,6 @@ is the answer now, not a sentence claiming it works.
 One honest note: the theme spec failed on its first run and the **test** was
 wrong, not the app. The toggle cycles system, light and dark, which is three
 modes but two outcomes, so one click can legitimately leave data-theme unchanged.
-
 
 ### Refreshing the page no longer destroys saved answers
 A real data-loss bug, in the one dataset that cannot be re-collected.
@@ -1167,7 +1198,6 @@ it reads a cookie. Every other route is unchanged.
 Also removed two more hardcoded values found on the way: `last_section: 8` in two
 places is now `sections.length`, and the cookie name, path and lifetime now live
 in one module instead of being spelled out where they are used.
-
 
 ### THE INSTRUMENT MOVED. Two questions added, 36 to 38
 **The first and so far only time this has happened.** Done before a single
@@ -1214,7 +1244,6 @@ respondents' email addresses into the answers table.
 
 A test now fails the build on any hardcoded question id, table or schema,
 verified by regression rather than inspection.
-
 
 ### Controller address completed
 `Paldiski mnt 227c, 13520 Tallinn, Estonia`, closing the last blank in the

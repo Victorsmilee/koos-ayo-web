@@ -29,6 +29,7 @@ jobs:
       # drifting from globals.css.
       - run: python3 scripts/contrast.py
       - run: python3 scripts/check-brand-docs.py
+      - run: npm run changelog:check
       - run: npm run claims
       - run: npm run build
         env:

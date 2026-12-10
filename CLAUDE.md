@@ -83,9 +83,29 @@ actions. Do not reintroduce a separate API service without an explicit decision.
 
 ## Changelog
 Every pull request that changes behaviour, the privacy notice, or copy a
-respondent sees adds an entry to `CHANGELOG.md` under today's date, in the same
-PR. Say what changed and why it mattered, and state explicitly whether the
-instrument moved.
+respondent sees adds an entry, in the same PR. Say what changed and why it
+mattered, and state explicitly whether the instrument moved.
+
+**Never edit `CHANGELOG.md`. It is generated.** Add a file instead:
+
+```
+changelog/YYYY-MM-DD-NN-a-short-slug.md
+```
+
+It holds one `### Heading` and the entry below it. Then run `npm run changelog`
+to rebuild `CHANGELOG.md`, and commit both. `npm run changelog:check` fails the
+build if the generated file is out of date, so it cannot go stale.
+
+**Why it works this way, 10 Dec 2026.** Every entry used to go under today's
+date heading in one file, so every branch inserted text at the same line. Two
+branches open on one day conflicted, every time: four times on 10 Dec alone,
+and the rule book already named `CHANGELOG.md` as the usual offender. The
+conflicts were never about content, only about the shape of the file. Two
+branches now touch two different paths and git has nothing to reconcile.
+
+Pick the next free `NN` for today. If two branches pick the same one the files
+still do not collide, because they are different paths; the only cost is that
+the two entries sort next to each other in an order nobody chose.
 
 ## Attribution
 Product Owner rule, 27 Oct 2026. Commit messages and pull request descriptions
@@ -140,6 +160,76 @@ longer need to be asked for. Merging still does, and always will.
   result proves the change works. "CI is green" is the check, not the
   instruction. Written so the reviewer does not have to reconstruct it from
   the diff.
+
+## Who writes, who reviews
+**Product Owner rule, 10 Dec 2026.** Full loop and copy-paste prompts:
+`docs/workflow/ai-studio-and-claude.md`.
+
+Two assistants work on this repository. They have different jobs, and the
+split is about who may **commit**, not about who may **run things**.
+
+- **Google AI Studio writes.** During a feature cycle it is the only thing that
+  commits to that `feature/*` branch.
+- **Claude reviews.** It does not push to the branch under review, whatever it
+  has been told. It does run the code: `npm run verify`, `npm run e2e`, a
+  browser, a measurement, a deliberate break to prove a guard fires.
+- **The Product Owner opens the pull request and merges**, by hand, always.
+
+**Single writing tool buys serialisation. It does not buy correctness.** It
+stops two tools editing the same line; it finds no bugs. Correctness comes from
+the gates below, and dropping any of them leaves a workflow that is merely
+orderly.
+
+### A review arrives with evidence
+A finding is a failing test, a diff, a measurement or a screenshot. Not an
+opinion, and not a worry about what might happen.
+
+This is why the reviewer runs things. Reading `scripts/outline-wordmark.py`
+shows a plausible loop over glyph widths; the missing kerning only appears when
+you run it and difference the output against the live component, which is how
+it was found on 10 Dec after shipping wrong output for weeks. The quiz count
+was the same: `TOTAL_QUESTIONS === 8` became a finding when the suite went red,
+not when somebody read the file.
+
+**Review the diff, not the author's summary of it.** A summary written by the
+tool under review steers attention to what it already knows it changed.
+
+### What blocks a merge
+These block. Everything else is advice the Product Owner can take or leave.
+
+- Any **hard rule** broken (see that section): relationship content or answers
+  logged or sent anywhere, a secret behind `NEXT_PUBLIC_`, an `anon` policy on
+  a research table, `.select()` chained onto an RLS-locked write, a survey
+  email touching the answers payload, a third-party script on
+  `/whatdoyouthink`, one partner able to see another's private content.
+- **The instrument moved** without Product Owner sign-off.
+- A **hardcoded** question id, table or schema name.
+- `npm run verify` or `npm run e2e` **red**, or a claim they passed with no
+  output to show.
+- A **behaviour change with no test that fails without it.**
+
+### Two passes, then it is a decision
+Review, fix, re-review. If something is still disputed after the second pass it
+goes to the Product Owner as a question, with both positions stated in one
+paragraph each. A third lap means the two tools disagree about judgement, not
+facts, and no further lap settles that.
+
+### One branch in flight
+While a `feature/*` branch is open for this loop, nothing else merges to
+`main`. AI Studio works from an imported snapshot and cannot rebase in its
+sandbox, so anything that lands underneath it makes the next export stale.
+
+**This is the expensive rule**, and it is a real cost: work queues. Take it
+knowingly. It is also why the changelog was moved to one file per entry, so
+that the queue is shorter than it used to be.
+
+### After the merge, look
+Merging is not the last step. Open the merged pages on production and confirm
+the change is actually there.
+
+On 10 Dec a merged commit silently reverted a photograph block that an earlier
+pull request had added. Both pull requests were green. Nobody looked, and the
+page was wrong for a day.
 
 ## Merge order
 **Product Owner rule, 28 Oct 2026.** Every pull request, or set of them, is

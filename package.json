@@ -15,7 +15,9 @@
     "e2e:negative": "playwright test e2e/negative.spec.ts",
     "e2e:security": "playwright test e2e/security.spec.ts",
     "e2e:copy": "playwright test e2e/copy-audit.spec.ts",
-    "verify": "npm run typecheck && npm test && python3 scripts/contrast.py && python3 scripts/check-brand-docs.py && npm run claims && npm run build",
+    "changelog": "python3 scripts/build-changelog.py",
+    "changelog:check": "python3 scripts/build-changelog.py --check",
+    "verify": "npm run typecheck && npm test && python3 scripts/contrast.py && python3 scripts/check-brand-docs.py && npm run changelog:check && npm run claims && npm run build",
     "instrument:json": "tsx scripts/export-instrument.ts",
     "claims": "python3 scripts/check-claims.py"
   },
