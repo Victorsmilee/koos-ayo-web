@@ -214,14 +214,25 @@ goes to the Product Owner as a question, with both positions stated in one
 paragraph each. A third lap means the two tools disagree about judgement, not
 facts, and no further lap settles that.
 
-### One branch in flight
-While a `feature/*` branch is open for this loop, nothing else merges to
-`main`. AI Studio works from an imported snapshot and cannot rebase in its
-sandbox, so anything that lands underneath it makes the next export stale.
+### One branch in flight, across the pair
+While a `feature/*` branch is open for this loop **in either KooS repository**,
+nothing merges in either. AI Studio works from an imported snapshot and cannot
+rebase in its sandbox, so anything that lands underneath it makes the next
+export stale.
 
-**This is the expensive rule**, and it is a real cost: work queues. Take it
-knowingly. It is also why the changelog was moved to one file per entry, so
-that the queue is shorter than it used to be.
+It is the pair and not this repository alone because several files are
+deliberately duplicated between here and the private repository `koos-ayo`,
+each copy naming the other: `src/lib/operator.ts`, the brand tokens,
+`scripts/contrast.py`, the three shared components and `docs/engineering-standards.md`.
+A duplicated file with two writers is the one shape a single serialised branch
+cannot fix, because a branch is per repository. The private repository's
+`CLAUDE.md` carries the same rule and the cross-repository merge order it
+depends on.
+
+**This is the expensive rule**, and it is a real cost: work queues, and it
+queues across two repositories. Take it knowingly. It is also why the changelog
+was moved to one file per entry, so that the queue is shorter than it used to
+be.
 
 ### After the merge, look
 Merging is not the last step. Open the merged pages on production and confirm
