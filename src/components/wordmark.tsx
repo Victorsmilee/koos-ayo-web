@@ -40,7 +40,7 @@ export default function Wordmark({
 
   return (
     <svg
-      viewBox={short ? '0 0 144 64' : '0 0 284 64'}
+      viewBox={short ? '0 0 130 64' : '0 0 270 64'}
       role="img"
       aria-label={label}
       className={className}
@@ -48,7 +48,7 @@ export default function Wordmark({
     >
       <defs>
         <clipPath id={lensId}>
-          <circle cx="60" cy="31.8" r="14.8" />
+          <circle cx="53" cy="31.8" r="14.8" />
         </clipPath>
       </defs>
 
@@ -66,15 +66,15 @@ export default function Wordmark({
 
       {/* koos: shared rose lens tucked cleanly behind crisp interlocking rings */}
       <g clipPath={`url(#${lensId})`}>
-        <circle cx="84" cy="31.8" r="14.8" fill="var(--koos-rose)" />
+        <circle cx="73" cy="31.8" r="14.8" fill="var(--koos-rose)" />
       </g>
       <g fill="none" stroke="currentColor" strokeWidth="5.2">
-        <circle cx="60" cy="31.8" r="14.8" />
-        <circle cx="84" cy="31.8" r="14.8" />
+        <circle cx="53" cy="31.8" r="14.8" />
+        <circle cx="73" cy="31.8" r="14.8" />
       </g>
 
       <text
-        x="107"
+        x="93"
         y="48"
         fontFamily="var(--font-inter), system-ui, sans-serif"
         fontSize="45"
@@ -89,9 +89,9 @@ export default function Wordmark({
         <>
           {/* Optically centred geometric connector aligned with the O midline */}
           <line
-            x1="145"
+            x1="131"
             y1="31.8"
-            x2="156"
+            x2="142"
             y2="31.8"
             stroke="var(--koos-rose)"
             strokeWidth="4.4"
@@ -99,7 +99,7 @@ export default function Wordmark({
           />
 
           <text
-            x="164"
+            x="150"
             y="48"
             fontFamily="var(--font-inter), system-ui, sans-serif"
             fontSize="45"
@@ -112,14 +112,14 @@ export default function Wordmark({
 
           {/* ayo: open O matching KOOS geometry, framed by six 36-degree joy rays */}
           <g stroke="var(--koos-rose)">
-            <circle cx="249" cy="31.8" r="14.8" fill="none" strokeWidth="5.2" />
+            <circle cx="235" cy="31.8" r="14.8" fill="none" strokeWidth="5.2" />
             <g className="hidden sm:inline" strokeWidth="2.6" strokeLinecap="round">
-              <path d="M249 10.6L249 6.2" />
-              <path d="M261.5 14.6L264.0 11.1" />
-              <path d="M269.2 25.2L273.3 23.9" />
-              <path d="M269.2 38.4L273.3 39.7" />
-              <path d="M261.5 49.0L264.0 52.5" />
-              <path d="M249 53.0L249 57.4" />
+              <path d="M235 10.6L235 6.2" />
+              <path d="M247.5 14.6L250.0 11.1" />
+              <path d="M255.2 25.2L259.3 23.9" />
+              <path d="M255.2 38.4L259.3 39.7" />
+              <path d="M247.5 49.0L250.0 52.5" />
+              <path d="M235 53.0L235 57.4" />
             </g>
           </g>
         </>

@@ -1,42 +1,42 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 284 64" role="img" aria-label="KOOS-AYO">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 270 64" role="img" aria-label="KOOS-AYO">
   <title>KOOS-AYO — primary wordmark</title>
   <desc>The two O's of KOOS overlap (koos = together) with the rose lens layered
   cleanly beneath the strokes; an optically centred dash joins AYO, whose O carries
   six joy rays spaced at 36-degree intervals.</desc>
   <defs>
-    <clipPath id="jlens"><circle cx="60" cy="31.8" r="14.8"/></clipPath>
+    <clipPath id="jlens"><circle cx="53" cy="31.8" r="14.8"/></clipPath>
   </defs>
 
   <text x="4" y="48" font-family="Inter, system-ui, sans-serif" font-size="45"
         font-weight="700" letter-spacing="-1" fill="currentColor">K</text>
 
   <g clip-path="url(#jlens)">
-    <circle cx="84" cy="31.8" r="14.8" fill="var(--mark-accent, #A05468)"/>
+    <circle cx="73" cy="31.8" r="14.8" fill="var(--mark-accent, #A05468)"/>
   </g>
   <g fill="none" stroke="currentColor" stroke-width="5.2">
-    <circle cx="60" cy="31.8" r="14.8"/>
-    <circle cx="84" cy="31.8" r="14.8"/>
+    <circle cx="53" cy="31.8" r="14.8"/>
+    <circle cx="73" cy="31.8" r="14.8"/>
   </g>
 
-  <text x="107" y="48" font-family="Inter, system-ui, sans-serif" font-size="45"
+  <text x="93" y="48" font-family="Inter, system-ui, sans-serif" font-size="45"
         font-weight="700" letter-spacing="-1" fill="currentColor">S</text>
 
-  <line x1="145" y1="31.8" x2="156" y2="31.8"
+  <line x1="131" y1="31.8" x2="142" y2="31.8"
         stroke="var(--mark-accent, #A05468)" stroke-width="4.4" stroke-linecap="round"/>
 
-  <text x="164" y="48" font-family="Inter, system-ui, sans-serif" font-size="45"
+  <text x="150" y="48" font-family="Inter, system-ui, sans-serif" font-size="45"
         font-weight="700" letter-spacing="-1.2"
         fill="var(--mark-accent, #A05468)">AY</text>
 
   <g stroke="var(--mark-accent, #A05468)">
-    <circle cx="249" cy="31.8" r="14.8" fill="none" stroke-width="5.2"/>
+    <circle cx="235" cy="31.8" r="14.8" fill="none" stroke-width="5.2"/>
     <g class="rays" stroke-width="2.6" stroke-linecap="round">
-      <path d="M249 10.6L249 6.2"/>
-      <path d="M261.5 14.6L264.0 11.1"/>
-      <path d="M269.2 25.2L273.3 23.9"/>
-      <path d="M269.2 38.4L273.3 39.7"/>
-      <path d="M261.5 49.0L264.0 52.5"/>
-      <path d="M249 53.0L249 57.4"/>
+      <path d="M235 10.6L235 6.2"/>
+      <path d="M247.5 14.6L250.0 11.1"/>
+      <path d="M255.2 25.2L259.3 23.9"/>
+      <path d="M255.2 38.4L259.3 39.7"/>
+      <path d="M247.5 49.0L250.0 52.5"/>
+      <path d="M235 53.0L235 57.4"/>
     </g>
   </g>
 </svg>
