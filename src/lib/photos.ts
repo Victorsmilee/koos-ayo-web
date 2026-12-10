@@ -50,6 +50,16 @@ export const PHOTOS = {
     alt: 'Two parents laughing with their young daughter in a bright kitchen.',
     subject: 'Parents and child, laughing',
   },
+  familyBreakfast: {
+    src: '/photos/family-breakfast.jpg',
+    alt: 'Two parents laughing with their young son at a kitchen counter over breakfast.',
+    subject: 'Parents and son at breakfast',
+  },
+  familyToddler: {
+    src: '/photos/family-toddler.jpg',
+    alt: 'Two parents laughing with their toddler, who is sitting on the kitchen counter.',
+    subject: 'Parents and toddler, cooking',
+  },
   older: {
     src: '/photos/older.jpg',
     alt: 'An older couple sitting on their front steps, laughing quietly together.',

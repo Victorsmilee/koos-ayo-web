@@ -201,23 +201,33 @@ export default function HowItWorks() {
 
         {/* Where it is ---------------------------------------------------- */}
         <Section>
-          <SectionEyebrow>Where this is</SectionEyebrow>
-          <SectionTitle>None of this is built yet</SectionTitle>
-          <Prose>
-            <p className="mt-5 text-lg leading-relaxed text-ink">
-              Everything on this page is in the conditional for a reason. The
-              order these get built in is being decided by what people tell us
-              they actually need, not by which one is the most interesting to
-              build.
-            </p>
-            <p className="mt-4 text-base leading-relaxed text-muted">
-              The quiz is the part that exists today. It takes about two
-              minutes, it asks what happens when you disagree, and it ends with
-              the one thing most likely to change how the next one goes.
-            </p>
-          </Prose>
-          <div className="mt-9">
-            <CTA href={QUIZ_HREF}>{QUIZ_CTA}</CTA>
+          <div className="grid gap-10 lg:grid-cols-2 lg:items-center lg:gap-16">
+            <div>
+              <SectionEyebrow>Where this is</SectionEyebrow>
+              <SectionTitle>None of this is built yet</SectionTitle>
+              <Prose>
+                <p className="mt-5 text-lg leading-relaxed text-ink">
+                  Everything on this page is in the conditional for a reason. The
+                  order these get built in is being decided by what people tell us
+                  they actually need, not by which one is the most interesting to
+                  build.
+                </p>
+                <p className="mt-4 text-base leading-relaxed text-muted">
+                  The quiz is the part that exists today. It takes about two
+                  minutes, it asks what happens when you disagree, and it ends with
+                  the one thing most likely to change how the next one goes.
+                </p>
+              </Prose>
+              <div className="mt-9">
+                <CTA href={QUIZ_HREF}>{QUIZ_CTA}</CTA>
+              </div>
+        
+            </div>
+            <Figure
+              {...PHOTOS.family}
+              ratio="3 / 2"
+              sizes="(max-width: 1024px) 100vw, 640px"
+            />
           </div>
         </Section>
       </main>

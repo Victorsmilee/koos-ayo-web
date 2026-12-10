@@ -210,7 +210,7 @@ export default async function HomePage() {
             </div>
             <div className="lg:col-span-6">
               <Figure
-                {...PHOTOS.walking}
+                {...PHOTOS.familyToddler}
                 ratio="3 / 2"
                 sizes="(max-width: 1024px) 100vw, 620px"
               />

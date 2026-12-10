@@ -161,28 +161,38 @@ export default function About() {
 
         {/* Status --------------------------------------------------------- */}
         <Section tone="surface">
-          <SectionEyebrow>Where this is</SectionEyebrow>
-          <SectionTitle>In development, in the open</SectionTitle>
-          <Prose>
-            <p className="mt-5 text-lg leading-relaxed text-ink">
-              There is no product behind a sign in yet. What exists today is the
-              quiz and the research. Everything described on this site as
-              planned is exactly that, and we would rather say so than let a
-              well written page imply otherwise.
-            </p>
-            <p className="mt-4 text-base leading-relaxed text-muted">
-              If you want to see where it is going, the{' '}
-              <Link
-                className="font-semibold text-accent underline decoration-accent/50 underline-offset-4 transition-colors hover:decoration-accent"
-                href="/research"
-              >
-                research page
-              </Link>{' '}
-              explains what we have been asking people and why.
-            </p>
-          </Prose>
-          <div className="mt-9">
-            <CTA href={QUIZ_HREF}>{QUIZ_CTA}</CTA>
+          <div className="grid gap-10 lg:grid-cols-2 lg:items-center lg:gap-16">
+            <div>
+              <SectionEyebrow>Where this is</SectionEyebrow>
+              <SectionTitle>In development, in the open</SectionTitle>
+              <Prose>
+                <p className="mt-5 text-lg leading-relaxed text-ink">
+                  There is no product behind a sign in yet. What exists today is the
+                  quiz and the research. Everything described on this site as
+                  planned is exactly that, and we would rather say so than let a
+                  well written page imply otherwise.
+                </p>
+                <p className="mt-4 text-base leading-relaxed text-muted">
+                  If you want to see where it is going, the{' '}
+                  <Link
+                    className="font-semibold text-accent underline decoration-accent/50 underline-offset-4 transition-colors hover:decoration-accent"
+                    href="/research"
+                  >
+                    research page
+                  </Link>{' '}
+                  explains what we have been asking people and why.
+                </p>
+              </Prose>
+              <div className="mt-9">
+                <CTA href={QUIZ_HREF}>{QUIZ_CTA}</CTA>
+              </div>
+        
+            </div>
+            <Figure
+              {...PHOTOS.familyBreakfast}
+              ratio="3 / 2"
+              sizes="(max-width: 1024px) 100vw, 640px"
+            />
           </div>
         </Section>
       </main>
