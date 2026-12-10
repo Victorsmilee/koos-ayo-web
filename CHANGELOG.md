@@ -22,13 +22,20 @@ whether the instrument moved. So far it never has.
 ## 10 Dec 2026
 
 ### The AYO gap closed, and the photograph width rule says why
-`AY` and the final `O` were 5.00 units apart in a 268-unit wordmark, while the
+`AY` and the final `O` were 5.00 units apart in a 270-unit wordmark, while the
 gap between the second `O` and the `S` of KOOS is 2.60. The gap inside the word
 was as wide as the air around the separating dash, so `AYO` read as two things
 rather than one. Measured in the browser against the real Inter Bold metrics
-rather than guessed: the AYO circle and its six rays moved 2.4 units left, which
-puts the gap at 2.86 and matches the rhythm of the rest of the mark. The viewBox
-narrowed from 270 to 268 so the trailing space did not grow by the same amount.
+rather than guessed.
+
+Matching the `O` to `S` gap was not enough, and the reason is the `Y`. A round
+letter beside a diagonal one needs less air than beside a flat-sided one,
+because the diagonal falls away from the curve and leaves a channel the metrics
+do not see. The mark already has that joint once, where the `K` meets the first
+`O` at -1.28, so the two were made to agree rather than invented: the AYO circle
+and its six rays moved 7.4 units left and the gap is now -1.51. The viewBox
+narrowed from 270 to 263 so the space did not simply move to the right-hand
+side and leave the mark off centre where it is centred.
 `docs/brand/logo/07-wordmark-koos-ayo-joy.svg` carries the identical geometry
 and moved with it. The two `.outlined.svg` variants were already on different
 geometry and still need a re-export; they were left alone rather than half
