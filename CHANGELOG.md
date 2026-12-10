@@ -19,6 +19,24 @@ whether the instrument moved. So far it never has.
 
 ---
 
+## 10 Dec 2026
+
+### The fifth photograph has a place on the page
+`family.jpg` was generated and committed with the other four but no page used
+it, so four of the five rendered and one sat in the manifest doing nothing.
+It now closes `/how-it-works`.
+
+That page carried one photograph across four sections while the home page
+carried four, so it was the one short of air. The closing section was prose
+and a button at full width; it now uses the same two column figure pattern
+the rest of that page and `/about` already use, so this adds a photograph
+rather than a layout.
+
+No new image was generated and no alt text changed. The instrument did not
+move.
+
+---
+
 ## 9 Dec 2026
 
 ### The five website photographs, generated and wired in
