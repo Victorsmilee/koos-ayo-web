@@ -32,6 +32,7 @@ export const PRIMARY_NAV: readonly NavItem[] = [
   { href: '/how-it-works', label: 'How it works', status: 'live' },
   { href: '/your-pattern', label: 'Your pattern', status: 'live' },
   { href: '/about', label: 'About KooS', status: 'live' },
+  { href: '/our-story', label: 'Our story', status: 'live' },
   { href: '/research', label: 'Research', status: 'live' },
 ]
 
