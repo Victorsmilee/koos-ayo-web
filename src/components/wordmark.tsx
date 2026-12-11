@@ -16,7 +16,14 @@ import { useId } from 'react'
  *      Inter Bold's cap height and baseline, linked to AYO by an optically
  *      centred geometric dash rather than a low text hyphen.
  *   4. The AYO O keeps an open counter (never a filled dot) and six evenly
- *      spaced rays clear of the Y, hidden below `sm` where fine strokes close up.
+ *      spaced rays clear of the Y. The rays used to be hidden below the `sm`
+ *      breakpoint, which dropped them on every phone. That was wrong twice
+ *      over: the brand rule drops the rays below a rendered width of 120px,
+ *      and a viewport breakpoint does not measure how wide the mark is drawn.
+ *      Measured on 11 Dec 2026, the header mark is 124px and the footer mark
+ *      132px at BOTH 390px and 1440px, identical and both over the minimum,
+ *      so the phone was losing joy from the logo for no reason. Width is the
+ *      lever: pass `width`, and `e2e/ui.spec.ts` measures the rendered result.
  *   5. Those rays turn, one revolution a minute, via `.koos-halo` in
  *      globals.css. Joy, moving. Off entirely under prefers-reduced-motion,
  *      where an infinite animation has to be stopped rather than sped up.
@@ -123,7 +130,7 @@ export default function Wordmark({
               tests compare against.
             */}
             <g
-              className="koos-halo hidden sm:inline"
+              className="koos-halo"
               strokeWidth="2.6"
               strokeLinecap="round"
             >
