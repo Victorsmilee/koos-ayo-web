@@ -361,6 +361,14 @@ export default function OurStory() {
                   get through the difficult moments, repair what got damaged,
                   and keep going. That is the thinking behind KooS.
                 </p>
+                <p className="mt-6 border-t border-line pt-6 text-base leading-relaxed text-muted">
+                  Are we perfect? Not yet. We are still learning, growing and
+                  improving. But we are in a much better place, because we
+                  became more intentional about how we build communication in
+                  our marriage. And with KooS, we believe there is even more
+                  room for us to grow, understand each other better, and build
+                  an even stronger relationship together.
+                </p>
               </Prose>
             </div>
           </div>
