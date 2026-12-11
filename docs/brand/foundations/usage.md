@@ -14,8 +14,13 @@ negative space is the Reaction Interrupt.
 
 ## Clear space and minimum size
 - **Clear space:** the height of the O on all four sides. Nothing intrudes.
-- **Wordmark minimum:** 120px wide on screen, 24mm in print. Below that the rays
-  are dropped automatically in the app; in print, use the short form instead.
+- **Wordmark minimum:** 120px wide on screen, 24mm in print. In print, use the
+  short form below that. **The threshold is rendered width, not viewport
+  width.** Until 11 Dec 2026 the app dropped the rays below the `sm`
+  breakpoint, so every phone lost them, even though the header mark measures
+  124px and the footer mark 132px at 390px exactly as they do at 1440px. The
+  wordmark is now identical at every screen size, and the way to keep it over
+  the minimum is `width`, which `e2e/ui.spec.ts` measures on a real render.
 - **Honouring that minimum in small type.** `<Wordmark>` sizes itself at 1.6em
   by default, so it scales with the text around it. That is an inline style and
   a Tailwind height class cannot beat it. In small type, pass `width` instead:
