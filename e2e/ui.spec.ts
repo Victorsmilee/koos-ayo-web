@@ -148,6 +148,34 @@ test('the footer carries the logo, the copyright and the operating company', asy
   expect(box!.width).toBeGreaterThanOrEqual(120)
 })
 
+test('the wordmark keeps its joy rays at every viewport, phone included', async ({
+  page,
+}) => {
+  // The rays were hidden below the `sm` breakpoint, so every phone rendered
+  // KOOS-AYO without the halo that is the `ayo`, joy, half of the name, while
+  // desktop kept it. The brand rule in docs/brand/foundations/usage.md drops
+  // the rays below a RENDERED width of 120px, and a viewport width does not
+  // measure that: the header mark is 124px wide at 390px and at 1440px alike.
+  //
+  // This runs in both projects, so it asserts the phone and the desktop case
+  // in one test and fails on the phone alone if the breakpoint ever returns.
+  await page.goto('/')
+  const mark = page.locator('header svg[aria-label="KOOS-AYO"]').first()
+  await expect(mark).toBeVisible()
+
+  const rays = mark.locator('.koos-halo')
+  await expect(rays).toHaveCount(1)
+  await expect(rays).toBeVisible()
+  expect(await rays.locator('path').count()).toBe(6)
+
+  // Visible is not enough: `display:none` on the group would still leave the
+  // paths in the DOM, and a zero-size box is how the bug would read.
+  const box = await rays.boundingBox()
+  expect(box).not.toBeNull()
+  expect(box!.width).toBeGreaterThan(0)
+  expect(box!.height).toBeGreaterThan(0)
+})
+
 test('the privacy notice names the processors that actually run the site', async ({
   page,
 }) => {

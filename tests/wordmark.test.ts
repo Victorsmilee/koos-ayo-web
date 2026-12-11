@@ -100,7 +100,16 @@ test('an endless animation is stopped under reduced motion, not sped up', () => 
 
 test('the halo is a class on the ray group, never baked into the geometry', () => {
   const svg = readFileSync('src/components/wordmark.tsx', 'utf8')
-  assert.match(svg, /className="koos-halo hidden sm:inline"/)
+  assert.match(svg, /className="koos-halo"/)
+  // The rays must not be hidden by a viewport breakpoint. They were, with
+  // `hidden sm:inline`, so every phone rendered the wordmark without its joy
+  // while desktop kept it. The brand rule drops the rays below a RENDERED
+  // width of 120px, which a viewport width does not measure: the header mark
+  // is 124px wide at 390px and at 1440px alike.
+  assert.ok(
+    !/koos-halo[^"]*\b(hidden|sm:|md:|lg:)/.test(svg),
+    'the rays are the same at every viewport; size the mark with `width`',
+  )
   // No transform attribute anywhere in the mark: the outlined asset and the
   // component have to stay comparable coordinate for coordinate.
   assert.ok(
