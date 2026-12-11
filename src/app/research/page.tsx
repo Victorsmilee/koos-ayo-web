@@ -11,6 +11,7 @@ import {
   Section,
   SectionEyebrow,
   SectionTitle,
+  Split,
 } from '@/components/ui/section'
 import { PHOTOS } from '@/lib/photos'
 import { CONTACT_EMAIL, RETENTION_PERIOD, intro } from '@/lib/questions'
@@ -63,8 +64,16 @@ export default function Research() {
 
         {/* Why ----------------------------------------------------------- */}
         <Section className="pt-10 sm:pt-14 lg:pt-16">
-          <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
-            <div className="space-y-10 lg:col-span-6">
+          <Split
+            media={
+              <Figure
+                {...PHOTOS.reflection}
+                ratio="3 / 2"
+                sizes="(max-width: 1024px) 100vw, 620px"
+              />
+            }
+          >
+            <div className="space-y-10">
               <div>
                 <SectionEyebrow>Why bother</SectionEyebrow>
                 <SectionTitle>Guessing is cheaper and worse</SectionTitle>
@@ -99,14 +108,7 @@ export default function Research() {
                 </Prose>
               </div>
             </div>
-            <div className="lg:col-span-6">
-              <Figure
-                {...PHOTOS.reflection}
-                ratio="3 / 2"
-                sizes="(max-width: 1024px) 100vw, 620px"
-              />
-            </div>
-          </div>
+          </Split>
         </Section>
 
         {/* What happens to the answers ----------------------------------- */}
@@ -164,36 +166,35 @@ export default function Research() {
 
         {/* Findings ------------------------------------------------------- */}
         <Section>
-          <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
-            <div className="lg:col-span-6">
-              <SectionEyebrow>What came back</SectionEyebrow>
-              <SectionTitle>The findings are public</SectionTitle>
-              <Prose>
-                <p className="mt-5 text-lg leading-relaxed text-ink">
-                  The results page is generated from the answers rather than
-                  written by hand, and it suppresses any group too small to report
-                  without pointing at somebody.
-                </p>
-                <p className="mt-4 text-base leading-relaxed text-muted">
-                  It is the same set of numbers we use to decide what to build, not
-                  a selected version of it.
-                </p>
-              </Prose>
-              <div className="mt-9 flex flex-col gap-3 sm:flex-row">
-                <CTA href="/results">Read what the research found</CTA>
-                <CTA href={QUIZ_HREF} tone="secondary">
-                  {QUIZ_CTA}
-                </CTA>
-              </div>
-            </div>
-            <div className="lg:col-span-6">
+          <Split
+            media={
               <Figure
                 {...PHOTOS.reconnection}
                 ratio="3 / 2"
                 sizes="(max-width: 1024px) 100vw, 620px"
               />
+            }
+          >
+            <SectionEyebrow>What came back</SectionEyebrow>
+            <SectionTitle>The findings are public</SectionTitle>
+            <Prose>
+              <p className="mt-5 text-lg leading-relaxed text-ink">
+                The results page is generated from the answers rather than
+                written by hand, and it suppresses any group too small to report
+                without pointing at somebody.
+              </p>
+              <p className="mt-4 text-base leading-relaxed text-muted">
+                It is the same set of numbers we use to decide what to build, not
+                a selected version of it.
+              </p>
+            </Prose>
+            <div className="mt-9 flex flex-col gap-3 sm:flex-row">
+              <CTA href="/results">Read what the research found</CTA>
+              <CTA href={QUIZ_HREF} tone="secondary">
+                {QUIZ_CTA}
+              </CTA>
             </div>
-          </div>
+          </Split>
         </Section>
       </main>
 

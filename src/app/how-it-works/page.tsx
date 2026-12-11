@@ -10,6 +10,7 @@ import {
   Section,
   SectionEyebrow,
   SectionTitle,
+  Split,
 } from '@/components/ui/section'
 import { PHOTOS } from '@/lib/photos'
 import { QUIZ_CTA, QUIZ_HREF } from '@/lib/nav'
@@ -171,65 +172,63 @@ export default function HowItWorks() {
 
         {/* The principle ------------------------------------------------- */}
         <Section tone="surface">
-          <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
-            <div className="lg:col-span-6">
-              <SectionEyebrow>The rule underneath it</SectionEyebrow>
-              <SectionTitle>It has to work on your own</SectionTitle>
-              <Prose>
-                <p className="mt-5 text-lg leading-relaxed text-ink">
-                  In most relationships one person is ready to work on things
-                  before the other one is. A product that needs both of you on
-                  day one is a product that helps nobody on day one.
-                </p>
-                <p className="mt-4 text-base leading-relaxed text-muted">
-                  So everything above is written for one person. There is no
-                  partner view, no shared feed, and no invitation anybody has to
-                  accept before you get value. If your partner joins later, good.
-                  If they never do, none of this stops working.
-                </p>
-              </Prose>
-            </div>
-            <div className="lg:col-span-6">
+          <Split
+            media={
               <Figure
                 {...PHOTOS.pause}
                 ratio="3 / 2"
                 sizes="(max-width: 1024px) 100vw, 620px"
               />
-            </div>
-          </div>
+            }
+          >
+            <SectionEyebrow>The rule underneath it</SectionEyebrow>
+            <SectionTitle>It has to work on your own</SectionTitle>
+            <Prose>
+              <p className="mt-5 text-lg leading-relaxed text-ink">
+                In most relationships one person is ready to work on things
+                before the other one is. A product that needs both of you on
+                day one is a product that helps nobody on day one.
+              </p>
+              <p className="mt-4 text-base leading-relaxed text-muted">
+                So everything above is written for one person. There is no
+                partner view, no shared feed, and no invitation anybody has to
+                accept before you get value. If your partner joins later, good.
+                If they never do, none of this stops working.
+              </p>
+            </Prose>
+          </Split>
         </Section>
 
         {/* Where it is ---------------------------------------------------- */}
         <Section>
-          <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
-            <div className="lg:col-span-6">
-              <SectionEyebrow>Where this is</SectionEyebrow>
-              <SectionTitle>None of this is built yet</SectionTitle>
-              <Prose>
-                <p className="mt-5 text-lg leading-relaxed text-ink">
-                  Everything on this page is in the conditional for a reason. The
-                  order these get built in is being decided by what people tell us
-                  they actually need, not by which one is the most interesting to
-                  build.
-                </p>
-                <p className="mt-4 text-base leading-relaxed text-muted">
-                  The quiz is the part that exists today. It takes about two
-                  minutes, it asks what happens when you disagree, and it ends with
-                  the one thing most likely to change how the next one goes.
-                </p>
-              </Prose>
-              <div className="mt-9">
-                <CTA href={QUIZ_HREF}>{QUIZ_CTA}</CTA>
-              </div>
-            </div>
-            <div className="lg:col-span-6">
+          <Split
+            media={
               <Figure
                 {...PHOTOS.family}
                 ratio="3 / 2"
                 sizes="(max-width: 1024px) 100vw, 620px"
               />
+            }
+          >
+            <SectionEyebrow>Where this is</SectionEyebrow>
+            <SectionTitle>None of this is built yet</SectionTitle>
+            <Prose>
+              <p className="mt-5 text-lg leading-relaxed text-ink">
+                Everything on this page is in the conditional for a reason. The
+                order these get built in is being decided by what people tell us
+                they actually need, not by which one is the most interesting to
+                build.
+              </p>
+              <p className="mt-4 text-base leading-relaxed text-muted">
+                The quiz is the part that exists today. It takes about two
+                minutes, it asks what happens when you disagree, and it ends with
+                the one thing most likely to change how the next one goes.
+              </p>
+            </Prose>
+            <div className="mt-9">
+              <CTA href={QUIZ_HREF}>{QUIZ_CTA}</CTA>
             </div>
-          </div>
+          </Split>
         </Section>
       </main>
 
