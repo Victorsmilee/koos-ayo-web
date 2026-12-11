@@ -263,6 +263,25 @@ export function aboutPageSchema(): Record<string, unknown> {
   }
 }
 
+export function ourStorySchema(): Record<string, unknown> {
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      breadcrumbSchema([
+        { name: 'Home', path: '/' },
+        { name: 'Our story', path: '/our-story' },
+      ]),
+      {
+        '@type': 'AboutPage',
+        url: siteHref('/our-story'),
+        name: 'Our story',
+        isPartOf: { '@id': WEBSITE_ID },
+        mainEntity: { '@id': ORG_ID },
+      },
+    ],
+  }
+}
+
 export function researchPageSchema(): Record<string, unknown> {
   return {
     '@context': 'https://schema.org',

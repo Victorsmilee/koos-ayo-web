@@ -79,6 +79,19 @@ export default function About() {
                   what it told you helped. KooS is being built for that gap and
                   nothing wider.
                 </p>
+                <p className="mt-4 text-base leading-relaxed text-muted">
+                  We know that gap because we spent years in it. More than ten
+                  years of marriage, a pattern we kept repeating, and a
+                  deliberate attempt to handle the difficult moments
+                  differently came first; the software came afterwards.{' '}
+                  <Link
+                    className="font-semibold text-accent underline decoration-accent/50 underline-offset-4 transition-colors hover:decoration-accent"
+                    href="/our-story"
+                  >
+                    Our story
+                  </Link>{' '}
+                  is the longer version.
+                </p>
               </Prose>
             </div>
             <div className="lg:col-span-6">
@@ -87,6 +100,80 @@ export default function About() {
                 ratio="3 / 2"
                 sizes="(max-width: 1024px) 100vw, 620px"
               />
+            </div>
+          </div>
+        </Section>
+
+        {/* Mission --------------------------------------------------------- */}
+        {/*
+          [PROPOSED] The mission wording below is the Product Owner's own, given
+          11 Dec 2026, and broadens the stated audience from couples to couples
+          AND people working on this alone. The solo path through the quiz
+          already exists, so the product is not being widened here, only
+          described accurately. It still needs recording in the decision log in
+          the private repository before it counts as baseline.
+        */}
+        <Section>
+          <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
+            <div className="lg:col-span-7">
+              <SectionEyebrow>Our mission</SectionEyebrow>
+              <SectionTitle>Two people, one mission</SectionTitle>
+              <Prose>
+                <p className="mt-5 text-lg leading-relaxed text-ink">
+                  KooS is built by two people who have been married for more
+                  than ten years and want the same thing: to help people
+                  anywhere build a lasting, loving relationship, together, with
+                  joy, by communicating better in the moments that are hardest
+                  to communicate in.
+                </p>
+                <p className="mt-4 text-base leading-relaxed text-muted">
+                  That includes people who are not in a relationship right now.
+                  The patterns someone brings into their next relationship are
+                  formed before it starts, and they are easier to work on when
+                  nothing is on fire. The quiz already has a path for one person
+                  on their own, and it is not an afterthought: it is the same
+                  work, done earlier.
+                </p>
+                <p className="mt-4 text-base leading-relaxed text-muted">
+                  It is one mission rather than two because the skill is the
+                  same either way. Noticing what you are feeling, separating it
+                  from what you assume, and choosing a response is useful in a
+                  ten year marriage and useful before a first date.
+                </p>
+              </Prose>
+            </div>
+
+            <div className="lg:col-span-5">
+              <div className="rounded-koos-lg border border-line bg-raised p-7 shadow-koos-card sm:p-8">
+                <SectionEyebrow>The name</SectionEyebrow>
+                <h3 className="mt-3 font-serif text-xl font-medium leading-tight text-ink">
+                  Two languages, one idea
+                </h3>
+                <dl className="mt-6 space-y-5">
+                  <div>
+                    <dt className="font-serif text-lg font-medium italic text-ink">
+                      koos
+                    </dt>
+                    <dd className="mt-1 text-[15px] leading-relaxed text-muted">
+                      Estonian for <em>together</em>. The company is registered
+                      in Estonia and the study is run from there.
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="font-serif text-lg font-medium italic text-ink">
+                      ayo
+                    </dt>
+                    <dd className="mt-1 text-[15px] leading-relaxed text-muted">
+                      Yoruba for <em>joy</em>, from Nigeria.
+                    </dd>
+                  </div>
+                </dl>
+                <p className="mt-6 border-t border-line pt-5 text-[15px] leading-relaxed text-muted">
+                  Put together: together, with joy. Two languages from two
+                  places, which is also a fair description of the marriage this
+                  came out of.
+                </p>
+              </div>
             </div>
           </div>
         </Section>
