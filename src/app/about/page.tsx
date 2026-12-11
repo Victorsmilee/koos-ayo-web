@@ -11,6 +11,7 @@ import {
   Section,
   SectionEyebrow,
   SectionTitle,
+  Split,
 } from '@/components/ui/section'
 import { PHOTOS } from '@/lib/photos'
 import { QUIZ_CTA, QUIZ_HREF } from '@/lib/nav'
@@ -62,46 +63,45 @@ export default function About() {
 
         {/* Why ----------------------------------------------------------- */}
         <Section className="pt-10 sm:pt-14 lg:pt-16">
-          <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
-            <div className="lg:col-span-6">
-              <SectionEyebrow>Why we started</SectionEyebrow>
-              <SectionTitle>The gap is not knowledge</SectionTitle>
-              <Prose>
-                <p className="mt-5 text-lg leading-relaxed text-ink">
-                  There is no shortage of good relationship advice. There is a
-                  shortage of help at nine on a Tuesday evening, in the half
-                  minute between feeling something and doing something about it.
-                </p>
-                <p className="mt-4 text-base leading-relaxed text-muted">
-                  Therapy is valuable and most people cannot reach it in that
-                  half minute. A general chatbot will answer well and will not
-                  remember your relationship next week, or ever find out whether
-                  what it told you helped. KooS is being built for that gap and
-                  nothing wider.
-                </p>
-                <p className="mt-4 text-base leading-relaxed text-muted">
-                  We know that gap because we spent years in it. More than ten
-                  years of marriage, a pattern we kept repeating, and a
-                  deliberate attempt to handle the difficult moments
-                  differently came first; the software came afterwards.{' '}
-                  <Link
-                    className="font-semibold text-accent underline decoration-accent/50 underline-offset-4 transition-colors hover:decoration-accent"
-                    href="/our-story"
-                  >
-                    Our story
-                  </Link>{' '}
-                  is the longer version.
-                </p>
-              </Prose>
-            </div>
-            <div className="lg:col-span-6">
+          <Split
+            media={
               <Figure
                 {...PHOTOS.walking}
                 ratio="3 / 2"
                 sizes="(max-width: 1024px) 100vw, 620px"
               />
-            </div>
-          </div>
+            }
+          >
+            <SectionEyebrow>Why we started</SectionEyebrow>
+            <SectionTitle>The gap is not knowledge</SectionTitle>
+            <Prose>
+              <p className="mt-5 text-lg leading-relaxed text-ink">
+                There is no shortage of good relationship advice. There is a
+                shortage of help at nine on a Tuesday evening, in the half
+                minute between feeling something and doing something about it.
+              </p>
+              <p className="mt-4 text-base leading-relaxed text-muted">
+                Therapy is valuable and most people cannot reach it in that
+                half minute. A general chatbot will answer well and will not
+                remember your relationship next week, or ever find out whether
+                what it told you helped. KooS is being built for that gap and
+                nothing wider.
+              </p>
+              <p className="mt-4 text-base leading-relaxed text-muted">
+                We know that gap because we spent years in it. More than ten
+                years of marriage, a pattern we kept repeating, and a
+                deliberate attempt to handle the difficult moments
+                differently came first; the software came afterwards.{' '}
+                <Link
+                  className="font-semibold text-accent underline decoration-accent/50 underline-offset-4 transition-colors hover:decoration-accent"
+                  href="/our-story"
+                >
+                  Our story
+                </Link>{' '}
+                is the longer version.
+              </p>
+            </Prose>
+          </Split>
         </Section>
 
         {/* Mission --------------------------------------------------------- */}
@@ -208,80 +208,78 @@ export default function About() {
 
         {/* Who ------------------------------------------------------------ */}
         <Section>
-          <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
-            <div className="lg:order-last lg:col-span-6">
+          <Split
+            media={
               <Figure
                 {...PHOTOS.older}
                 ratio="3 / 2"
                 sizes="(max-width: 1024px) 100vw, 620px"
               />
-            </div>
-            <div className="lg:col-span-6">
-              <SectionEyebrow>Who is behind it</SectionEyebrow>
-              <SectionTitle>{OPERATOR_NAME}</SectionTitle>
-              <Prose>
-                <p className="mt-5 text-lg leading-relaxed text-ink">
-                  KooS is developed and operated by {OPERATOR_NAME}, registered
-                  in {OPERATOR_COUNTRY} at {OPERATOR_ADDRESS}.
-                </p>
-                <p className="mt-4 text-base leading-relaxed text-muted">
-                  The same company is the data controller for the research
-                  study, which means the name on this page, the name in the{' '}
-                  <Link
-                    className="font-semibold text-accent underline decoration-accent/50 underline-offset-4 transition-colors hover:decoration-accent"
-                    href="/privacy"
-                  >
-                    privacy notice
-                  </Link>{' '}
-                  and the name in our record of processing are deliberately the
-                  same name. A small thing that is easy to get wrong and
-                  unpleasant to explain afterwards.
-                </p>
-                <p className="mt-4 text-base leading-relaxed text-muted">
-                  The site runs in Frankfurt and the database is in the European
-                  Union.
-                </p>
-              </Prose>
-            </div>
-          </div>
+            }
+          >
+            <SectionEyebrow>Who is behind it</SectionEyebrow>
+            <SectionTitle>{OPERATOR_NAME}</SectionTitle>
+            <Prose>
+              <p className="mt-5 text-lg leading-relaxed text-ink">
+                KooS is developed and operated by {OPERATOR_NAME}, registered
+                in {OPERATOR_COUNTRY} at {OPERATOR_ADDRESS}.
+              </p>
+              <p className="mt-4 text-base leading-relaxed text-muted">
+                The same company is the data controller for the research
+                study, which means the name on this page, the name in the{' '}
+                <Link
+                  className="font-semibold text-accent underline decoration-accent/50 underline-offset-4 transition-colors hover:decoration-accent"
+                  href="/privacy"
+                >
+                  privacy notice
+                </Link>{' '}
+                and the name in our record of processing are deliberately the
+                same name. A small thing that is easy to get wrong and
+                unpleasant to explain afterwards.
+              </p>
+              <p className="mt-4 text-base leading-relaxed text-muted">
+                The site runs in Frankfurt and the database is in the European
+                Union.
+              </p>
+            </Prose>
+          </Split>
         </Section>
 
         {/* Status --------------------------------------------------------- */}
         <Section tone="surface">
-          <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
-            <div className="lg:col-span-6">
-              <SectionEyebrow>Where this is</SectionEyebrow>
-              <SectionTitle>In development, in the open</SectionTitle>
-              <Prose>
-                <p className="mt-5 text-lg leading-relaxed text-ink">
-                  There is no product behind a sign in yet. What exists today is the
-                  quiz and the research. Everything described on this site as
-                  planned is exactly that, and we would rather say so than let a
-                  well written page imply otherwise.
-                </p>
-                <p className="mt-4 text-base leading-relaxed text-muted">
-                  If you want to see where it is going, the{' '}
-                  <Link
-                    className="font-semibold text-accent underline decoration-accent/50 underline-offset-4 transition-colors hover:decoration-accent"
-                    href="/research"
-                  >
-                    research page
-                  </Link>{' '}
-                  explains what we have been asking people and why.
-                </p>
-              </Prose>
-              <div className="mt-9">
-                <CTA href={QUIZ_HREF}>{QUIZ_CTA}</CTA>
-              </div>
-            </div>
-            <div className="lg:col-span-6">
+          <Split
+            media={
               <Figure
                 {...PHOTOS.familyBreakfast}
                 ratio="3 / 2"
                 sizes="(max-width: 1024px) 100vw, 620px"
               />
+            }
+          >
+            <SectionEyebrow>Where this is</SectionEyebrow>
+            <SectionTitle>In development, in the open</SectionTitle>
+            <Prose>
+              <p className="mt-5 text-lg leading-relaxed text-ink">
+                There is no product behind a sign in yet. What exists today is the
+                quiz and the research. Everything described on this site as
+                planned is exactly that, and we would rather say so than let a
+                well written page imply otherwise.
+              </p>
+              <p className="mt-4 text-base leading-relaxed text-muted">
+                If you want to see where it is going, the{' '}
+                <Link
+                  className="font-semibold text-accent underline decoration-accent/50 underline-offset-4 transition-colors hover:decoration-accent"
+                  href="/research"
+                >
+                  research page
+                </Link>{' '}
+                explains what we have been asking people and why.
+              </p>
+            </Prose>
+            <div className="mt-9">
+              <CTA href={QUIZ_HREF}>{QUIZ_CTA}</CTA>
             </div>
-          </div>
+          </Split>
         </Section>
       </main>
 

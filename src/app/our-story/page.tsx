@@ -11,6 +11,7 @@ import {
   Section,
   SectionEyebrow,
   SectionTitle,
+  Split,
 } from '@/components/ui/section'
 import { PHOTOS } from '@/lib/photos'
 import { CONTACT_EMAIL, QUIZ_CTA, QUIZ_HREF } from '@/lib/nav'
@@ -82,39 +83,38 @@ export default function OurStory() {
 
         {/* The opening, and the one real anecdote ------------------------- */}
         <Section className="pt-10 sm:pt-14 lg:pt-16">
-          <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
-            <div className="lg:col-span-6">
-              <SectionEyebrow>Where it began</SectionEyebrow>
-              <SectionTitle>Ten years, and a service we never got to</SectionTitle>
-              <Prose>
-                <p className="mt-5 text-lg leading-relaxed text-ink">
-                  We have been married for more than ten years. Like most
-                  couples, that has meant milestones, laughter, children,
-                  and the ordinary work of building a life together.
-                </p>
-                <p className="mt-4 text-base leading-relaxed text-muted">
-                  It has also meant conversations that turned into arguments,
-                  both of us making a point and neither of us listening, and
-                  the regular discovery that what one person meant and what the
-                  other heard were two different sentences.
-                </p>
-                <p className="mt-4 text-base leading-relaxed text-muted">
-                  The year we married, in November, we had a heated argument and
-                  missed the crossover service. What was it about? Neither of us
-                  can remember now. What we do remember is the shape of it: a
-                  disagreement had quietly taken over an evening that was
-                  supposed to matter, and it was not the only time.
-                </p>
-              </Prose>
-            </div>
-            <div className="lg:col-span-6">
+          <Split
+            media={
               <Figure
                 {...PHOTOS.walking}
                 ratio="3 / 2"
                 sizes="(max-width: 1024px) 100vw, 620px"
               />
-            </div>
-          </div>
+            }
+          >
+            <SectionEyebrow>Where it began</SectionEyebrow>
+            <SectionTitle>Ten years, and a service we never got to</SectionTitle>
+            <Prose>
+              <p className="mt-5 text-lg leading-relaxed text-ink">
+                We have been married for more than ten years. Like most
+                couples, that has meant milestones, laughter, children,
+                and the ordinary work of building a life together.
+              </p>
+              <p className="mt-4 text-base leading-relaxed text-muted">
+                It has also meant conversations that turned into arguments,
+                both of us making a point and neither of us listening, and
+                the regular discovery that what one person meant and what the
+                other heard were two different sentences.
+              </p>
+              <p className="mt-4 text-base leading-relaxed text-muted">
+                The year we married, in November, we had a heated argument and
+                missed the crossover service. What was it about? Neither of us
+                can remember now. What we do remember is the shape of it: a
+                disagreement had quietly taken over an evening that was
+                supposed to matter, and it was not the only time.
+              </p>
+            </Prose>
+          </Split>
         </Section>
 
         {/* The pattern ---------------------------------------------------- */}
@@ -176,39 +176,38 @@ export default function OurStory() {
 
         {/* Both defensive -------------------------------------------------- */}
         <Section>
-          <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
-            <div className="lg:order-last lg:col-span-6">
+          <Split
+            media={
               <Figure
                 {...PHOTOS.reflection}
                 ratio="3 / 2"
                 sizes="(max-width: 1024px) 100vw, 620px"
               />
-            </div>
-            <div className="lg:col-span-6">
-              <SectionEyebrow>The uncomfortable part</SectionEyebrow>
-              <SectionTitle>We were both defensive</SectionTitle>
-              <Prose>
-                <p className="mt-5 text-lg leading-relaxed text-ink">
-                  At some point we had to admit something that neither of us
-                  wanted to say out loud: we had both stopped being able to
-                  take correction. A concern raised gently still landed as an
-                  attack.
-                </p>
-                <p className="mt-4 text-base leading-relaxed text-muted">
-                  The more defensive we were, the harder an honest conversation
-                  became. The more we misread each other, the faster we
-                  reacted. And the faster we reacted, the further we drifted
-                  from the marriage we both actually wanted. It stopped being a
-                  question of who was right. The way we were handling
-                  disagreement had become its own problem.
-                </p>
-                <p className="mt-4 text-base leading-relaxed text-muted">
-                  Wanting a better marriage turned out not to be enough. We each
-                  had to be willing to look at ourselves first.
-                </p>
-              </Prose>
-            </div>
-          </div>
+            }
+          >
+            <SectionEyebrow>The uncomfortable part</SectionEyebrow>
+            <SectionTitle>We were both defensive</SectionTitle>
+            <Prose>
+              <p className="mt-5 text-lg leading-relaxed text-ink">
+                At some point we had to admit something that neither of us
+                wanted to say out loud: we had both stopped being able to
+                take correction. A concern raised gently still landed as an
+                attack.
+              </p>
+              <p className="mt-4 text-base leading-relaxed text-muted">
+                The more defensive we were, the harder an honest conversation
+                became. The more we misread each other, the faster we
+                reacted. And the faster we reacted, the further we drifted
+                from the marriage we both actually wanted. It stopped being a
+                question of who was right. The way we were handling
+                disagreement had become its own problem.
+              </p>
+              <p className="mt-4 text-base leading-relaxed text-muted">
+                Wanting a better marriage turned out not to be enough. We each
+                had to be willing to look at ourselves first.
+              </p>
+            </Prose>
+          </Split>
         </Section>
 
         {/* The turning point ---------------------------------------------- */}
@@ -264,50 +263,49 @@ export default function OurStory() {
 
         {/* The question that led to KooS ---------------------------------- */}
         <Section>
-          <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
-            <div className="lg:col-span-6">
-              <SectionEyebrow>The question underneath</SectionEyebrow>
-              <SectionTitle>Knowing is not the same as knowing what to do</SectionTitle>
-              <Prose>
-                <p className="mt-5 text-lg leading-relaxed text-ink">
-                  Almost everyone knows that listening, patience and
-                  understanding matter. Knowing that does not tell you what to
-                  do at nine in the evening when you are upset and the words
-                  are not arriving.
-                </p>
-                <p className="mt-4 text-base leading-relaxed text-muted">
-                  What do you do when you have misread your partner but are
-                  already certain you are right? When you want to send a message
-                  and you know you are in no state to write it well? When the
-                  same disagreement keeps coming back even though you both want
-                  it to stop? And what happens afterwards, when nobody asks
-                  which part of it actually helped?
-                </p>
-                <p className="mt-4 text-base leading-relaxed text-muted">
-                  Before any of this was software, it was an intention: slow
-                  down in the difficult moment, work out what we were feeling,
-                  separate what happened from what we assumed happened, and
-                  decide how to respond rather than simply responding.
-                </p>
-                <p className="mt-4 text-base leading-relaxed text-muted">
-                  In the spring of 2026 that turned into writing it down, first
-                  in a journal and then in notes on a laptop: what had happened,
-                  what each of us did with it, and which of the things we tried
-                  actually changed how an evening went. The product brief came
-                  later, and was rewritten several times, out of those notes.
-                  That is the order it happened in, and it is the reason KooS
-                  exists at all.
-                </p>
-              </Prose>
-            </div>
-            <div className="lg:col-span-6">
+          <Split
+            media={
               <Figure
                 {...PHOTOS.pause}
                 ratio="3 / 2"
                 sizes="(max-width: 1024px) 100vw, 620px"
               />
-            </div>
-          </div>
+            }
+          >
+            <SectionEyebrow>The question underneath</SectionEyebrow>
+            <SectionTitle>Knowing is not the same as knowing what to do</SectionTitle>
+            <Prose>
+              <p className="mt-5 text-lg leading-relaxed text-ink">
+                Almost everyone knows that listening, patience and
+                understanding matter. Knowing that does not tell you what to
+                do at nine in the evening when you are upset and the words
+                are not arriving.
+              </p>
+              <p className="mt-4 text-base leading-relaxed text-muted">
+                What do you do when you have misread your partner but are
+                already certain you are right? When you want to send a message
+                and you know you are in no state to write it well? When the
+                same disagreement keeps coming back even though you both want
+                it to stop? And what happens afterwards, when nobody asks
+                which part of it actually helped?
+              </p>
+              <p className="mt-4 text-base leading-relaxed text-muted">
+                Before any of this was software, it was an intention: slow
+                down in the difficult moment, work out what we were feeling,
+                separate what happened from what we assumed happened, and
+                decide how to respond rather than simply responding.
+              </p>
+              <p className="mt-4 text-base leading-relaxed text-muted">
+                In the spring of 2026 that turned into writing it down, first
+                in a journal and then in notes on a laptop: what had happened,
+                what each of us did with it, and which of the things we tried
+                actually changed how an evening went. The product brief came
+                later, and was rewritten several times, out of those notes.
+                That is the order it happened in, and it is the reason KooS
+                exists at all.
+              </p>
+            </Prose>
+          </Split>
         </Section>
 
         {/* Why we are building it ----------------------------------------- */}
@@ -337,41 +335,40 @@ export default function OurStory() {
 
         {/* The belief ------------------------------------------------------ */}
         <Section>
-          <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
-            <div className="lg:order-last lg:col-span-6">
+          <Split
+            media={
               <Figure
                 {...PHOTOS.reconnection}
                 ratio="3 / 2"
                 sizes="(max-width: 1024px) 100vw, 620px"
               />
-            </div>
-            <div className="lg:col-span-6">
-              <SectionEyebrow>What we still hold to</SectionEyebrow>
-              <SectionTitle>Relationships are not built by avoiding disagreement</SectionTitle>
-              <Prose>
-                <p className="mt-5 text-lg leading-relaxed text-ink">
-                  A feeling deserves to be understood. Two readings of the same
-                  evening can both exist without one person being the villain.
-                  Taking responsibility for your own part is not the same as
-                  accepting blame for all of it.
-                </p>
-                <p className="mt-4 text-base leading-relaxed text-muted">
-                  Our marriage taught us that relationships are not built by
-                  avoiding every disagreement. They are built by learning how to
-                  get through the difficult moments, repair what got damaged,
-                  and keep going. That is the thinking behind KooS.
-                </p>
-                <p className="mt-6 border-t border-line pt-6 text-base leading-relaxed text-muted">
-                  Are we perfect? Not yet. We are still learning, growing and
-                  improving. But we are in a much better place, because we
-                  became more intentional about how we build communication in
-                  our marriage. And with KooS, we believe there is even more
-                  room for us to grow, understand each other better, and build
-                  an even stronger relationship together.
-                </p>
-              </Prose>
-            </div>
-          </div>
+            }
+          >
+            <SectionEyebrow>What we still hold to</SectionEyebrow>
+            <SectionTitle>Relationships are not built by avoiding disagreement</SectionTitle>
+            <Prose>
+              <p className="mt-5 text-lg leading-relaxed text-ink">
+                A feeling deserves to be understood. Two readings of the same
+                evening can both exist without one person being the villain.
+                Taking responsibility for your own part is not the same as
+                accepting blame for all of it.
+              </p>
+              <p className="mt-4 text-base leading-relaxed text-muted">
+                Our marriage taught us that relationships are not built by
+                avoiding every disagreement. They are built by learning how to
+                get through the difficult moments, repair what got damaged,
+                and keep going. That is the thinking behind KooS.
+              </p>
+              <p className="mt-6 border-t border-line pt-6 text-base leading-relaxed text-muted">
+                Are we perfect? Not yet. We are still learning, growing and
+                improving. But we are in a much better place, because we
+                became more intentional about how we build communication in
+                our marriage. And with KooS, we believe there is even more
+                room for us to grow, understand each other better, and build
+                an even stronger relationship together.
+              </p>
+            </Prose>
+          </Split>
         </Section>
 
         {/* Your story ------------------------------------------------------ */}

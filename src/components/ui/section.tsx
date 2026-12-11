@@ -26,7 +26,7 @@ export function Section({
     <section
       id={id}
       className={[
-        'px-4 py-14 sm:px-6 sm:py-20 lg:px-10 lg:py-28',
+        'px-4 py-11 sm:px-6 sm:py-14 lg:px-10 lg:py-[4.5rem]',
         tone === 'surface' ? 'border-y border-line bg-surface' : '',
         className,
       ].join(' ')}
@@ -106,7 +106,7 @@ export function PageIntro({
   children?: ReactNode
 }) {
   return (
-    <Section className="border-b border-line/70 pb-10 pt-12 sm:pb-12 sm:pt-16 lg:pb-14 lg:pt-20">
+    <Section className="border-b border-line/70 pb-8 pt-10 sm:pb-10 sm:pt-14 lg:pb-12 lg:pt-16">
       <SectionEyebrow>{eyebrow}</SectionEyebrow>
       <SectionTitle
         as="h1"
@@ -122,5 +122,42 @@ export function PageIntro({
         </Prose>
       ) : null}
     </Section>
+  )
+}
+
+/**
+ * The editorial split: running text on one side, a photograph on the other.
+ *
+ * **Text is always first in the source.** On a phone there is one column, so
+ * source order is reading order, and a photograph placed before its own
+ * heading reads as an orphan: it lands directly under the previous section's
+ * photograph with only a hairline between them, and the page turns into a
+ * queue of pictures. Five sections did exactly that until 11 Dec 2026,
+ * because the markup put the figure first and pushed it right with
+ * `lg:order-last`, a class that does nothing below 1024px.
+ *
+ * Every split on this site is text left, photograph right from `lg` up, so
+ * there is no side to choose and no prop for one. If a section ever needs the
+ * photograph on the left, add `mediaSide` here rather than reintroducing an
+ * order class at the call site, because that is the thing that broke mobile.
+ */
+export function Split({
+  children,
+  media,
+  className = '',
+}: {
+  /** The text column. First in the source, and so first on a phone. */
+  children: ReactNode
+  /** The photograph. Right of the text from `lg` up, below it on a phone. */
+  media: ReactNode
+  className?: string
+}) {
+  return (
+    <div
+      className={`grid items-center gap-8 sm:gap-10 lg:grid-cols-12 lg:gap-14 ${className}`}
+    >
+      <div className="lg:col-span-6">{children}</div>
+      <div className="lg:col-span-6">{media}</div>
+    </div>
   )
 }

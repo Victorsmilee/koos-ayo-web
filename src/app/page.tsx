@@ -7,7 +7,7 @@ import QuizMark from '@/components/quiz-mark'
 import JsonLd from '@/components/json-ld'
 import Figure from '@/components/ui/figure'
 import { CTA } from '@/components/ui/button'
-import { Prose, Section, SectionEyebrow, SectionTitle } from '@/components/ui/section'
+import { Prose, Section, SectionEyebrow, SectionTitle, Split } from '@/components/ui/section'
 import { EXPERIMENT_COOKIE, variantFor } from '@/lib/experiments'
 import { PHOTOS } from '@/lib/photos'
 import { QUIZ_CTA, QUIZ_HREF } from '@/lib/nav'
@@ -74,143 +74,139 @@ export default async function HomePage() {
 
       <main id="main">
         {/* 1. Hero ------------------------------------------------------- */}
-        <Section className="pb-16 pt-10 sm:pb-24 sm:pt-16 lg:pb-28 lg:pt-24">
-          <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-14">
-            <div className="lg:col-span-6">
-              <SectionEyebrow>Relationship intelligence, in development</SectionEyebrow>
-              <SectionTitle
-                as="h1"
-                className="text-[2.35rem] leading-[1.08] tracking-[-0.028em] sm:text-5xl lg:text-[3.45rem]"
-              >
-                {hero.title}
-              </SectionTitle>
-              <Prose>
-                <p className="mt-6 text-lg leading-relaxed text-ink sm:text-[1.2rem]">
-                  {hero.lead}
-                </p>
-                <p className="mt-4 text-base leading-relaxed text-muted">
-                  Start with the pattern you already have. The quiz takes about
-                  two minutes, with no account and nothing to download.
-                </p>
-              </Prose>
-              <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center">
-                <TrackedCTA href={QUIZ_HREF} variant={variant} placement="hero">
-                  {QUIZ_CTA}
-                </TrackedCTA>
-                <CTA href="#how-it-works" tone="secondary">
-                  See how it would work
-                </CTA>
-              </div>
-              <div className="mt-7 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-medium text-muted tabular-nums">
-                <span>About two minutes</span>
-                <span aria-hidden="true" className="text-line-strong">
-                  &middot;
-                </span>
-                <span>Private, no account needed</span>
-              </div>
-            </div>
-
-            <div className="lg:col-span-6">
+        <Section className="pb-14 pt-10 sm:pb-16 sm:pt-14 lg:pb-[4.5rem] lg:pt-20">
+          <Split
+            media={
               <Figure
                 {...PHOTOS.heroCouple}
                 ratio="3 / 2"
                 priority
                 sizes="(max-width: 1024px) 100vw, 620px"
               />
+            }
+          >
+            <SectionEyebrow>Relationship intelligence, in development</SectionEyebrow>
+            <SectionTitle
+              as="h1"
+              className="text-[2.35rem] leading-[1.08] tracking-[-0.028em] sm:text-5xl lg:text-[3.45rem]"
+            >
+              {hero.title}
+            </SectionTitle>
+            <Prose>
+              <p className="mt-6 text-lg leading-relaxed text-ink sm:text-[1.2rem]">
+                {hero.lead}
+              </p>
+              <p className="mt-4 text-base leading-relaxed text-muted">
+                Start with the pattern you already have. The quiz takes about
+                two minutes, with no account and nothing to download.
+              </p>
+            </Prose>
+            <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center">
+              <TrackedCTA href={QUIZ_HREF} variant={variant} placement="hero">
+                {QUIZ_CTA}
+              </TrackedCTA>
+              <CTA href="#how-it-works" tone="secondary">
+                See how it would work
+              </CTA>
             </div>
-          </div>
+            <div className="mt-7 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-medium text-muted tabular-nums">
+              <span>About two minutes</span>
+              <span aria-hidden="true" className="text-line-strong">
+                &middot;
+              </span>
+              <span>Private, no account needed</span>
+            </div>
+          </Split>
         </Section>
 
         {/* 2. The feeling the page has to name --------------------------- */}
         <Section tone="surface">
-          <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
-            <div className="lg:order-last lg:col-span-6">
+          <Split
+            media={
               <Figure
                 {...PHOTOS.listening}
                 ratio="3 / 2"
                 sizes="(max-width: 1024px) 100vw, 620px"
               />
-            </div>
-            <div className="lg:col-span-6">
-              <SectionEyebrow>The hard part</SectionEyebrow>
-              <SectionTitle>You already know what you feel</SectionTitle>
-              <Prose>
-                <p className="mt-5 text-lg leading-relaxed text-muted">
-                  Knowing it has never been the difficult bit. The difficult bit is
-                  the half minute after, when the feeling is loud and the reply is
-                  already half out of your mouth.
-                </p>
-              </Prose>
-              <ol className="mt-8 divide-y divide-line border-t border-line">
-                <NumberedPoint n="01">
-                  The same argument comes back, in a shape that is almost impossible
-                  to see while you are inside it.
-                </NumberedPoint>
-                <NumberedPoint n="02">
-                  A feeling can be completely fair and still produce a reaction that
-                  makes things worse.
-                </NumberedPoint>
-                <NumberedPoint n="03">
-                  Therapy helps, and it is rarely available at nine on a Tuesday
-                  evening when the argument is actually happening.
-                </NumberedPoint>
-                <NumberedPoint n="04">
-                  One of you often wants to work on it before the other is ready to
-                  take part.
-                </NumberedPoint>
-              </ol>
-            </div>
-          </div>
+            }
+          >
+            <SectionEyebrow>The hard part</SectionEyebrow>
+            <SectionTitle>You already know what you feel</SectionTitle>
+            <Prose>
+              <p className="mt-5 text-lg leading-relaxed text-muted">
+                Knowing it has never been the difficult bit. The difficult bit is
+                the half minute after, when the feeling is loud and the reply is
+                already half out of your mouth.
+              </p>
+            </Prose>
+            <ol className="mt-8 divide-y divide-line border-t border-line">
+              <NumberedPoint n="01">
+                The same argument comes back, in a shape that is almost impossible
+                to see while you are inside it.
+              </NumberedPoint>
+              <NumberedPoint n="02">
+                A feeling can be completely fair and still produce a reaction that
+                makes things worse.
+              </NumberedPoint>
+              <NumberedPoint n="03">
+                Therapy helps, and it is rarely available at nine on a Tuesday
+                evening when the argument is actually happening.
+              </NumberedPoint>
+              <NumberedPoint n="04">
+                One of you often wants to work on it before the other is ready to
+                take part.
+              </NumberedPoint>
+            </ol>
+          </Split>
         </Section>
 
         {/* 3. Discover your pattern -------------------------------------- */}
         <Section>
-          <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
-            <div className="lg:col-span-6">
-              <SectionEyebrow>Start here</SectionEyebrow>
-              <SectionTitle>See the pattern you fall into</SectionTitle>
-              <Prose>
-                <p className="mt-5 text-lg leading-relaxed text-ink">
-                  A few questions about what happens when the two of you disagree.
-                  At the end you get the one thing most likely to change how the
-                  next disagreement goes, and why that one.
-                </p>
-                <p className="mt-4 text-base leading-relaxed text-muted">
-                  There is no score and no verdict on your relationship. It is a
-                  starting point, written so that it is still useful if your partner
-                  never reads a word of it.
-                </p>
-              </Prose>
-              <dl className="mt-8 grid gap-6 border-t border-line pt-6 sm:grid-cols-3">
-                <Fact term="Tap to answer">
-                  No typing, no account
-                </Fact>
-                <Fact term="Two minutes">
-                  Finish it on a phone, standing up
-                </Fact>
-                <Fact term="No account">
-                  Read your result without signing up
-                </Fact>
-              </dl>
-              <div className="mt-9">
-                <TrackedCTA
-                  href={QUIZ_HREF}
-                  variant={variant}
-                  placement="pattern"
-                  tone="secondary"
-                >
-                  {QUIZ_CTA}
-                </TrackedCTA>
-              </div>
-            </div>
-            <div className="lg:col-span-6">
+          <Split
+            media={
               <Figure
                 {...PHOTOS.familyToddler}
                 ratio="3 / 2"
                 sizes="(max-width: 1024px) 100vw, 620px"
               />
+            }
+          >
+            <SectionEyebrow>Start here</SectionEyebrow>
+            <SectionTitle>See the pattern you fall into</SectionTitle>
+            <Prose>
+              <p className="mt-5 text-lg leading-relaxed text-ink">
+                A few questions about what happens when the two of you disagree.
+                At the end you get the one thing most likely to change how the
+                next disagreement goes, and why that one.
+              </p>
+              <p className="mt-4 text-base leading-relaxed text-muted">
+                There is no score and no verdict on your relationship. It is a
+                starting point, written so that it is still useful if your partner
+                never reads a word of it.
+              </p>
+            </Prose>
+            <dl className="mt-8 grid gap-6 border-t border-line pt-6 sm:grid-cols-3">
+              <Fact term="Tap to answer">
+                No typing, no account
+              </Fact>
+              <Fact term="Two minutes">
+                Finish it on a phone, standing up
+              </Fact>
+              <Fact term="No account">
+                Read your result without signing up
+              </Fact>
+            </dl>
+            <div className="mt-9">
+              <TrackedCTA
+                href={QUIZ_HREF}
+                variant={variant}
+                placement="pattern"
+                tone="secondary"
+              >
+                {QUIZ_CTA}
+              </TrackedCTA>
             </div>
-          </div>
+          </Split>
         </Section>
 
         {/* 4. How KooS would work ---------------------------------------- */}
@@ -285,52 +281,51 @@ export default async function HomePage() {
 
         {/* 6. Privacy and trust ------------------------------------------ */}
         <Section tone="surface">
-          <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
-            <div className="lg:order-last lg:col-span-6">
+          <Split
+            media={
               <Figure
                 {...PHOTOS.older}
                 ratio="3 / 2"
                 sizes="(max-width: 1024px) 100vw, 620px"
               />
-            </div>
-            <div className="lg:col-span-6">
-              <SectionEyebrow>Private by default</SectionEyebrow>
-              <SectionTitle>A safe place to work on yourself</SectionTitle>
-              <Prose>
-                <p className="mt-5 text-lg leading-relaxed text-muted">
-                  Not a window into your relationship for anyone else to look
-                  through.
-                </p>
-              </Prose>
-              <ul className="mt-8 divide-y divide-line border-t border-line">
-                <CheckPoint>
-                  Your account is yours alone. There is no partner view.
-                </CheckPoint>
-                <CheckPoint>
-                  You would be able to see everything KooS holds about you, correct
-                  it, or delete it.
-                </CheckPoint>
-                <CheckPoint>
-                  Before anything is kept for the long term, it would ask you first.
-                </CheckPoint>
-                <CheckPoint>
-                  What you write is never sold, and it is never used to advertise to
-                  you.
-                </CheckPoint>
-                <CheckPoint>
-                  The quiz on this site stores your answers without your name or your
-                  email address.{' '}
-                  <a
-                    className="font-semibold text-accent underline decoration-accent/50 underline-offset-4 transition-colors hover:decoration-accent"
-                    href="/privacy"
-                  >
-                    Read the privacy notice
-                  </a>
-                  .
-                </CheckPoint>
-              </ul>
-            </div>
-          </div>
+            }
+          >
+            <SectionEyebrow>Private by default</SectionEyebrow>
+            <SectionTitle>A safe place to work on yourself</SectionTitle>
+            <Prose>
+              <p className="mt-5 text-lg leading-relaxed text-muted">
+                Not a window into your relationship for anyone else to look
+                through.
+              </p>
+            </Prose>
+            <ul className="mt-8 divide-y divide-line border-t border-line">
+              <CheckPoint>
+                Your account is yours alone. There is no partner view.
+              </CheckPoint>
+              <CheckPoint>
+                You would be able to see everything KooS holds about you, correct
+                it, or delete it.
+              </CheckPoint>
+              <CheckPoint>
+                Before anything is kept for the long term, it would ask you first.
+              </CheckPoint>
+              <CheckPoint>
+                What you write is never sold, and it is never used to advertise to
+                you.
+              </CheckPoint>
+              <CheckPoint>
+                The quiz on this site stores your answers without your name or your
+                email address.{' '}
+                <a
+                  className="font-semibold text-accent underline decoration-accent/50 underline-offset-4 transition-colors hover:decoration-accent"
+                  href="/privacy"
+                >
+                  Read the privacy notice
+                </a>
+                .
+              </CheckPoint>
+            </ul>
+          </Split>
         </Section>
 
         {/* 7. What KooS is not ------------------------------------------- */}
