@@ -287,8 +287,16 @@ export default function OurStory() {
                   Before any of this was software, it was an intention: slow
                   down in the difficult moment, work out what we were feeling,
                   separate what happened from what we assumed happened, and
-                  decide how to respond rather than simply responding. That is
-                  the thinking KooS came out of.
+                  decide how to respond rather than simply responding.
+                </p>
+                <p className="mt-4 text-base leading-relaxed text-muted">
+                  In the spring of 2026 that turned into writing it down, first
+                  in a journal and then in notes on a laptop: what had happened,
+                  what each of us did with it, and which of the things we tried
+                  actually changed how an evening went. The product brief came
+                  later, and was rewritten several times, out of those notes.
+                  That is the order it happened in, and it is the reason KooS
+                  exists at all.
                 </p>
               </Prose>
             </div>

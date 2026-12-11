@@ -82,6 +82,13 @@ is recorded in the decision log in the private repository.
 
 The instrument did not move.
 
+The timeline is stated rather than left to be inferred. Documenting began in a
+journal in the spring of 2026 and moved to notes on a laptop; the product brief
+was written later, and rewritten several times, out of those notes. Saying so
+removes an apparent contradiction with the brief's own date of 24 Sep 2026,
+and the real order is the stronger claim anyway: the notes came first and the
+product came out of them.
+
 ### The quiz stops asking returning people to sign up twice
 Someone who already has an account, sent to the quiz from inside the app, read
 "Create an account and start here" at the end of it. The site cannot tell who
