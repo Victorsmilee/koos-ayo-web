@@ -96,19 +96,30 @@ test('every page naming a city names the city the region is pinned to', () => {
     }
   }
 
-  // The claim exists in four places and is the reason this file exists. If it
-  // ever drops to zero the pin is no longer load-bearing and this suite is
-  // guarding nothing, which is worth knowing.
-  assert.ok(
-    claiming.length >= 4,
-    `expected the city to be claimed in at least four files, found ${claiming.length}: ` +
-      claiming.join(', '),
-  )
+  // Deliberately NOT asserting that the city is claimed at all.
+  //
+  // The first version of this test required at least four files to name the
+  // city, on the reasoning that the pin is only load-bearing if something
+  // depends on it. That would have locked in the city claim, and the city
+  // claim is exactly the thing that may have to go: on 28 Oct 2026 the runtime
+  // log showed functions executing in Stockholm while the dashboard and the
+  // notice both said Frankfurt (recorded in `docs/gdpr/ropa.md` section 7 in
+  // the private repository). Sweden is in the EU, so the EU claim was never
+  // false, but the city claim was. Whether the notice should name a city at
+  // all is a question for qualified review, and a test must not pre-empt it.
+  //
+  // So: naming no city passes, and the notice then makes the broader EU claim
+  // that tests 1 to 3 still hold the pin to. Naming the WRONG city fails.
+  void claiming
 })
 
-test('the schema served to search engines carries the same claim as the pages', () => {
+test('the JSON-LD served to search engines claims the EU, which is the durable claim', () => {
+  // This is the most syndicated sentence on the site: it goes to search
+  // engines as structured data, so a wrong claim here outlives the page.
+  //
+  // It asserts the EU and not the city, for the reason given above. The city,
+  // if it is named here at all, is checked against the pin by the test above.
   const schema = readFileSync('src/lib/schema.ts', 'utf8')
-  assert.match(schema, new RegExp(CITY_OF[config.regions[0]]))
   assert.match(schema, /European Union/)
 })
 
