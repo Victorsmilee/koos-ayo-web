@@ -69,3 +69,42 @@ test('the outlined wordmark carries the component joy rays', () => {
   assert.equal(want.length, 6, 'expected six joy rays in the component')
   assert.deepEqual(rays(full), want, 'the joy rays have drifted from the component')
 })
+
+/* -------------------------------------------------------------------------
+ * The turning halo, 11 Dec 2026.
+ *
+ * The rays rotate; their coordinates must not. Everything above compares the
+ * component against the static outlined asset, and a transform written into
+ * the path data rather than the stylesheet would break that silently.
+ * ---------------------------------------------------------------------- */
+
+test('the halo turns, and turns about the centre of the AYO O', () => {
+  const css = readFileSync('src/app/globals.css', 'utf8')
+  assert.match(css, /@keyframes koos-halo-turn/)
+  assert.match(css, /\.koos-halo\s*\{[^}]*animation:\s*koos-halo-turn/)
+  // fill-box would spin the rays around their own bounding box, which is not
+  // the centre of the O, and the halo would wobble off axis.
+  assert.match(css, /\.koos-halo\s*\{[^}]*transform-box:\s*view-box/)
+  assert.match(css, /transform-origin:\s*227\.6px\s+31\.8px/)
+})
+
+test('an endless animation is stopped under reduced motion, not sped up', () => {
+  const css = readFileSync('src/app/globals.css', 'utf8')
+  const reduced = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)'))
+  assert.match(
+    reduced,
+    /\.koos-halo\s*\{[^}]*animation:\s*none\s*!important/,
+    'the blanket 0.01ms rule makes an infinite animation flicker, not stop',
+  )
+})
+
+test('the halo is a class on the ray group, never baked into the geometry', () => {
+  const svg = readFileSync('src/components/wordmark.tsx', 'utf8')
+  assert.match(svg, /className="koos-halo hidden sm:inline"/)
+  // No transform attribute anywhere in the mark: the outlined asset and the
+  // component have to stay comparable coordinate for coordinate.
+  assert.ok(
+    !/\stransform=/.test(svg),
+    'rotate in CSS, not with an SVG transform attribute',
+  )
+})

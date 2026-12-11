@@ -219,11 +219,22 @@ test('the token is generated, never read back from the row', () => {
 
 test('the result link carries the token to the app, and survives its absence', () => {
   const client = readFileSync('src/app/your-pattern/quiz-client.tsx', 'utf8')
-  assert.ok(client.includes('app.koos-ayo.com/signin?quiz='))
+  // Updated 11 Dec 2026. This used to assert the literal
+  // 'https://app.koos-ayo.com/signin' in the source. The origin now comes from
+  // APP_SIGNIN in lib/nav, which is what the no-hardcode rule asks for, so the
+  // test checks the same three things against the constant instead. The
+  // literal is still asserted, once, where it is actually defined.
+  assert.match(client, /\$\{APP_SIGNIN\}\?quiz=/, 'the token rides on APP_SIGNIN')
   // Encoded, not interpolated raw: it is a value in a query string.
   assert.ok(client.includes('encodeURIComponent(claimToken)'))
   // And a plain link when there is no token, rather than `?quiz=null`.
-  assert.ok(/'https:\/\/app\.koos-ayo\.com\/signin'/.test(client))
+  assert.match(client, /:\s*APP_SIGNIN\b/, 'no token means the bare sign-in link')
+  assert.equal(
+    readFileSync('src/lib/nav.ts', 'utf8').match(/https:\/\/app\.koos-ayo\.com\/signin/g)
+      ?.length,
+    1,
+    'the app origin is defined exactly once, in lib/nav',
+  )
 })
 
 /* ------------------------------ the solo path ----------------------------- */
@@ -368,4 +379,55 @@ test('the tinted panel uses a pair the contrast guard proves', () => {
   const guard = readFileSync('scripts/contrast.py', 'utf8')
   assert.ok(guard.includes('"ink",         "accent-soft"'))
   assert.ok(guard.includes('"accent",      "accent-soft"'))
+})
+
+/* -------------------------------------------------------------------------
+ * The returning-account CTA, 11 Dec 2026.
+ *
+ * Someone who already has an account and comes to the quiz from the app was
+ * being told to create a second one. The site cannot detect their session,
+ * because the app is a different origin, so the app says so in the link.
+ * ---------------------------------------------------------------------- */
+
+test('the result offers a way in for someone who already has an account', () => {
+  const code = readFileSync('src/app/your-pattern/quiz-client.tsx', 'utf8')
+  assert.match(code, /APP_LOGIN_PROMPT/, 'the second door must be on the result')
+  assert.match(code, /APP_LOGIN_CTA/)
+  assert.match(
+    code,
+    /Connect this to your account/,
+    'the primary CTA must change for someone the app sent',
+  )
+})
+
+test('the app hint is read from one place, never spelled out', () => {
+  const code = readFileSync('src/app/your-pattern/quiz-client.tsx', 'utf8')
+  // The same no-hardcode rule as question ids and table names: the app
+  // repository sets this parameter, so both sides must read one definition.
+  assert.ok(
+    !/['"`]from['"`]\s*\)/.test(code),
+    'read the parameter name from APP_HINT_PARAM, do not write it out',
+  )
+  assert.match(code, /APP_HINT_PARAM/)
+  assert.match(code, /APP_HINT_VALUE/)
+})
+
+test('the quiz never writes the app origin out by hand', () => {
+  const code = readFileSync('src/app/your-pattern/quiz-client.tsx', 'utf8')
+  const inCode = code.replace(/\/\*[\s\S]*?\*\//g, '')
+  assert.ok(
+    !/https:\/\/app\.koos-ayo\.com/.test(inCode),
+    'use APP_SIGNIN from lib/nav so the app origin lives in one place',
+  )
+})
+
+test('the hint can only soften the ask, never add one', () => {
+  const code = readFileSync('src/app/your-pattern/quiz-client.tsx', 'utf8')
+  // fromApp starts false, so a reader with no hint sees what they saw before.
+  assert.match(code, /useState\(false\)/)
+  assert.match(
+    code,
+    /fromApp\s*\n?\s*\?\s*'Connect this to your account'/,
+    'the hint being present is what changes the label, not its absence',
+  )
 })

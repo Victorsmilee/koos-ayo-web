@@ -17,6 +17,9 @@ import { useId } from 'react'
  *      centred geometric dash rather than a low text hyphen.
  *   4. The AYO O keeps an open counter (never a filled dot) and six evenly
  *      spaced rays clear of the Y, hidden below `sm` where fine strokes close up.
+ *   5. Those rays turn, one revolution a minute, via `.koos-halo` in
+ *      globals.css. Joy, moving. Off entirely under prefers-reduced-motion,
+ *      where an infinite animation has to be stopped rather than sped up.
  *
  * Live <text> stays pinned to Inter (--font-inter), self-hosted by next/font.
  */
@@ -113,7 +116,17 @@ export default function Wordmark({
           {/* ayo: open O matching KOOS geometry, framed by six 36-degree joy rays */}
           <g stroke="var(--koos-rose)">
             <circle cx="227.6" cy="31.8" r="14.8" fill="none" strokeWidth="5.2" />
-            <g className="hidden sm:inline" strokeWidth="2.6" strokeLinecap="round">
+            {/*
+              The rays turn; the ray coordinates do not. The rotation is a CSS
+              transform in `.koos-halo`, so `scripts/outline-wordmark.py` and
+              the static outlined asset still carry the exact geometry the
+              tests compare against.
+            */}
+            <g
+              className="koos-halo hidden sm:inline"
+              strokeWidth="2.6"
+              strokeLinecap="round"
+            >
               <path d="M227.6 10.6L227.6 6.2" />
               <path d="M240.1 14.6L242.6 11.1" />
               <path d="M247.8 25.2L251.9 23.9" />

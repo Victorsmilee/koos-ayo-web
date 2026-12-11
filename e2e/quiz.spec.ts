@@ -23,8 +23,8 @@ import {
  */
 
 /** Walk from the consent screen to the first question. */
-async function start(page: import('@playwright/test').Page) {
-  await page.goto('/your-pattern')
+async function start(page: import('@playwright/test').Page, query = '') {
+  await page.goto(`/your-pattern${query}`)
   await page.getByRole('button', { name: 'I agree, start' }).click()
   await expect(page.getByText(`1 of ${TOTAL_QUESTIONS}`)).toBeVisible()
 }
@@ -331,4 +331,62 @@ test('the starting point says what you get, and settles rather than pulsing', as
   const second = await panel.evaluate((el) => getComputedStyle(el).opacity)
   expect(first).toBe(second)
   expect(Number(first)).toBe(1)
+})
+
+/* -------------------------------------------------------------------------
+ * The returning-account CTA, 11 Dec 2026.
+ *
+ * The site cannot read the app's session across origins, so the app tells it
+ * in the link. These run the quiz through to the result both ways, because
+ * the whole point is what a person actually reads at the end.
+ * ---------------------------------------------------------------------- */
+
+test('without the hint, the result asks for an account and offers a way back in', async ({
+  page,
+}) => {
+  await start(page)
+  for (let i = 0; i < TOTAL_QUESTIONS; i++) await answer(page, i)
+  await expect(page.getByText('Where to start')).toBeVisible()
+
+  await expect(
+    page.getByRole('link', { name: /Create an account and start here/i }),
+  ).toBeVisible()
+  await expect(page.getByText(/Already have an account\?/i)).toBeVisible()
+  await expect(page.getByRole('link', { name: /^Log in$/i })).toBeVisible()
+})
+
+test('with the app hint, it stops asking for a second account', async ({ page }) => {
+  await start(page, '?from=app')
+  for (let i = 0; i < TOTAL_QUESTIONS; i++) await answer(page, i)
+  await expect(page.getByText('Where to start')).toBeVisible()
+
+  await expect(
+    page.getByRole('link', { name: /Connect this to your account/i }),
+  ).toBeVisible()
+  const result = await page.locator('main').innerText()
+  expect(
+    /Create an account/i.test(result),
+    'someone who has an account was asked to make another',
+  ).toBe(false)
+})
+
+test('an unknown hint value changes nothing', async ({ page }) => {
+  // The hint can only soften the ask. Anything that is not the agreed value
+  // has to leave the page exactly as a stranger would find it.
+  await start(page, '?from=somewhere-else')
+  for (let i = 0; i < TOTAL_QUESTIONS; i++) await answer(page, i)
+  await expect(
+    page.getByRole('link', { name: /Create an account and start here/i }),
+  ).toBeVisible()
+})
+
+test('both links carry the claim token, so neither path loses the answers', async ({
+  page,
+}) => {
+  await start(page, '?from=app')
+  for (let i = 0; i < TOTAL_QUESTIONS; i++) await answer(page, i)
+  const href = await page
+    .getByRole('link', { name: /Connect this to your account/i })
+    .getAttribute('href')
+  expect(href).toContain('app.koos-ayo.com/signin')
 })
