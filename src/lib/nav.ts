@@ -55,6 +55,29 @@ export const QUIZ_CTA = 'Discover your pattern'
 /** The app. A different origin, so always an <a>, never next/link. */
 export const APP_SIGNIN = 'https://app.koos-ayo.com/signin'
 
+/**
+ * The hint the app adds when it sends a signed-in person here to take the quiz.
+ *
+ * WHY A HINT AND NOT A SESSION CHECK. `app.koos-ayo.com` and `koos-ayo.com` are
+ * different origins, so this site cannot read the app's session cookie, and the
+ * app cannot read one set here. That is already why the claim token travels in
+ * the URL. The only way this page could know you are signed in would be a
+ * cross-site identity signal on a public marketing page, which is a new
+ * processing activity and needs its own Article 30 entry before it exists.
+ *
+ * So the app, which does know, says so in the link. It changes wording only.
+ * Forging it shows a different label and still lands on `/signin`, which is the
+ * one place that can actually tell who you are, so there is nothing to gain.
+ *
+ * The app repository sets this on its outbound quiz link and names this file.
+ */
+export const APP_HINT_PARAM = 'from'
+export const APP_HINT_VALUE = 'app'
+
+/** The app's sign-in route, for someone who already has an account. */
+export const APP_LOGIN_PROMPT = 'Already have an account?'
+export const APP_LOGIN_CTA = 'Log in'
+
 export const CONTACT_EMAIL = 'hello@koos-ayo.com'
 
 /**

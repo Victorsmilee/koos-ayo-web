@@ -7,6 +7,13 @@ import QuietSound from '@/components/quiet-sound'
 import QuizMark from '@/components/quiz-mark'
 import { ButtonArrow, ctaClass } from '@/components/ui/button'
 import {
+  APP_HINT_PARAM,
+  APP_HINT_VALUE,
+  APP_LOGIN_CTA,
+  APP_LOGIN_PROMPT,
+  APP_SIGNIN,
+} from '@/lib/nav'
+import {
   PATHS,
   SOLO_PATHS,
   isSolo,
@@ -55,6 +62,19 @@ export default function QuizClient() {
    * does the same job and then leaves the person alone to read.
    */
   const [revealed, setRevealed] = useState(false)
+  /*
+   * True when the app sent this person here, which means they already have an
+   * account and "Create an account" is the wrong thing to say to them.
+   *
+   * Read from `window.location.search` rather than `useSearchParams`, which
+   * would opt this route out of static rendering or need a Suspense boundary
+   * around the whole quiz. It is read in an effect because it is a client-only
+   * value: rendering it during the server pass would mismatch on hydration.
+   *
+   * Defaults to false, so a reader who arrives with no hint sees exactly what
+   * they saw before. The hint can only soften the ask, never add one.
+   */
+  const [fromApp, setFromApp] = useState(false)
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const heading = useRef<HTMLHeadingElement | null>(null)
 
@@ -69,6 +89,12 @@ export default function QuizClient() {
   }, [step])
 
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current) }, [])
+
+  // The app's hint, read once on mount. See APP_HINT_PARAM in lib/nav.
+  useEffect(() => {
+    const hint = new URLSearchParams(window.location.search).get(APP_HINT_PARAM)
+    setFromApp(hint === APP_HINT_VALUE)
+  }, [])
 
   // One frame after the result mounts, so the transition has a start state to
   // move from. Under prefers-reduced-motion the classes do not animate, and
@@ -296,17 +322,50 @@ export default function QuizClient() {
         <a
           href={
             claimToken
-              ? `https://app.koos-ayo.com/signin?quiz=${encodeURIComponent(claimToken)}`
-              : 'https://app.koos-ayo.com/signin'
+              ? `${APP_SIGNIN}?quiz=${encodeURIComponent(claimToken)}`
+              : APP_SIGNIN
           }
           className={ctaClass('primary', 'mt-8 w-full')}
         >
-          <span>Create an account and start here</span>
+          {/*
+            Someone the app sent here already has an account, so asking them to
+            make a second one is both wrong and the kind of thing that makes a
+            person think their first one did not work.
+          */}
+          <span>
+            {fromApp
+              ? 'Connect this to your account'
+              : 'Create an account and start here'}
+          </span>
           <ButtonArrow />
         </a>
         {claimToken ? (
           <p className="mt-3 text-center text-sm text-muted">
             Your answers come with you.
+          </p>
+        ) : null}
+        {/*
+          The second door, for everyone.
+
+          It is shown whether or not the app sent them, because the hint is
+          only present when the app had the chance to add it: someone who took
+          the quiz from an email, a search result or a shared link has an
+          account the hint knows nothing about. A quiet text link rather than a
+          second button, so there is still one primary action on the screen.
+        */}
+        {!fromApp ? (
+          <p className="mt-4 text-center text-sm text-muted">
+            {APP_LOGIN_PROMPT}{' '}
+            <a
+              href={
+                claimToken
+                  ? `${APP_SIGNIN}?quiz=${encodeURIComponent(claimToken)}`
+                  : APP_SIGNIN
+              }
+              className="font-semibold text-accent underline underline-offset-4"
+            >
+              {APP_LOGIN_CTA}
+            </a>
           </p>
         ) : null}
         <p className="mt-4 text-sm text-muted">

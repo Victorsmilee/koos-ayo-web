@@ -232,6 +232,35 @@ h1 {
   border-radius: 8px;
 }
 
+/* The joy rays of the AYO O, turning.
+
+   *ayo* is joy, and the six rays are the only part of the lockup that can show
+   it moving: the O itself is a circle, so rotating it is invisible. They turn
+   about the O's centre in user units (227.6, 31.8), which needs
+   `transform-box: view-box` because the rays are not symmetric about that
+   point and `fill-box` would spin them around their own bounding box instead,
+   wobbling the halo off centre.
+
+   One minute per revolution. Slow enough to read as drift rather than
+   spinning, and `linear` so there is no pulse to catch the eye on a page about
+   something personal.
+
+   Compositor-only: a transform on its own layer, no paint, no layout. */
+@keyframes koos-halo-turn {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.koos-halo {
+  transform-box: view-box;
+  transform-origin: 227.6px 31.8px;
+  animation: koos-halo-turn 60s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -242,6 +271,14 @@ h1 {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+  /* The blanket rule above is wrong for an infinite animation: at 0.01ms it
+     does not stop, it completes every frame, so the halo would land on an
+     arbitrary angle each paint and flicker. An endless animation has to be
+     turned off, not sped up. */
+  .koos-halo {
+    animation: none !important;
+    transform: none !important;
   }
 }
 
