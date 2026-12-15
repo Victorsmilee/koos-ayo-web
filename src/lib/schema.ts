@@ -1,5 +1,6 @@
 import type { Guide } from '@/lib/guides'
 import { DEFAULT_LOCALE, LOCALES, localePath, type Locale } from '@/lib/i18n'
+import { getUiDictionary } from '@/lib/locales/ui'
 import type { ProductExperience } from '@/lib/products'
 import {
   CONTACT_EMAIL,
@@ -92,9 +93,19 @@ export function breadcrumbSchema(
   }
 }
 
+/**
+ * The home page's structured data.
+ *
+ * `name` and `description` come from the same dictionary entry as the
+ * `<title>` and the meta description, because Google reads both and compares
+ * them. They used to be two hardcoded English sentences, and on 15 Dec 2026
+ * the visible title changed while they did not: the page said one thing to a
+ * reader and another to a crawler, in all six languages at once.
+ */
 export function homePageSchema(
   locale: Locale = DEFAULT_LOCALE,
 ): Record<string, unknown> {
+  const homeMeta = getUiDictionary(locale).meta.home
   return {
     '@context': 'https://schema.org',
     '@graph': [
@@ -102,7 +113,7 @@ export function homePageSchema(
         '@type': 'WebPage',
         '@id': `${siteHref(localePath(locale, '/'))}#webpage`,
         url: siteHref(localePath(locale, '/')),
-        name: 'KooS: understand your patterns, change how you respond',
+        name: homeMeta.title,
         inLanguage: locale,
         isPartOf: { '@id': WEBSITE_ID },
         about: { '@id': ORG_ID },
@@ -110,8 +121,7 @@ export function homePageSchema(
           '@type': 'ImageObject',
           url: siteHref(PHOTOS.heroCouple.src),
         },
-        description:
-          'Understand your patterns and change how you respond during difficult moments. KooS is a private relationship coach in development with a free two-minute pattern check.',
+        description: homeMeta.description,
       },
       {
         '@type': 'WebApplication',

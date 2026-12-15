@@ -175,9 +175,10 @@ export const UI_DICTIONARIES: Record<Locale, UiDictionary> = {
     },
     meta: {
       home: {
-        title: 'KooS: learn how your relationship works',
+        title:
+          'KooS · Understand Relationship Patterns and Improve Communication',
         description:
-          'Understand your patterns and change how you respond during difficult moments. KooS is a private relationship intelligence coach in development. Start with a free two-minute pattern check with no account required.',
+          'Understand recurring relationship conflicts, recognise your communication patterns and learn practical ways to handle disagreements. Start with a free two-minute quiz.',
       },
       products: {
         title: 'Planned products and experiences',

@@ -67,16 +67,25 @@ export async function generateMetadata(): Promise<Metadata> {
   }
 }
 
-/** The two headlines under test. Outcome first, moment second. */
+/**
+ * The two headlines under test. Outcome first, moment second.
+ *
+ * `a` must stay word for word identical to `heroTitleA` in the dictionary:
+ * English reads this const and every other language reads the dictionary, so
+ * a change made in one place and not the other quietly gives English a
+ * different headline from the other five.
+ *
+ * ONLY the headline varies. Each arm used to carry its own English lead as
+ * well, and both of them opened with the same sentence as a standalone
+ * partner line printed directly underneath, so an English visitor read "Your
+ * partner does not need to join." twice in a row. It also meant English read
+ * a different lead from every other language. The lead now comes from the
+ * dictionary in every locale, carries that sentence once at its end, and the
+ * split test measures the one thing it names.
+ */
 const HERO = {
-  a: {
-    title: 'Understand your patterns. Change how you respond.',
-    lead: 'Your partner does not need to join. Start privately with what happens in the moment a disagreement begins.',
-  },
-  b: {
-    title: 'It is not the argument. It is the next thirty seconds.',
-    lead: 'Your partner does not need to join. The feeling is rarely the problem, and what you do while it is still loud usually is.',
-  },
+  a: { title: 'Understand your relationship patterns. Change how you respond.' },
+  b: { title: 'It is not the argument. It is the next thirty seconds.' },
 } as const
 
 export default async function HomePage() {
@@ -93,8 +102,7 @@ export default async function HomePage() {
       : variant === 'a'
         ? home.heroTitleA
         : home.heroTitleB
-  const heroLead =
-    locale === 'en' && !pseudo ? HERO[variant].lead : home.heroLead
+  const heroLead = home.heroLead
 
   const comparisonPairs = home.isItems.map((isText, idx) => ({
     is: isText,
@@ -129,9 +137,6 @@ export default async function HomePage() {
             <Prose>
               <p className="mt-6 text-lg leading-relaxed text-ink sm:text-[1.2rem]">
                 {heroLead}
-              </p>
-              <p className="mt-4 text-base leading-relaxed text-muted">
-                {home.heroSubline}
               </p>
             </Prose>
             <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center">
