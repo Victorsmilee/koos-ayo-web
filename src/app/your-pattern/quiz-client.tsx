@@ -296,6 +296,12 @@ export default function QuizClient() {
   const [safetyChoice, setSafetyChoice] = useState<SafetyCheckChoice>('unset')
   const [focusBoundaries, setFocusBoundaries] = useState(false)
   const [handoffDismissed, setHandoffDismissed] = useState(false)
+  /* The result is read through one of two lenses. "pattern" is what you do,
+     "helps" is what to do about it. Tab 2 carries the recommendation and the
+     account handoff, so tab 1 must never be a dead end: it closes with a
+     handover button. helpsSeen only clears the unread dot. */
+  const [resultTab, setResultTab] = useState<'pattern' | 'helps'>('pattern')
+  const [helpsSeen, setHelpsSeen] = useState(false)
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const heading = useRef<HTMLHeadingElement | null>(null)
 
@@ -547,6 +553,13 @@ export default function QuizClient() {
     const mirror = buildPatternMirror(answers, path, refinement)
     const distress = assessDistress(answers)
     const safetyTier = resolveSafetyTier(distress, safetyChoice)
+    /* In safety-first mode section 5 is suppressed, so there is no second
+       lens to switch to, and nothing should be behind a tap. Render flat. */
+    const tabbed = safetyTier !== 'safety_first'
+    const showHelps = () => {
+      setResultTab('helps')
+      setHelpsSeen(true)
+    }
     const initialStyle = coachingStyleFromAnswers(answers)
     const rawStyleAnswer = solo ? null : (answers.guide ?? [])[0] ?? null
     const styleLabelFromQuiz = rawStyleAnswer
@@ -668,6 +681,77 @@ export default function QuizClient() {
           </div>
         </div>
 
+        {/* 4. Safety-Aware Routing & Unstored Client-Side Safety Check.
+             Deliberately ABOVE the tabs and outside both panes: resources are
+             never one tap away from being missed. */}
+        <QuizSafetyPanel
+          track={mirror.track}
+          distress={distress}
+          safetyChoice={safetyChoice}
+          tier={safetyTier}
+          onSelectSafety={(choice) => {
+            setSafetyChoice(choice)
+            if (choice !== 'safe') setFocusBoundaries(false)
+          }}
+          onFocusBoundaries={() => {
+            setFocusBoundaries(true)
+            setSafetyChoice('safe')
+          }}
+        />
+
+        {tabbed && (
+          <div
+            role="tablist"
+            aria-label={quizDict.ui.resultLensLabel}
+            className="mt-6 grid grid-cols-2 gap-1 rounded-koos-lg border border-control-line bg-surface p-1"
+          >
+            <button
+              type="button"
+              role="tab"
+              id="result-tab-pattern"
+              aria-selected={resultTab === 'pattern'}
+              aria-controls="result-pane-pattern"
+              onClick={() => setResultTab('pattern')}
+              className={`min-h-[52px] rounded-koos text-sm font-bold transition-colors ${
+                resultTab === 'pattern'
+                  ? 'bg-accent text-on-accent'
+                  : 'text-muted hover:text-ink'
+              }`}
+            >
+              {quizDict.ui.resultTabPattern}
+            </button>
+            <button
+              type="button"
+              role="tab"
+              id="result-tab-helps"
+              aria-selected={resultTab === 'helps'}
+              aria-controls="result-pane-helps"
+              onClick={showHelps}
+              className={`min-h-[52px] rounded-koos text-sm font-bold transition-colors ${
+                resultTab === 'helps'
+                  ? 'bg-accent text-on-accent'
+                  : 'text-muted hover:text-ink'
+              }`}
+            >
+              {quizDict.ui.resultTabHelps}
+              {/* The dot repeats what the accessible name already says, so it
+                  is decoration and is hidden from assistive technology. */}
+              {!helpsSeen && resultTab !== 'helps' && (
+                <span
+                  aria-hidden="true"
+                  className="ml-1.5 inline-block h-[7px] w-[7px] rounded-full bg-accent align-middle"
+                />
+              )}
+            </button>
+          </div>
+        )}
+
+        <div
+          id="result-pane-pattern"
+          role={tabbed ? 'tabpanel' : undefined}
+          aria-labelledby={tabbed ? 'result-tab-pattern' : undefined}
+          hidden={tabbed && resultTab !== 'pattern'}
+        >
         {/* 2. Why this shaped your reflection + 1-click accuracy & refinement check */}
         <div className="mt-5 rounded-koos border border-line bg-raised p-5">
           <h2 className="text-xs font-semibold uppercase tracking-eyebrow text-ink">
@@ -787,22 +871,23 @@ export default function QuizClient() {
           )}
         </div>
 
-        {/* 4. Safety-Aware Routing & Unstored Client-Side Safety Check */}
-        <QuizSafetyPanel
-          track={mirror.track}
-          distress={distress}
-          safetyChoice={safetyChoice}
-          tier={safetyTier}
-          onSelectSafety={(choice) => {
-            setSafetyChoice(choice)
-            if (choice !== 'safe') setFocusBoundaries(false)
-          }}
-          onFocusBoundaries={() => {
-            setFocusBoundaries(true)
-            setSafetyChoice('safe')
-          }}
-        />
+        {tabbed && (
+            <button
+              type="button"
+              onClick={showHelps}
+              className="mt-6 min-h-[52px] w-full rounded-koos border border-accent text-sm font-bold text-accent-hover hover:bg-accent-soft"
+            >
+              {quizDict.ui.resultHandoverCta}
+            </button>
+          )}
+        </div>
 
+        <div
+          id="result-pane-helps"
+          role={tabbed ? 'tabpanel' : undefined}
+          aria-labelledby={tabbed ? 'result-tab-helps' : undefined}
+          hidden={tabbed && resultTab !== 'helps'}
+        >
         {/* 5. Four practical blocks, Guided Exercise, and Starting Point (suppressed in safety-first mode) */}
         {safetyTier !== 'safety_first' && (
           <>
@@ -963,6 +1048,7 @@ export default function QuizClient() {
         <p className="mt-5 text-sm text-muted">
           {quizDict.ui.savePatternReassurance}
         </p>
+        </div>
       </Shell>
     )
   }
