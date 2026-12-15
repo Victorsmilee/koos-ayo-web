@@ -2,9 +2,11 @@
 
 import Link from 'next/link'
 import type { ReactNode } from 'react'
+import { localePath } from '@/lib/i18n'
 import { ButtonArrow, ctaClass, type CTATone } from './ui/button'
 import { homeCtaClicked } from '@/lib/events'
 import type { VariantId } from '@/lib/experiments'
+import { useLocale } from './locale-provider'
 
 /**
  * A call to action that reports that it was clicked.
@@ -30,10 +32,12 @@ export default function TrackedCTA({
   className?: string
   arrow?: boolean
 }) {
+  const { locale } = useLocale()
   const showArrow = arrow ?? tone === 'primary'
+  const resolvedHref = href.startsWith('/') ? localePath(locale, href) : href
   return (
     <Link
-      href={href}
+      href={resolvedHref}
       className={ctaClass(tone, className)}
       onClick={() => homeCtaClicked(variant, placement)}
     >

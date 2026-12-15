@@ -1,6 +1,8 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import SiteHeader from '@/components/site-header'
 import SiteFooter from '@/components/site-footer'
+import ProductPreviews from '@/components/product-previews'
 import JsonLd from '@/components/json-ld'
 import Figure from '@/components/ui/figure'
 import { CTA } from '@/components/ui/button'
@@ -13,165 +15,121 @@ import {
   Split,
 } from '@/components/ui/section'
 import { PHOTOS } from '@/lib/photos'
-import { QUIZ_CTA, QUIZ_HREF } from '@/lib/nav'
+import {
+  PRICING_HREF,
+  PRODUCTS_HREF,
+  QUIZ_HREF,
+  SAFETY_HREF,
+  THERAPISTS_HREF,
+} from '@/lib/nav'
 import { howItWorksSchema } from '@/lib/schema'
+import { localeAlternates, localePath } from '@/lib/i18n'
+import { getServerLocale, getServerPseudo } from '@/lib/i18n-server'
+import { getPagesDictionary } from '@/lib/locales/pages'
+import { getHomeDictionary } from '@/lib/locales/home'
+import { getUiDictionary } from '@/lib/locales/ui'
 
 /**
- * How KooS would work, in detail.
+ * How KooS would work, step by step.
  *
- * Every sentence here stays in the conditional and scripts/check-claims.py
- * guards against present-tense claims for unbuilt features.
+ * Every sentence about unbuilt capabilities stays in the conditional so
+ * scripts/check-claims.py remains green.
  */
 
-export const metadata: Metadata = {
-  title: 'How it works',
-  alternates: { canonical: '/how-it-works' },
-  description:
-    'The loop KooS is being built around: capture the moment, understand it, ' +
-    'choose a response, act in real life, then say whether it helped.',
-  openGraph: {
-    title: 'How KooS would work',
-    description:
-      'Capture the moment, understand it, choose a response, act, then say ' +
-      'whether it helped. The loop KooS is being built around.',
-    url: '/how-it-works',
-    type: 'website',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'How KooS would work',
-    description:
-      'Capture the moment, understand it, choose a response, act, then say ' +
-      'whether it helped.',
-  },
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getServerLocale()
+  const pseudo = await getServerPseudo()
+  const ui = getUiDictionary(locale, pseudo)
+  const alts = localeAlternates(locale, '/how-it-works')
+
+  return {
+    title: ui.meta.howItWorks.title,
+    alternates: { canonical: alts.canonical, languages: alts.languages },
+    description: ui.meta.howItWorks.description,
+    openGraph: {
+      title: ui.meta.howItWorks.title,
+      description: ui.meta.howItWorks.description,
+      url: alts.canonical,
+      type: 'website',
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: ui.meta.howItWorks.title,
+      description: ui.meta.howItWorks.description,
+    },
+  }
 }
 
-export default function HowItWorks() {
+export default async function HowItWorks() {
+  const locale = await getServerLocale()
+  const pseudo = await getServerPseudo()
+  const pages = getPagesDictionary(locale, pseudo)
+  const home = getHomeDictionary(locale, pseudo)
+  const ui = getUiDictionary(locale, pseudo)
+
   return (
     <>
       <JsonLd data={howItWorksSchema()} />
       <SiteHeader />
 
       <main id="main">
-        <PageIntro eyebrow="How it would work" title="A loop, not a chat box">
-          Most advice stops at the advice. The part KooS is being built around
-          is what comes after: whether the thing you tried actually helped, and
-          what that means for the next time.
+        <PageIntro
+          eyebrow={pages.howItWorks.eyebrow}
+          title={pages.howItWorks.heading}
+        >
+          {pages.howItWorks.intro}
         </PageIntro>
 
-        {/* The loop, in order ------------------------------------------- */}
+        {/* The 5-step user journey --------------------------------------- */}
         <Section className="pt-10 sm:pt-14 lg:pt-16">
           <ol className="grid gap-px overflow-hidden rounded-koos-lg border border-line bg-line shadow-koos-card lg:grid-cols-2">
-            <Stage
-              n={1}
-              title="Something happened"
-              lead="Put the moment down while it is still fresh."
-            >
-              <p>
-                What happened, what you feel, and what you are tempted to do
-                about it. Three short answers, not an essay. The third one
-                matters most, because the gap between what you want to do and
-                what you end up doing is the thing worth looking at.
-              </p>
-              <p>
-                This is the step that would run fastest, because it has to work
-                while you are still angry.
-              </p>
-            </Stage>
-
-            <Stage
-              n={2}
-              title="Understand it"
-              lead="Separate the feeling, the fact, and the story."
-            >
-              <p>
-                A feeling is real whether or not it is accurate about the other
-                person. Most arguments run on the story in between, which is
-                the part nobody says out loud.
-              </p>
-              <p>
-                <Term>Two Truths</Term> is the planned name for holding your
-                side and their possible side at the same time, without either
-                one having to lose for the other to be heard.{' '}
-                <Term>Challenge Me</Term> is the opposite, and it is opt in: ask
-                for it and the reply would push back on your version rather
-                than agree with it.
-              </p>
-            </Stage>
-
-            <Stage
-              n={3}
-              title="Choose a response"
-              lead="Six directions, and you pick one."
-            >
-              <p>
-                Pause, calm, curious, constructive, repair, or hold a boundary.
-                Each one would come with a suggested way to say it, which you
-                can use, edit, or ignore entirely.
-              </p>
-              <p>
-                <Term>Reaction Interrupt</Term> is the planned name for the
-                short pause before that choice. Not a lecture. A few seconds
-                and a question, at the point where the next thing you say is
-                about to decide the next hour.
-              </p>
-            </Stage>
-
-            <Stage
-              n={4}
-              title="Act in real life"
-              lead="You act. The app does not."
-            >
-              <p>
-                If what you have chosen is a message, <Term>Before You Send</Term>{' '}
-                is the planned name for reading it back the way it is likely to
-                land, before it is sent. Tone, not spelling.
-              </p>
-              <p>
-                KooS never sends a message for you, and it never contacts
-                anybody on your behalf. That is a rule, not a setting, and it
-                does not have an off switch.
-              </p>
-            </Stage>
-
-            <Stage
-              n={5}
-              title="Say what happened"
-              lead="Better, the same, or worse."
-            >
-              <p>
-                <Term>Outcome Feedback</Term> is the planned name for the step
-                almost nothing else asks for. One tap, a day later. It is the
-                only honest way to find out whether any of this is worth your
-                time.
-              </p>
-              <p>
-                It is also the step that makes the rest of the loop mean
-                anything. Advice nobody ever measures is just advice.
-              </p>
-            </Stage>
-
-            <Stage
-              n={6}
-              title="It gets more useful"
-              lead="Your own pattern, written down."
-            >
-              <p>
-                <Term>Relationship Playbook</Term> is the planned name for what
-                builds up out of step five: the responses that have worked for
-                you before, and the ones that have not, in your own situation
-                rather than in general.
-              </p>
-              <p>
-                It would be a list you can read, correct and delete. Not a score
-                and not a profile of your partner.
-              </p>
-            </Stage>
+            {home.howSteps.map((step, index) => (
+              <Stage
+                key={step.step}
+                n={index + 1}
+                title={step.title}
+                lead={step.detail}
+                spanFull={index === home.howSteps.length - 1}
+              >
+                {index === 0 ? (
+                  <p>
+                    <Link
+                      href={localePath(locale, QUIZ_HREF)}
+                      className="font-semibold text-accent underline decoration-accent/50 underline-offset-4 hover:decoration-accent"
+                    >
+                      {pages.common.takePatternCheck}
+                    </Link>
+                  </p>
+                ) : null}
+              </Stage>
+            ))}
           </ol>
         </Section>
 
-        {/* The principle ------------------------------------------------- */}
+        {/* Visual previews ----------------------------------------------- */}
         <Section tone="surface">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div className="max-w-2xl">
+              <SectionEyebrow>{home.diffEyebrow}</SectionEyebrow>
+              <SectionTitle>{home.diffTitle}</SectionTitle>
+              <Prose>
+                <p className="mt-4 text-base leading-relaxed text-muted">
+                  {home.diffLead}
+                </p>
+              </Prose>
+            </div>
+            <Link
+              href={localePath(locale, PRODUCTS_HREF)}
+              className="text-sm font-semibold text-accent underline decoration-accent/50 underline-offset-4 hover:decoration-accent"
+            >
+              {pages.howItWorks.exploreProductsCta}
+            </Link>
+          </div>
+          <ProductPreviews />
+        </Section>
+
+        {/* The principle ------------------------------------------------- */}
+        <Section>
           <Split
             media={
               <Figure
@@ -181,26 +139,87 @@ export default function HowItWorks() {
               />
             }
           >
-            <SectionEyebrow>The rule underneath it</SectionEyebrow>
-            <SectionTitle>It has to work on your own</SectionTitle>
+            <SectionEyebrow>{home.trustEyebrow}</SectionEyebrow>
+            <SectionTitle>{home.trustTitle}</SectionTitle>
             <Prose>
-              <p className="mt-5 text-lg leading-relaxed text-ink">
-                In most relationships one person is ready to work on things
-                before the other one is. A product that needs both of you on
-                day one is a product that helps nobody on day one.
-              </p>
-              <p className="mt-4 text-base leading-relaxed text-muted">
-                So everything above is written for one person. There is no
-                partner view, no shared feed, and no invitation anybody has to
-                accept before you get value. If your partner joins later, good.
-                If they never do, none of this stops working.
-              </p>
+              <ul className="mt-5 space-y-3 text-base leading-relaxed text-muted">
+                {home.trustPoints.map((point) => (
+                  <li key={point}>{point}</li>
+                ))}
+              </ul>
             </Prose>
           </Split>
         </Section>
 
-        {/* Where it is ---------------------------------------------------- */}
+        {/* Certified Therapist Directory preview & Pricing --------------- */}
+        <Section tone="surface">
+          <div className="grid gap-6 md:grid-cols-2">
+            <div className="rounded-koos-lg border border-line bg-raised p-7 shadow-koos-card sm:p-8">
+              <SectionEyebrow>{pages.therapists.eyebrow}</SectionEyebrow>
+              <h2 className="mt-2 font-serif text-2xl font-medium text-ink">
+                {pages.therapists.heading}
+              </h2>
+              <p className="mt-3 text-[15px] leading-relaxed text-muted">
+                {pages.therapists.intro}
+              </p>
+              <p className="mt-5">
+                <Link
+                  href={localePath(locale, THERAPISTS_HREF)}
+                  className="text-sm font-semibold text-accent underline decoration-accent/50 underline-offset-4 hover:decoration-accent"
+                >
+                  {ui.nav.therapists}
+                </Link>
+              </p>
+            </div>
+
+            <div className="rounded-koos-lg border border-line bg-raised p-7 shadow-koos-card sm:p-8">
+              <SectionEyebrow>{pages.pricing.eyebrow}</SectionEyebrow>
+              <h2 className="mt-2 font-serif text-2xl font-medium text-ink">
+                {pages.pricing.heading}
+              </h2>
+              <p className="mt-3 text-[15px] leading-relaxed text-muted">
+                {pages.pricing.intro}
+              </p>
+              <p className="mt-5 flex flex-wrap gap-5">
+                <Link
+                  href={localePath(locale, PRICING_HREF)}
+                  className="text-sm font-semibold text-accent underline decoration-accent/50 underline-offset-4 hover:decoration-accent"
+                >
+                  {ui.nav.pricing}
+                </Link>
+                <Link
+                  href={localePath(locale, SAFETY_HREF)}
+                  className="text-sm font-semibold text-ink underline decoration-line-strong underline-offset-4 hover:text-accent hover:decoration-accent"
+                >
+                  {ui.nav.safety}
+                </Link>
+              </p>
+            </div>
+          </div>
+        </Section>
+
+        {/* Common questions ---------------------------------------------- */}
         <Section>
+          <div className="max-w-2xl">
+            <SectionEyebrow>{home.faqEyebrow}</SectionEyebrow>
+            <SectionTitle>{home.faqTitle}</SectionTitle>
+          </div>
+          <dl className="mt-8 grid gap-8 border-t border-line pt-8 md:grid-cols-2 lg:grid-cols-3">
+            {home.faqs.slice(0, 3).map((item) => (
+              <div key={item.q}>
+                <dt className="font-serif text-xl font-medium leading-snug text-ink">
+                  {item.q}
+                </dt>
+                <dd className="mt-2.5 text-[15px] leading-relaxed text-muted">
+                  {item.a}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </Section>
+
+        {/* Closing ------------------------------------------------------- */}
+        <Section tone="surface">
           <Split
             media={
               <Figure
@@ -210,23 +229,17 @@ export default function HowItWorks() {
               />
             }
           >
-            <SectionEyebrow>Where this is</SectionEyebrow>
-            <SectionTitle>None of this is built yet</SectionTitle>
+            <SectionEyebrow>{home.closingEyebrow}</SectionEyebrow>
+            <SectionTitle>{home.closingTitle}</SectionTitle>
             <Prose>
               <p className="mt-5 text-lg leading-relaxed text-ink">
-                Everything on this page is in the conditional for a reason. The
-                order these get built in is being decided by what people tell us
-                they actually need, not by which one is the most interesting to
-                build.
-              </p>
-              <p className="mt-4 text-base leading-relaxed text-muted">
-                The quiz is the part that exists today. It takes about two
-                minutes, it asks what happens when you disagree, and it ends with
-                the one thing most likely to change how the next one goes.
+                {home.closingBody}
               </p>
             </Prose>
             <div className="mt-9">
-              <CTA href={QUIZ_HREF}>{QUIZ_CTA}</CTA>
+              <CTA href={localePath(locale, QUIZ_HREF)}>
+                {pages.common.takePatternCheck}
+              </CTA>
             </div>
           </Split>
         </Section>
@@ -237,24 +250,26 @@ export default function HowItWorks() {
   )
 }
 
-/** A product name. Set apart so a reader can see it is a name, not a verb. */
-function Term({ children }: { children: React.ReactNode }) {
-  return <strong className="font-semibold text-ink">{children}</strong>
-}
-
 function Stage({
   n,
   title,
   lead,
+  spanFull = false,
   children,
 }: {
   n: number
   title: string
   lead: string
-  children: React.ReactNode
+  spanFull?: boolean
+  children?: React.ReactNode
 }) {
   return (
-    <li className="bg-raised p-7 sm:p-9">
+    <li
+      className={[
+        'bg-raised p-7 sm:p-9',
+        spanFull ? 'lg:col-span-2' : '',
+      ].join(' ')}
+    >
       <div className="flex items-baseline gap-3">
         <span className="text-xs font-semibold tracking-eyebrow text-accent tabular-nums">
           {String(n).padStart(2, '0')}
@@ -264,9 +279,11 @@ function Stage({
         </h2>
       </div>
       <p className="mt-4 text-base font-medium text-ink">{lead}</p>
-      <div className="mt-3 space-y-3 text-[15px] leading-relaxed text-muted">
-        {children}
-      </div>
+      {children ? (
+        <div className="mt-3 space-y-3 text-[15px] leading-relaxed text-muted">
+          {children}
+        </div>
+      ) : null}
     </li>
   )
 }

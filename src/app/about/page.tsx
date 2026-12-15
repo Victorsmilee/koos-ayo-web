@@ -14,9 +14,13 @@ import {
   Split,
 } from '@/components/ui/section'
 import { PHOTOS } from '@/lib/photos'
-import { QUIZ_CTA, QUIZ_HREF } from '@/lib/nav'
+import { QUIZ_HREF } from '@/lib/nav'
 import { OPERATOR_ADDRESS, OPERATOR_COUNTRY, OPERATOR_NAME } from '@/lib/operator'
 import { aboutPageSchema } from '@/lib/schema'
+import { localeAlternates, localePath } from '@/lib/i18n'
+import { getServerLocale, getServerPseudo } from '@/lib/i18n-server'
+import { getPagesDictionary } from '@/lib/locales/pages'
+import { getUiDictionary } from '@/lib/locales/ui'
 
 /**
  * About KooS.
@@ -25,41 +29,52 @@ import { aboutPageSchema } from '@/lib/schema'
  * notice always carry the exact same legal entity.
  */
 
-export const metadata: Metadata = {
-  title: 'About KooS',
-  alternates: { canonical: '/about' },
-  description:
-    'KooS means together, with joy. What it is being built for, who is ' +
-    'building it, and the one rule that decides what goes in.',
-  openGraph: {
-    title: 'About KooS',
-    description:
-      'What KooS is being built for, who is building it, and the one rule ' +
-      'that decides what goes in.',
-    url: '/about',
-    type: 'website',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'About KooS',
-    description:
-      'What KooS is being built for, who is building it, and the one rule ' +
-      'that decides what goes in.',
-  },
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getServerLocale()
+  const pseudo = await getServerPseudo()
+  const ui = getUiDictionary(locale, pseudo)
+  const alts = localeAlternates(locale, '/about')
+
+  return {
+    title: ui.meta.about.title,
+    alternates: { canonical: alts.canonical, languages: alts.languages },
+    description: ui.meta.about.description,
+    openGraph: {
+      title: ui.meta.about.title,
+      description: ui.meta.about.description,
+      url: alts.canonical,
+      type: 'website',
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: ui.meta.about.title,
+      description: ui.meta.about.description,
+    },
+  }
 }
 
-export default function About() {
+export default async function About() {
+  const locale = await getServerLocale()
+  const pseudo = await getServerPseudo()
+  const pages = getPagesDictionary(locale, pseudo)
+
   return (
     <>
       <JsonLd data={aboutPageSchema()} />
       <SiteHeader />
 
       <main id="main">
-        <PageIntro eyebrow="About" title="Together, with joy">
-          KOOS-AYO means together, with joy. In writing we use the short form,
-          KooS. It is a togetherness product that takes conflict seriously,
-          rather than a conflict tool with a friendly coat of paint.
+        <PageIntro eyebrow={pages.about.eyebrow} title={pages.about.heading}>
+          {pages.about.intro}
         </PageIntro>
+
+        {locale !== 'en' && (
+          <div className="mx-auto max-w-content px-4 pt-6 sm:px-6 lg:px-10">
+            <p className="rounded-koos border border-line bg-surface px-4 py-3 text-xs leading-relaxed text-muted">
+              {pages.common.languageNoteEnglishOriginal}
+            </p>
+          </div>
+        )}
 
         {/* Why ----------------------------------------------------------- */}
         <Section className="pt-10 sm:pt-14 lg:pt-16">
@@ -94,7 +109,7 @@ export default function About() {
                 differently came first; the software came afterwards.{' '}
                 <Link
                   className="font-semibold text-accent underline decoration-accent/50 underline-offset-4 transition-colors hover:decoration-accent"
-                  href="/our-story"
+                  href={localePath(locale, '/our-story')}
                 >
                   Our story
                 </Link>{' '}
@@ -229,7 +244,7 @@ export default function About() {
                 study, which means the name on this page, the name in the{' '}
                 <Link
                   className="font-semibold text-accent underline decoration-accent/50 underline-offset-4 transition-colors hover:decoration-accent"
-                  href="/privacy"
+                  href={localePath(locale, '/privacy')}
                 >
                   privacy notice
                 </Link>{' '}
@@ -269,7 +284,7 @@ export default function About() {
                 If you want to see where it is going, the{' '}
                 <Link
                   className="font-semibold text-accent underline decoration-accent/50 underline-offset-4 transition-colors hover:decoration-accent"
-                  href="/research"
+                  href={localePath(locale, '/research')}
                 >
                   research page
                 </Link>{' '}
@@ -277,7 +292,9 @@ export default function About() {
               </p>
             </Prose>
             <div className="mt-9">
-              <CTA href={QUIZ_HREF}>{QUIZ_CTA}</CTA>
+              <CTA href={localePath(locale, QUIZ_HREF)}>
+                {pages.common.takePatternCheck}
+              </CTA>
             </div>
           </Split>
         </Section>

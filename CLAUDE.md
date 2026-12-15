@@ -67,8 +67,12 @@ there before adding a feature. Anything not traceable to those documents is
 labelled `[PROPOSED]` in code comments and PR descriptions, and needs Product
 Owner approval before it becomes baseline.
 
-Nothing in this repository should restate strategy, pricing or roadmap. It is
-public: assume anyone can read it.
+Nothing in this repository should restate internal strategy or roadmap. It is
+public: assume anyone can read it. Product Owner decision, 12 Dec 2026: the
+public early-access pricing preview at `/pricing` is explicitly approved as
+part of transparent positioning (free to test during early access, no card
+required), while internal pricing models and commercial strategy remain in the
+private repository.
 
 ## Layout
 - `src/app`, Next.js App Router; the survey is `src/app/whatdoyouthink`

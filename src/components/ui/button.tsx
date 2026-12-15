@@ -15,8 +15,8 @@ import type { ReactNode } from 'react'
  * tapping and aiming.
  */
 const base =
-  'group inline-flex min-h-[52px] items-center justify-center gap-2.5 whitespace-nowrap shrink-0 ' +
-  'rounded-koos px-7 text-[15px] font-semibold tracking-[-0.005em] no-underline ' +
+  'group inline-flex min-h-[52px] max-w-full items-center justify-center gap-2.5 whitespace-normal text-center leading-snug sm:whitespace-nowrap shrink-0 ' +
+  'rounded-koos px-6 py-2.5 sm:px-7 text-[15px] font-semibold tracking-[-0.005em] no-underline ' +
   'transition-[transform,background-color,border-color,color,box-shadow] duration-200 ease-koos ' +
   'active:translate-y-0 active:scale-[0.985] ' +
   'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ' +

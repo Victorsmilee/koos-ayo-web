@@ -12,6 +12,10 @@ import {
 } from '@/lib/progress'
 import { results, share, showFigures } from '@/lib/results'
 import { resultsPageSchema } from '@/lib/schema'
+import { LOCALE_CONFIG, localeAlternates, localePath } from '@/lib/i18n'
+import { getServerLocale, getServerPseudo } from '@/lib/i18n-server'
+import { getPagesDictionary } from '@/lib/locales/pages'
+import { getUiDictionary } from '@/lib/locales/ui'
 
 /**
  * What the research found. INF-109.
@@ -30,30 +34,34 @@ import { resultsPageSchema } from '@/lib/schema'
 /** The live count refreshes at most once an hour, not once per visitor. */
 export const revalidate = 3600
 
-export const metadata: Metadata = {
-  title: 'What the research found',
-  alternates: { canonical: '/results' },
-  description:
-    'Anonymous summary statistics from The AYO Relationship Study: counts and percentages across all respondents, never individual answers.',
-  openGraph: {
-    title: 'What the research found',
-    description:
-      'Anonymous summary statistics from The AYO Relationship Study: counts and percentages across all respondents.',
-    url: '/results',
-    type: 'website',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'What the research found',
-    description:
-      'Anonymous summary statistics from The AYO Relationship Study.',
-  },
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getServerLocale()
+  const pseudo = await getServerPseudo()
+  const ui = getUiDictionary(locale, pseudo)
+  const alts = localeAlternates(locale, '/results')
+
+  return {
+    title: ui.meta.results.title,
+    alternates: { canonical: alts.canonical, languages: alts.languages },
+    description: ui.meta.results.description,
+    openGraph: {
+      title: ui.meta.results.title,
+      description: ui.meta.results.description,
+      url: alts.canonical,
+      type: 'website',
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: ui.meta.results.title,
+      description: ui.meta.results.description,
+    },
+  }
 }
 
 const { collectionWindow: window } = results
 
-function formatDate(iso: string): string {
-  return new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-GB', {
+function formatDate(iso: string, bcp47 = 'en-GB'): string {
+  return new Date(`${iso}T00:00:00Z`).toLocaleDateString(bcp47, {
     day: 'numeric',
     month: 'long',
     year: 'numeric',
@@ -62,25 +70,37 @@ function formatDate(iso: string): string {
 }
 
 export default async function ResultsPage() {
+  const locale = await getServerLocale()
+  const pseudo = await getServerPseudo()
+  const pages = getPagesDictionary(locale, pseudo)
+  const bcp47 = LOCALE_CONFIG[locale].bcp47
   const progress = await getProgress()
+
   return (
     <>
       <JsonLd data={resultsPageSchema()} />
       <SiteHeader />
       <main id="main" className="px-4 py-10 sm:px-6 sm:py-14">
         <article className="mx-auto max-w-2xl">
-          <Eyebrow>The AYO Relationship Study</Eyebrow>
+          <Eyebrow>{pages.results.eyebrow}</Eyebrow>
           <h1 className="mt-2 text-3xl font-bold leading-tight sm:text-4xl">
-            What the research found
+            {pages.results.heading}
           </h1>
-          <p className="mt-3 text-base text-muted">
-            Counts and percentages across everyone who answered. Never an individual
-            response, never anything anyone typed.
-          </p>
+          <p className="mt-3 text-base text-muted">{pages.results.intro}</p>
 
-          {showFigures ? <Figures /> : <StillRunning progress={progress} />}
+          {locale !== 'en' && (
+            <p className="mt-5 rounded-koos border border-line bg-surface px-4 py-3 text-xs leading-relaxed text-muted">
+              {pages.research.surveyLanguageNote}
+            </p>
+          )}
 
-          <Method />
+          {showFigures ? (
+            <Figures bcp47={bcp47} />
+          ) : (
+            <StillRunning progress={progress} />
+          )}
+
+          <Method bcp47={bcp47} privacyHref={localePath(locale, '/privacy')} />
         </article>
       </main>
     </>
@@ -129,7 +149,7 @@ function StillRunning({ progress }: { progress: Progress }) {
   )
 }
 
-function Figures() {
+function Figures({ bcp47 }: { bcp47: string }) {
   return (
     <>
       <section className="mt-10 rounded-koos border border-line bg-surface p-5">
@@ -144,7 +164,7 @@ function Figures() {
               label="Collected"
               value={
                 window.first && window.last
-                  ? `${formatDate(window.first)} to ${formatDate(window.last)}`
+                  ? `${formatDate(window.first, bcp47)} to ${formatDate(window.last, bcp47)}`
                   : 'Not recorded'
               }
             />
@@ -253,7 +273,13 @@ function Bar({
  * What is missing from this page, and why. A results page that does not say
  * what it left out is asking to be read as the whole picture.
  */
-function Method() {
+function Method({
+  bcp47,
+  privacyHref,
+}: {
+  bcp47: string
+  privacyHref: string
+}) {
   return (
     <section className="mt-12 rounded-koos border border-line bg-surface p-5 text-sm text-muted">
       <h2 className="text-base font-semibold text-ink">How to read this</h2>
@@ -278,11 +304,11 @@ function Method() {
         </li>
         <li>
           Questionnaire version {results.surveyVersion}. Figures generated{' '}
-          {formatDate(results.generatedOn)}.
+          {formatDate(results.generatedOn, bcp47)}.
         </li>
       </ul>
       <p className="mt-4">
-        <Link href="/privacy" className="underline underline-offset-4 hover:text-ink">
+        <Link href={privacyHref} className="underline underline-offset-4 hover:text-ink">
           How we handle the answers
         </Link>
       </p>

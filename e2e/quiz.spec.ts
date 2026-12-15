@@ -59,7 +59,7 @@ test('the consent screen says what is kept and links the notice', async ({ page 
   await expect(page.getByText(/No advertising, no tracking, nothing sold/i)).toBeVisible()
   await expect(page.getByRole('link', { name: /How we handle your answers/i })).toHaveAttribute(
     'href',
-    '/privacy',
+    '/en/privacy',
   )
 })
 
@@ -70,7 +70,8 @@ test('every question on the partnered path answers through to a result', async (
     await answer(page, i)
   }
   await expect(page.getByText('Where to start')).toBeVisible()
-  await expect(page.getByRole('link', { name: /Create an account/i })).toBeVisible()
+  await expect(page.getByText('Your pattern reflection')).toBeVisible()
+  await expect(page.getByRole('link', { name: /Save my pattern/i })).toBeVisible()
 })
 
 test('the result matches the answers, rather than being decorative', async ({ page }) => {
@@ -281,11 +282,15 @@ test('someone single takes a shorter path and is never asked about a partner', a
       `screen ${i + 1} mentions a partner`,
     ).toBe(false)
     await page.getByText(q.options[0], { exact: true }).click()
-    await page.waitForTimeout(600)
+    if ('multiple' in q && q.multiple) {
+      await page.getByRole('button', { name: /Continue|See where to start/ }).click()
+    }
+    await page.waitForTimeout(450)
   }
 
   await expect(page.getByText('Where to start')).toBeVisible()
-  await expect(page.getByRole('link', { name: /Create an account/i })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Past Pattern Reflection' })).toBeVisible()
+  await expect(page.getByRole('link', { name: /Save my reflection/i })).toBeVisible()
   const result = await page.locator('main').innerText()
   expect(/\byour partner\b/i.test(result), 'the result mentions a partner').toBe(false)
 })
@@ -341,7 +346,7 @@ test('the starting point says what you get, and settles rather than pulsing', as
  * the whole point is what a person actually reads at the end.
  * ---------------------------------------------------------------------- */
 
-test('without the hint, the result asks for an account and offers a way back in', async ({
+test('without the hint, the result offers Save my pattern and a way back in', async ({
   page,
 }) => {
   await start(page)
@@ -349,10 +354,16 @@ test('without the hint, the result asks for an account and offers a way back in'
   await expect(page.getByText('Where to start')).toBeVisible()
 
   await expect(
-    page.getByRole('link', { name: /Create an account and start here/i }),
+    page.getByRole('link', { name: /Save my pattern/i }),
   ).toBeVisible()
   await expect(page.getByText(/Already have an account\?/i)).toBeVisible()
   await expect(page.getByRole('link', { name: /^Log in$/i })).toBeVisible()
+
+  // Dismissing the handoff keeps the full pattern reflection accessible.
+  await page.getByRole('button', { name: 'Not right now' }).click()
+  await expect(page.getByRole('button', { name: 'Show save options' })).toBeVisible()
+  await page.getByRole('button', { name: 'Show save options' }).click()
+  await expect(page.getByRole('link', { name: /Save my pattern/i })).toBeVisible()
 })
 
 test('with the app hint, it stops asking for a second account', async ({ page }) => {
@@ -376,7 +387,7 @@ test('an unknown hint value changes nothing', async ({ page }) => {
   await start(page, '?from=somewhere-else')
   for (let i = 0; i < TOTAL_QUESTIONS; i++) await answer(page, i)
   await expect(
-    page.getByRole('link', { name: /Create an account and start here/i }),
+    page.getByRole('link', { name: /Save my pattern/i }),
   ).toBeVisible()
 })
 
@@ -389,4 +400,88 @@ test('both links carry the claim token, so neither path loses the answers', asyn
     .getByRole('link', { name: /Connect this to your account/i })
     .getAttribute('href')
   expect(href).toContain('app.koos-ayo.com/signin')
+})
+
+test('high-distress answers trigger wellbeing check and safety override suppresses message softening', async ({
+  page,
+}) => {
+  await start(page)
+  const idx = (id: string) => QUIZ.findIndex((q) => q.id === id)
+  const stateIdx = idx('state')
+  const escalatesIdx = idx('escalates')
+  const repairIdx = idx('repair')
+  const strengthIdx = idx('strength')
+  const whenIdx = idx('when')
+
+  for (let i = 0; i < TOTAL_QUESTIONS; i++) {
+    let choice = 0
+    if (i === stateIdx) choice = 3 // Harder than it has been
+    if (i === escalatesIdx) choice = 0 // Almost always
+    if (i === repairIdx) choice = 4 // It stays in the air for days
+    if (i === strengthIdx) choice = 4 // Not sure right now
+    if (i === whenIdx) choice = 2 // Before I send a message I might regret
+    await answer(page, i, choice)
+  }
+
+  await expect(page.getByText('Gentle wellbeing check')).toBeVisible()
+  await expect(
+    page.getByRole('button', { name: 'Start with personal boundaries' }),
+  ).toBeVisible()
+
+  // Selecting explicit safety concern enters Boundary & Safety First mode
+  // and removes Before You Send message-softening prompts immediately.
+  await page.getByRole('button', { name: 'Not sure or sometimes unsafe' }).click()
+  await expect(
+    page.getByRole('heading', { name: 'Your safety and steadiness come first' }),
+  ).toBeVisible()
+  await expect(
+    page.getByRole('link', { name: /Open free safety resources/i }),
+  ).toHaveAttribute('href', '/en/safety')
+  await expect(page.getByText('The same point, without the part that wounds')).toHaveCount(0)
+})
+
+test('guided interactive reflection adapts to Q12 style and accuracy refinement updates live', async ({
+  page,
+}) => {
+  await start(page)
+  const guideIdx = QUIZ.findIndex((q) => q.id === 'guide')
+
+  for (let i = 0; i < TOTAL_QUESTIONS; i++) {
+    // Pick "Clear steps to follow" (index 1) on Q12
+    await answer(page, i, i === guideIdx ? 1 : 0)
+  }
+
+  await expect(page.getByRole('heading', { name: 'Before You Respond' })).toBeVisible()
+  await expect(page.getByRole('tab', { name: 'Clear steps' })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  )
+
+  // Complete all 3 interactive steps before sign-up
+  await page.getByRole('button', { name: /Take ten seconds before replying/i }).click()
+  await page
+    .getByRole('button', { name: /Separate what happened from what you assumed/i })
+    .click()
+  await page.getByRole('button', { name: /Lead with one honest need/i }).click()
+  await expect(page.getByText('3 of 3 done')).toBeVisible()
+
+  // Switch to Guided back-and-forth and complete a 3-turn private reflection
+  await page.getByRole('tab', { name: 'Guided back-and-forth' }).click()
+  await page.getByRole('button', { name: 'A tense text while we are apart' }).click()
+  await page.getByRole('button', { name: 'Fire back or explain my side immediately' }).click()
+  await page
+    .getByRole('button', {
+      name: 'I want to talk about this properly once we both have ten quiet minutes.',
+    })
+    .click()
+  await expect(page.getByText('What you just clarified')).toBeVisible()
+
+  // Accuracy feedback ("Partly") unlocks live client-side refinement lens
+  await page.getByRole('button', { name: 'Partly', exact: true }).click()
+  await page
+    .getByRole('button', { name: 'More about pulling back or going quiet' })
+    .click()
+  await expect(
+    page.getByText(/Viewed through that lens, the core strain/i),
+  ).toBeVisible()
 })

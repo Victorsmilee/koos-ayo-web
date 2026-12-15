@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import Eyebrow from '@/components/eyebrow'
+import PageEvent from '@/components/page-event'
 import SiteHeader from '@/components/site-header'
 import { CONTACT_EMAIL, RETENTION_PERIOD } from '@/lib/questions'
 import {
@@ -9,9 +10,13 @@ import {
   OPERATOR_COUNTRY,
   OPERATOR_NAME,
 } from '@/lib/operator'
+import { localeAlternates, localePath } from '@/lib/i18n'
+import { getServerLocale, getServerPseudo } from '@/lib/i18n-server'
+import { getPagesDictionary } from '@/lib/locales/pages'
+import { getUiDictionary } from '@/lib/locales/ui'
 
 /**
- * GDPR privacy notice for the research survey (INF-57).
+ * GDPR privacy notice for the research survey (INF-57) and the pattern check.
  *
  * STATUS (27 Oct 2026):
  *   [x] RETENTION_PERIOD  - 24 months (questions.ts)
@@ -39,30 +44,53 @@ import {
  *
  * Still needs review by someone legally qualified (INF-67) before the link is
  * shared.
+ *
+ * LANGUAGES (14 Dec 2026). The page chrome is translated; the notice itself is
+ * served in English in every locale, and non-English editions carry a band
+ * saying so. Whether a notice must be translated to be "clear and plain" under
+ * Article 12(1) for the language the site was read in is an open legal
+ * question, and it belongs to INF-67 rather than to this file.
  */
 
-export const metadata: Metadata = {
-  title: 'Privacy notice',
-  description:
-    'How KooS handles the answers you give in The AYO Relationship Study, and in the quiz at /your-pattern.',
-  robots: { index: false, follow: false },
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getServerLocale()
+  const pseudo = await getServerPseudo()
+  const ui = getUiDictionary(locale, pseudo)
+  const alts = localeAlternates(locale, '/privacy')
+
+  return {
+    title: ui.meta.privacy.title,
+    alternates: { canonical: alts.canonical, languages: alts.languages },
+    description: ui.meta.privacy.description,
+    robots: { index: false, follow: false },
+  }
 }
 
+export default async function PrivacyPage() {
+  const locale = await getServerLocale()
+  const pseudo = await getServerPseudo()
+  const pages = getPagesDictionary(locale, pseudo)
 
-export default function PrivacyPage() {
   return (
     <>
+      <PageEvent type="privacy" />
       <SiteHeader />
       <main id="main" className="px-4 py-10 sm:px-6 sm:py-14">
       <article className="mx-auto max-w-2xl">
-        <Eyebrow>Privacy</Eyebrow>
+        <Eyebrow>{pages.legal.privacyEyebrow}</Eyebrow>
         <h1 className="mt-2 text-3xl font-bold leading-tight sm:text-4xl">
-          Privacy notice
+          {pages.legal.privacyHeading}
         </h1>
         <p className="mt-3 text-base text-muted">
           This page covers two different things we do on this site. They are
           kept apart here because they are kept apart in the database.
         </p>
+
+        {locale !== 'en' && (
+          <p className="mt-5 rounded-koos border border-line bg-surface px-4 py-3 text-xs leading-relaxed text-muted">
+            {pages.legal.legalEnglishNotice}
+          </p>
+        )}
 
         <div className="mt-6 rounded-koos border border-line bg-surface p-5 text-base">
           <p className="text-ink">
@@ -260,7 +288,10 @@ export default function PrivacyPage() {
           <p>
             Everything above is about the research survey. This section is
             about the quiz at{' '}
-            <Link href="/your-pattern" className="text-accent underline underline-offset-4">
+            <Link
+              href={localePath(locale, '/your-pattern')}
+              className="text-accent underline underline-offset-4"
+            >
               /your-pattern
             </Link>
             , which is a different thing with different rules.

@@ -25,19 +25,42 @@ import { track } from '@vercel/analytics'
  */
 
 type Variant = 'a' | 'b'
+export type QuizFeedbackRating = 'yes' | 'partly' | 'not_really'
+export type TherapistInterestRole = 'seeker' | 'therapist'
+export type ReflectionTrack = 'partnered' | 'solo'
+export type ReflectionStyle = 'questions' | 'steps' | 'conversation' | 'practical'
+export type SafetyLinkSource = 'safety_mode' | 'wellbeing_check' | 'footer'
+export type LanguageSwitchSource = 'header' | 'mobile' | 'banner' | 'quiz' | 'footer'
 
 export const EVENTS = {
   homeCtaClicked: 'home_cta_clicked',
+  articleRead: 'article_read',
+  privacyViewed: 'privacy_viewed',
   quizStarted: 'quiz_started',
   quizCompleted: 'quiz_completed',
   quizAbandoned: 'quiz_abandoned',
   resultsViewed: 'results_viewed',
+  quizFeedbackSubmitted: 'quiz_feedback_submitted',
+  reflectionStarted: 'reflection_started',
+  reflectionCompleted: 'reflection_completed',
+  safetyResourcesOpened: 'safety_resources_opened',
   signInCtaClicked: 'signin_cta_clicked',
   surveyLinkClicked: 'survey_link_clicked',
+  therapistInterestSubmitted: 'therapist_interest_submitted',
+  languageSelected: 'language_selected',
 } as const
 
 export function homeCtaClicked(variant: Variant, placement: string) {
   track(EVENTS.homeCtaClicked, { variant, placement })
+}
+
+/** `slug` is the public guide identifier only. Never user text. */
+export function articleRead(slug: string) {
+  track(EVENTS.articleRead, { slug })
+}
+
+export function privacyViewed() {
+  track(EVENTS.privacyViewed)
 }
 
 export function quizStarted(variant: Variant) {
@@ -58,10 +81,40 @@ export function resultsViewed() {
   track(EVENTS.resultsViewed)
 }
 
+/** Records only the three-point accuracy vote, never answers or pattern path. */
+export function quizFeedbackSubmitted(rating: QuizFeedbackRating) {
+  track(EVENTS.quizFeedbackSubmitted, { rating })
+}
+
+/** Records only track and coaching style for the optional client-side exercise, never user text. */
+export function reflectionStarted(trackName: ReflectionTrack, style: ReflectionStyle) {
+  track(EVENTS.reflectionStarted, { track: trackName, style })
+}
+
+/** Records only track and coaching style on exercise completion, never user text. */
+export function reflectionCompleted(trackName: ReflectionTrack, style: ReflectionStyle) {
+  track(EVENTS.reflectionCompleted, { track: trackName, style })
+}
+
+/** Records only which placement opened the safety page, never personal context. */
+export function safetyResourcesOpened(source: SafetyLinkSource) {
+  track(EVENTS.safetyResourcesOpened, { source })
+}
+
 export function signInCtaClicked(from: 'result' | 'header' | 'footer') {
   track(EVENTS.signInCtaClicked, { from })
 }
 
 export function surveyLinkClicked() {
   track(EVENTS.surveyLinkClicked)
+}
+
+/** Records only which interest form was used, never names, regions, or emails. */
+export function therapistInterestSubmitted(role: TherapistInterestRole) {
+  track(EVENTS.therapistInterestSubmitted, { role })
+}
+
+/** Records only the language code and UI placement, never user text or personal data. */
+export function languageSelected(lang: string, source: LanguageSwitchSource) {
+  track(EVENTS.languageSelected, { lang, source })
 }

@@ -50,8 +50,16 @@ test('navigation reaches key pages cleanly on both desktop and phone', async ({
     await menuBtn.click()
     const dialog = page.locator('dialog[open]')
     await expect(dialog).toBeVisible()
+    await expect(dialog.getByRole('link', { name: 'Home' })).toBeVisible()
     await dialog.getByRole('link', { name: 'How it works' }).click()
     await expect(page).toHaveURL(/\/how-it-works$/)
+
+    // Expand More accordion on mobile to reach Safety and support.
+    await page.getByRole('button', { name: /menu/i }).click()
+    await expect(page.locator('dialog[open]')).toBeVisible()
+    await dialog.getByRole('button', { name: 'More' }).click()
+    await dialog.getByRole('link', { name: /Safety and support/i }).click()
+    await expect(page).toHaveURL(/\/safety$/)
 
     // Escape closes the mobile menu dialog cleanly.
     await page.getByRole('button', { name: /menu/i }).click()
@@ -59,13 +67,82 @@ test('navigation reaches key pages cleanly on both desktop and phone', async ({
     await page.keyboard.press('Escape')
     await expect(page.locator('dialog[open]')).toHaveCount(0)
   } else {
-    await page.locator('header').getByRole('link', { name: 'How it works' }).click()
+    const header = page.locator('header')
+    await expect(header.getByRole('link', { name: 'Home', exact: true })).toBeVisible()
+    await header.getByRole('link', { name: 'How it works' }).click()
     await expect(page).toHaveURL(/\/how-it-works$/)
-    await page.locator('header').getByRole('link', { name: 'About' }).click()
+
+    // Products dropdown reaches an individual planned experience page.
+    await header.getByRole('button', { name: 'Products' }).click()
+    await header.getByRole('link', { name: /Reaction Interrupt/i }).click()
+    await expect(page).toHaveURL(/\/products\/reaction-interrupt$/)
+
+    // About dropdown reaches About KooS.
+    await header.getByRole('button', { name: 'About' }).click()
+    await header.getByRole('link', { name: /About KooS/i }).click()
     await expect(page).toHaveURL(/\/about$/)
-    await page.locator('header').getByRole('link', { name: 'Research' }).click()
+
+    // More dropdown reaches Research and Safety and support.
+    await header.getByRole('button', { name: 'More' }).click()
+    await header.getByRole('link', { name: /Research\b/i }).first().click()
     await expect(page).toHaveURL(/\/research$/)
+
+    await header.getByRole('button', { name: 'More' }).click()
+    await expect(header.getByRole('button', { name: 'More' })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    )
+    await page.keyboard.press('Escape')
+    await expect(header.getByRole('button', { name: 'More' })).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    )
   }
+})
+
+test('dropdown links are server-rendered for crawlers, /products pages work, and /safty redirects to /safety', async ({
+  request,
+  page,
+}) => {
+  // Raw SSR HTML must include dropdown links without any JavaScript interaction.
+  const homeRes = await request.get('/en')
+  expect(homeRes.status()).toBe(200)
+  const html = await homeRes.text()
+  for (const href of [
+    '/products',
+    '/products/reaction-interrupt',
+    '/products/before-you-send',
+    '/products/two-truths',
+    '/products/challenge-me',
+    '/products/speak-with-soul',
+    '/products/outcome-feedback',
+    '/products/relationship-playbook',
+    '/about',
+    '/our-story',
+    '/research',
+    '/pricing',
+    '/therapists',
+    '/safety',
+  ]) {
+    expect(html, `SSR HTML missing crawlable dropdown link /en${href}`).toContain(
+      `href="/en${href}"`,
+    )
+  }
+
+  // Permanent 308 redirect from /safty typo to /safety.
+  const typoRes = await request.get('/safty', { maxRedirects: 0 })
+  expect(typoRes.status()).toBe(308)
+  expect(typoRes.headers().location).toMatch(/\/safety$/)
+
+  // Dedicated product page explains the experience and leads to quiz and sign-up.
+  await page.goto('/products/before-you-send')
+  await expect(page.locator('main h1')).toHaveText('Before You Send')
+  await expect(
+    page.locator('main').getByRole('link', { name: /Discover your pattern/i }),
+  ).toBeVisible()
+  await expect(
+    page.locator('main').getByRole('link', { name: /Sign up or log in/i }),
+  ).toHaveAttribute('href', /app\.koos-ayo\.com\/signin/)
 })
 
 test('every editorial photograph loads cleanly with natural dimensions', async ({

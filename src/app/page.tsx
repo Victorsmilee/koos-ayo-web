@@ -1,25 +1,42 @@
 import { cookies } from 'next/headers'
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import SiteHeader from '@/components/site-header'
 import SiteFooter from '@/components/site-footer'
 import TrackedCTA from '@/components/tracked-cta'
+import ProductPreviews from '@/components/product-previews'
 import QuizMark from '@/components/quiz-mark'
 import JsonLd from '@/components/json-ld'
 import Figure from '@/components/ui/figure'
 import { CTA } from '@/components/ui/button'
-import { Prose, Section, SectionEyebrow, SectionTitle, Split } from '@/components/ui/section'
+import {
+  Prose,
+  Section,
+  SectionEyebrow,
+  SectionTitle,
+  Split,
+} from '@/components/ui/section'
 import { EXPERIMENT_COOKIE, variantFor } from '@/lib/experiments'
+import { LOCALE_CONFIG, localeAlternates, localePath } from '@/lib/i18n'
+import { getServerLocale, getServerPseudo } from '@/lib/i18n-server'
+import { getHomeDictionary } from '@/lib/locales/home'
+import { getUiDictionary } from '@/lib/locales/ui'
 import { PHOTOS } from '@/lib/photos'
-import { QUIZ_CTA, QUIZ_HREF } from '@/lib/nav'
+import {
+  GUIDES_HREF,
+  PRICING_HREF,
+  QUIZ_HREF,
+  SAFETY_HREF,
+} from '@/lib/nav'
 import { homePageSchema } from '@/lib/schema'
 
 /**
  * The KooS home page.
  *
- * WHAT IT IS FOR. One thing: sending someone into the quiz at /your-pattern.
- * Everything else on the page exists to make that a reasonable thing to do,
- * which means answering, in order, what this is, why it is worth two minutes,
- * what happens to what you type, and what this is not.
+ * Keeps one clear conversion path into the pattern check at QUIZ_HREF while
+ * answering what KooS is, how the loop would work in plain language, what
+ * makes it different from a generic chatbot, how privacy works, and what it
+ * is not.
  *
  * WHY THE COPY STAYS IN THE CONDITIONAL. Brief v2 section 17 gates every AI
  * feature behind survey evidence and none of them is built. The page may say
@@ -27,49 +44,66 @@ import { homePageSchema } from '@/lib/schema'
  * fails the build on the difference, and it runs in `npm run verify`.
  */
 
-export const metadata: Metadata = {
-  alternates: { canonical: '/' },
-  description:
-    'KooS is a private relationship coach being built for the moment an ' +
-    'argument starts. Answer a few questions and see the pattern you fall ' +
-    'into when you disagree.',
-  openGraph: {
-    title: 'KooS: see the pattern you fall into',
-    description:
-      'A few questions about what happens when you disagree, and the one ' +
-      'thing most likely to change how the next one goes.',
-    url: '/',
-    type: 'website',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'KooS: see the pattern you fall into',
-    description:
-      'A few questions about what happens when you disagree, and the one ' +
-      'thing most likely to change how the next one goes.',
-  },
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getServerLocale()
+  const meta = getUiDictionary(locale).meta.home
+  const alts = localeAlternates(locale, '/')
+  return {
+    title: meta.title,
+    alternates: { canonical: alts.canonical, languages: alts.languages },
+    description: meta.description,
+    openGraph: {
+      title: meta.title,
+      description: meta.description,
+      url: alts.canonical,
+      locale: LOCALE_CONFIG[locale].ogLocale,
+      type: 'website',
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: meta.title,
+      description: meta.description,
+    },
+  }
 }
 
-/** The two headlines under test. Promise first, problem second. */
+/** The two headlines under test. Outcome first, moment second. */
 const HERO = {
   a: {
-    title: 'Learn how your relationship actually works',
-    lead: 'You cannot always choose what you feel. You can learn to choose what you do with it.',
+    title: 'Understand your patterns. Change how you respond.',
+    lead: 'Your partner does not need to join. Start privately with what happens in the moment a disagreement begins.',
   },
   b: {
     title: 'It is not the argument. It is the next thirty seconds.',
-    lead: 'The feeling is rarely the problem. What you do while it is still loud usually is.',
+    lead: 'Your partner does not need to join. The feeling is rarely the problem, and what you do while it is still loud usually is.',
   },
 } as const
 
 export default async function HomePage() {
-  const jar = await cookies()
+  const [jar, locale, pseudo] = await Promise.all([
+    cookies(),
+    getServerLocale(),
+    getServerPseudo(),
+  ])
   const variant = variantFor('heroHeadline', jar.get(EXPERIMENT_COOKIE)?.value)
-  const hero = HERO[variant]
+  const home = getHomeDictionary(locale, pseudo)
+  const heroTitle =
+    locale === 'en' && !pseudo
+      ? HERO[variant].title
+      : variant === 'a'
+        ? home.heroTitleA
+        : home.heroTitleB
+  const heroLead =
+    locale === 'en' && !pseudo ? HERO[variant].lead : home.heroLead
+
+  const comparisonPairs = home.isItems.map((isText, idx) => ({
+    is: isText,
+    isNot: home.isntItems[idx] ?? '',
+  }))
 
   return (
     <>
-      <JsonLd data={homePageSchema()} />
+      <JsonLd data={homePageSchema(locale)} />
       <SiteHeader />
 
       <main id="main">
@@ -85,201 +119,180 @@ export default async function HomePage() {
               />
             }
           >
-            <SectionEyebrow>Relationship intelligence, in development</SectionEyebrow>
+            <SectionEyebrow>{home.heroEyebrow}</SectionEyebrow>
             <SectionTitle
               as="h1"
               className="text-[2.35rem] leading-[1.08] tracking-[-0.028em] sm:text-5xl lg:text-[3.45rem]"
             >
-              {hero.title}
+              {heroTitle}
             </SectionTitle>
             <Prose>
               <p className="mt-6 text-lg leading-relaxed text-ink sm:text-[1.2rem]">
-                {hero.lead}
+                {heroLead}
               </p>
               <p className="mt-4 text-base leading-relaxed text-muted">
-                Start with the pattern you already have. The quiz takes about
-                two minutes, with no account and nothing to download.
+                {home.heroSubline}
               </p>
             </Prose>
             <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center">
               <TrackedCTA href={QUIZ_HREF} variant={variant} placement="hero">
-                {QUIZ_CTA}
+                {home.heroCta}
               </TrackedCTA>
               <CTA href="#how-it-works" tone="secondary">
-                See how it would work
+                {home.heroSecondaryCta}
               </CTA>
             </div>
-            <div className="mt-7 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-medium text-muted tabular-nums">
-              <span>About two minutes</span>
-              <span aria-hidden="true" className="text-line-strong">
-                &middot;
-              </span>
-              <span>Private, no account needed</span>
-            </div>
-          </Split>
-        </Section>
-
-        {/* 2. The feeling the page has to name --------------------------- */}
-        <Section tone="surface">
-          <Split
-            media={
-              <Figure
-                {...PHOTOS.listening}
-                ratio="3 / 2"
-                sizes="(max-width: 1024px) 100vw, 620px"
-              />
-            }
-          >
-            <SectionEyebrow>The hard part</SectionEyebrow>
-            <SectionTitle>You already know what you feel</SectionTitle>
-            <Prose>
-              <p className="mt-5 text-lg leading-relaxed text-muted">
-                Knowing it has never been the difficult bit. The difficult bit is
-                the half minute after, when the feeling is loud and the reply is
-                already half out of your mouth.
-              </p>
-            </Prose>
-            <ol className="mt-8 divide-y divide-line border-t border-line">
-              <NumberedPoint n="01">
-                The same argument comes back, in a shape that is almost impossible
-                to see while you are inside it.
-              </NumberedPoint>
-              <NumberedPoint n="02">
-                A feeling can be completely fair and still produce a reaction that
-                makes things worse.
-              </NumberedPoint>
-              <NumberedPoint n="03">
-                Therapy helps, and it is rarely available at nine on a Tuesday
-                evening when the argument is actually happening.
-              </NumberedPoint>
-              <NumberedPoint n="04">
-                One of you often wants to work on it before the other is ready to
-                take part.
-              </NumberedPoint>
-            </ol>
-          </Split>
-        </Section>
-
-        {/* 3. Discover your pattern -------------------------------------- */}
-        <Section>
-          <Split
-            media={
-              <Figure
-                {...PHOTOS.familyToddler}
-                ratio="3 / 2"
-                sizes="(max-width: 1024px) 100vw, 620px"
-              />
-            }
-          >
-            <SectionEyebrow>Start here</SectionEyebrow>
-            <SectionTitle>See the pattern you fall into</SectionTitle>
-            <Prose>
-              <p className="mt-5 text-lg leading-relaxed text-ink">
-                A few questions about what happens when the two of you disagree.
-                At the end you get the one thing most likely to change how the
-                next disagreement goes, and why that one.
-              </p>
-              <p className="mt-4 text-base leading-relaxed text-muted">
-                There is no score and no verdict on your relationship. It is a
-                starting point, written so that it is still useful if your partner
-                never reads a word of it.
-              </p>
-            </Prose>
-            <dl className="mt-8 grid gap-6 border-t border-line pt-6 sm:grid-cols-3">
-              <Fact term="Tap to answer">
-                No typing, no account
-              </Fact>
-              <Fact term="Two minutes">
-                Finish it on a phone, standing up
-              </Fact>
-              <Fact term="No account">
-                Read your result without signing up
-              </Fact>
-            </dl>
-            <div className="mt-9">
-              <TrackedCTA
-                href={QUIZ_HREF}
-                variant={variant}
-                placement="pattern"
-                tone="secondary"
-              >
-                {QUIZ_CTA}
-              </TrackedCTA>
-            </div>
-          </Split>
-        </Section>
-
-        {/* 4. How KooS would work ---------------------------------------- */}
-        <Section tone="surface" id="how-it-works">
-          <div className="max-w-2xl">
-            <SectionEyebrow>The loop</SectionEyebrow>
-            <SectionTitle>How KooS would work</SectionTitle>
-            <Prose>
-              <p className="mt-5 text-lg leading-relaxed text-muted">
-                Not a chat box you have to know what to ask. A short guided path
-                through the moment itself, then back again afterwards to say whether
-                it helped.
-              </p>
-            </Prose>
-          </div>
-
-          <ol className="mt-12 grid gap-px overflow-hidden rounded-koos-lg border border-line bg-line shadow-koos-card sm:grid-cols-2 lg:grid-cols-3">
-            <Step n={1} title="Something happened">
-              Put it down while it is fresh. What happened, what you feel, and what
-              you are tempted to do about it.
-            </Step>
-            <Step n={2} title="Understand it">
-              Separate the feeling from the fact, and both from the story you are
-              telling yourself. Your side and their possible side can be held at the
-              same time, without one of them having to lose.
-            </Step>
-            <Step n={3} title="Choose a response">
-              Pause, calm, curious, constructive, repair, or hold a boundary. You
-              pick one, or put it in your own words.
-            </Step>
-            <Step n={4} title="Act in real life">
-              You act, not the app. If it is a message, KooS would show you how it
-              might land before you send it. KooS never sends anything for you.
-            </Step>
-            <Step n={5} title="Say what happened">
-              Come back and say how it actually went. Better, the same, or worse.
-            </Step>
-            <Step n={6} title="It gets more useful">
-              Over time the shape of your own pattern becomes visible, and the
-              suggestions would start from what has genuinely worked for you before.
-            </Step>
-          </ol>
-        </Section>
-
-        {/* 5. Why this is different -------------------------------------- */}
-        <Section>
-          <div className="max-w-2xl">
-            <SectionEyebrow>The difference</SectionEyebrow>
-            <SectionTitle>Why not just ask a chatbot?</SectionTitle>
-            <Prose>
-              <p className="mt-5 text-lg leading-relaxed text-muted">
-                You can, and it will answer well. It will not remember your
-                relationship next week, and it will never find out whether what it
-                told you helped.
-              </p>
-            </Prose>
-          </div>
-          <div className="mt-10 grid gap-5 md:grid-cols-3">
-            <Compare label="General AI">Ask, then answer.</Compare>
-            <Compare label="Couples apps">Prompt, activity, connection.</Compare>
-            <Compare label="KooS" highlight>
-              Experience, understand, choose, act, measure, learn, improve.
-            </Compare>
-          </div>
-          <Prose>
-            <p className="mt-7 text-base text-muted">
-              Closing that loop is the whole point. Advice nobody ever measures is
-              just advice.
+            <p className="mt-7 text-xs font-medium text-muted tabular-nums">
+              {home.heroPrivacyLine}
             </p>
-          </Prose>
+          </Split>
         </Section>
 
-        {/* 6. Privacy and trust ------------------------------------------ */}
+        {/* 2. Plain-language 5-step walkthrough -------------------------- */}
+        <Section id="how-it-works" tone="surface">
+          <div className="max-w-2xl">
+            <SectionEyebrow>{home.howEyebrow}</SectionEyebrow>
+            <SectionTitle>{home.howTitle}</SectionTitle>
+            <Prose>
+              <p className="mt-5 text-lg leading-relaxed text-muted">
+                {home.howLead}
+              </p>
+            </Prose>
+          </div>
+
+          <ol className="mt-12 grid gap-px overflow-hidden rounded-koos-lg border border-line bg-line shadow-koos-card sm:grid-cols-2 lg:grid-cols-5">
+            {home.howSteps.map((s) => (
+              <Step key={s.step} n={s.step} title={s.title}>
+                {s.detail}
+              </Step>
+            ))}
+          </ol>
+
+          <div className="mt-8 flex flex-wrap items-center gap-6 text-sm">
+            <Link
+              href={localePath(locale, '/how-it-works')}
+              className="font-semibold text-accent underline decoration-accent/50 underline-offset-4 transition-colors hover:decoration-accent"
+            >
+              {home.howReadFull}
+            </Link>
+            <Link
+              href={localePath(locale, GUIDES_HREF)}
+              className="font-semibold text-ink underline decoration-line-strong underline-offset-4 transition-colors hover:text-accent hover:decoration-accent"
+            >
+              {getUiDictionary(locale, pseudo).nav.guides}
+            </Link>
+          </div>
+        </Section>
+
+        {/* 3. Visual previews: Why not just a generic chatbot ------------ */}
+        <Section>
+          <div className="max-w-2xl">
+            <SectionEyebrow>{home.diffEyebrow}</SectionEyebrow>
+            <SectionTitle>{home.diffTitle}</SectionTitle>
+            <Prose>
+              <p className="mt-5 text-lg leading-relaxed text-muted">
+                {home.diffLead}
+              </p>
+            </Prose>
+          </div>
+
+          <ProductPreviews />
+        </Section>
+
+        {/* 4. What KooS is / What KooS is not table ---------------------- */}
+        <Section tone="surface">
+          <div className="max-w-2xl">
+            <SectionEyebrow>{home.isIsntEyebrow}</SectionEyebrow>
+            <SectionTitle>{home.isIsntTitle}</SectionTitle>
+          </div>
+
+          <div className="mt-10 overflow-hidden rounded-koos-lg border border-line bg-raised shadow-koos-card">
+            <table className="w-full border-collapse text-left">
+              <thead>
+                <tr className="border-b border-line bg-surface">
+                  <th
+                    scope="col"
+                    className="w-1/2 px-6 py-4 text-xs font-semibold uppercase tracking-eyebrow text-accent sm:px-8"
+                  >
+                    {home.isColHeading}
+                  </th>
+                  <th
+                    scope="col"
+                    className="w-1/2 border-l border-line px-6 py-4 text-xs font-semibold uppercase tracking-eyebrow text-muted sm:px-8"
+                  >
+                    {home.isntColHeading}
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-line">
+                {comparisonPairs.map((row) => (
+                  <tr key={row.is}>
+                    <td className="align-top px-6 py-5 text-[15px] leading-relaxed text-ink sm:px-8">
+                      {row.is}
+                    </td>
+                    <td className="align-top border-l border-line px-6 py-5 text-[15px] leading-relaxed text-muted sm:px-8">
+                      {row.isNot}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <div className="mt-10 grid gap-6 sm:grid-cols-2">
+            <Figure
+              {...PHOTOS.listening}
+              ratio="3 / 2"
+              sizes="(max-width: 640px) 100vw, 560px"
+            />
+            <Figure
+              {...PHOTOS.familyToddler}
+              ratio="3 / 2"
+              sizes="(max-width: 640px) 100vw, 560px"
+            />
+          </div>
+        </Section>
+
+        {/* 5. Transparent Early-Access Pricing Preview ------------------- */}
+        <Section>
+          <div className="rounded-koos-lg border border-line bg-surface p-7 shadow-koos-card sm:p-10">
+            <div className="grid gap-8 lg:grid-cols-12 lg:items-center">
+              <div className="lg:col-span-7">
+                <SectionEyebrow>{home.pricingEyebrow}</SectionEyebrow>
+                <SectionTitle>{home.pricingTitle}</SectionTitle>
+                <p className="mt-4 max-w-prose text-base leading-relaxed text-muted">
+                  {home.pricingLead}
+                </p>
+              </div>
+              <div className="flex flex-col gap-3 sm:flex-row lg:col-span-5 lg:justify-end">
+                <CTA href={localePath(locale, PRICING_HREF)} tone="secondary">
+                  {home.pricingLink}
+                </CTA>
+              </div>
+            </div>
+
+            <div className="mt-8 grid gap-4 border-t border-line pt-6 sm:grid-cols-3">
+              {home.pricingTiers.map((tier) => (
+                <div
+                  key={tier.name}
+                  className="rounded-koos border border-line bg-raised p-4"
+                >
+                  <p className="text-xs font-semibold uppercase tracking-eyebrow text-accent">
+                    {tier.name}
+                  </p>
+                  <p className="mt-1.5 font-serif text-xl font-medium text-ink">
+                    {tier.price}
+                  </p>
+                  <p className="mt-1 text-xs leading-relaxed text-muted">
+                    {tier.note}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </Section>
+
+        {/* 6. Prominent Trust & Privacy Band ----------------------------- */}
         <Section tone="surface">
           <Split
             media={
@@ -290,98 +303,76 @@ export default async function HomePage() {
               />
             }
           >
-            <SectionEyebrow>Private by default</SectionEyebrow>
-            <SectionTitle>A safe place to work on yourself</SectionTitle>
-            <Prose>
-              <p className="mt-5 text-lg leading-relaxed text-muted">
-                Not a window into your relationship for anyone else to look
-                through.
-              </p>
-            </Prose>
-            <ul className="mt-8 divide-y divide-line border-t border-line">
-              <CheckPoint>
-                Your account is yours alone. There is no partner view.
-              </CheckPoint>
-              <CheckPoint>
-                You would be able to see everything KooS holds about you, correct
-                it, or delete it.
-              </CheckPoint>
-              <CheckPoint>
-                Before anything is kept for the long term, it would ask you first.
-              </CheckPoint>
-              <CheckPoint>
-                What you write is never sold, and it is never used to advertise to
-                you.
-              </CheckPoint>
-              <CheckPoint>
-                The quiz on this site stores your answers without your name or your
-                email address.{' '}
-                <a
-                  className="font-semibold text-accent underline decoration-accent/50 underline-offset-4 transition-colors hover:decoration-accent"
-                  href="/privacy"
-                >
-                  Read the privacy notice
-                </a>
-                .
-              </CheckPoint>
+            <SectionEyebrow>{home.trustEyebrow}</SectionEyebrow>
+            <SectionTitle>{home.trustTitle}</SectionTitle>
+            <ul className="mt-6 space-y-3 text-base leading-relaxed text-ink">
+              {home.trustPoints.map((pt) => (
+                <li key={pt} className="flex gap-2.5">
+                  <span aria-hidden="true" className="text-accent">
+                    &middot;
+                  </span>
+                  <span>{pt}</span>
+                </li>
+              ))}
             </ul>
+            <div className="mt-7 flex flex-wrap items-center gap-6 text-sm">
+              <Link
+                href={localePath(locale, '/privacy')}
+                className="font-semibold text-accent underline decoration-accent/50 underline-offset-4 transition-colors hover:decoration-accent"
+              >
+                {home.trustPrivacyLink}
+              </Link>
+              <Link
+                href={localePath(locale, SAFETY_HREF)}
+                className="font-semibold text-ink underline decoration-line-strong underline-offset-4 transition-colors hover:text-accent hover:decoration-accent"
+              >
+                {home.trustSafetyLink}
+              </Link>
+            </div>
           </Split>
         </Section>
 
-        {/* 7. What KooS is not ------------------------------------------- */}
+        {/* 7. Common questions (matches FAQPage JSON-LD) ----------------- */}
         <Section>
-          <SectionEyebrow>Boundaries</SectionEyebrow>
-          <SectionTitle>What KooS is not</SectionTitle>
-          <ul className="mt-10 grid gap-x-10 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
-            <Not title="Not therapy">
-              It is coaching, reflection and practice. It will say so when something
-              needs a professional, and it will point you to one.
-            </Not>
-            <Not title="Not a judge">
-              It will not decide who was right, and it will not put a label on you or
-              on your partner.
-            </Not>
-            <Not title="Not a monitoring tool">
-              It will never help anyone track, test or control a partner.
-            </Not>
-            <Not title="Not automatic">
-              It never sends a message or takes an action for you. You decide, every
-              time.
-            </Not>
-            <Not title="Not a promise">
-              No app can guarantee a relationship. KooS is for changing the part that
-              is yours to change.
-            </Not>
-            <Not title="Not finished">
-              It is being built in the open, and what gets built first is being
-              decided by what people tell us they actually need.
-            </Not>
-          </ul>
+          <div className="max-w-2xl">
+            <SectionEyebrow>{home.faqEyebrow}</SectionEyebrow>
+            <SectionTitle>{home.faqTitle}</SectionTitle>
+          </div>
+          <dl className="mt-10 grid gap-x-10 gap-y-8 border-t border-line pt-8 md:grid-cols-2">
+            {home.faqs.map((item) => (
+              <div key={item.q}>
+                <dt className="font-serif text-xl font-medium leading-snug text-ink">
+                  {item.q}
+                </dt>
+                <dd className="mt-2.5 text-[15px] leading-relaxed text-muted">
+                  {item.a}
+                </dd>
+              </div>
+            ))}
+          </dl>
         </Section>
 
-        {/* 8. The last ask ----------------------------------------------- */}
+        {/* 8. Final CTA ------------------------------------------------- */}
         <Section tone="surface">
           <div className="mx-auto max-w-2xl text-center">
             <QuizMark className="mx-auto mb-6 h-12 w-auto" />
-            <SectionEyebrow align="center">Two people, one journey</SectionEyebrow>
-            <SectionTitle>Start with your own pattern</SectionTitle>
+            <SectionEyebrow align="center">{home.closingEyebrow}</SectionEyebrow>
+            <SectionTitle>{home.closingTitle}</SectionTitle>
             <p className="mx-auto mt-5 max-w-prose text-lg leading-relaxed text-muted">
-              About two minutes, and you can read the result without giving us
-              anything. If it is useful, you can keep it.
+              {home.closingBody}
             </p>
             <div className="mt-9 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
               <TrackedCTA href={QUIZ_HREF} variant={variant} placement="footer-cta">
-                {QUIZ_CTA}
+                {home.closingCta}
               </TrackedCTA>
             </div>
             <p className="mt-4 text-xs font-medium text-muted">
-              No account needed, and you can stop at any point.
+              {home.heroPrivacyLine}
             </p>
           </div>
         </Section>
       </main>
 
-      {/* 9. Footer */}
       <SiteFooter />
     </>
   )
@@ -389,126 +380,24 @@ export default async function HomePage() {
 
 /* --------------------------------- bits --------------------------------- */
 
-function NumberedPoint({
-  n,
-  children,
-}: {
-  n: string
-  children: React.ReactNode
-}) {
-  return (
-    <li className="flex items-baseline gap-4 py-4 first:pt-5">
-      <span
-        aria-hidden="true"
-        className="w-6 shrink-0 text-xs font-semibold tracking-eyebrow text-accent tabular-nums"
-      >
-        {n}
-      </span>
-      <span className="text-[15px] leading-relaxed text-ink">{children}</span>
-    </li>
-  )
-}
-
-function CheckPoint({ children }: { children: React.ReactNode }) {
-  return (
-    <li className="flex items-start gap-3.5 py-4 first:pt-5">
-      <svg
-        viewBox="0 0 16 16"
-        aria-hidden="true"
-        className="mt-1 h-4 w-4 shrink-0 text-accent"
-        fill="none"
-      >
-        <path
-          d="M3.5 8.5l3 3 6-6.5"
-          stroke="currentColor"
-          strokeWidth="1.8"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
-      <span className="text-[15px] leading-relaxed text-ink">{children}</span>
-    </li>
-  )
-}
-
-function Fact({ term, children }: { term: string; children: React.ReactNode }) {
-  return (
-    <div>
-      <dt className="font-serif text-lg font-medium text-ink tabular-nums">
-        {term}
-      </dt>
-      <dd className="mt-1 text-sm leading-relaxed text-muted">{children}</dd>
-    </div>
-  )
-}
-
 function Step({
   n,
   title,
   children,
 }: {
-  n: number
+  n: string
   title: string
   children: React.ReactNode
 }) {
   return (
-    <li className="flex flex-col bg-raised p-7 lg:p-8">
+    <li className="flex flex-col bg-raised p-6 lg:p-7">
       <span className="text-xs font-semibold tracking-eyebrow text-accent tabular-nums">
-        {String(n).padStart(2, '0')}
+        {n}
       </span>
       <h3 className="mt-3 font-serif text-xl font-medium leading-snug text-ink">
         {title}
       </h3>
-      <p className="mt-2.5 text-[15px] leading-relaxed text-muted">{children}</p>
+      <p className="mt-2.5 text-sm leading-relaxed text-muted">{children}</p>
     </li>
-  )
-}
-
-function Not({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <li className="border-t border-line-strong/70 pt-5">
-      <h3 className="font-serif text-xl font-medium leading-snug text-ink">
-        {title}
-      </h3>
-      <p className="mt-2.5 text-[15px] leading-relaxed text-muted">{children}</p>
-    </li>
-  )
-}
-
-function Compare({
-  label,
-  children,
-  highlight = false,
-}: {
-  label: string
-  children: React.ReactNode
-  highlight?: boolean
-}) {
-  return (
-    <div
-      className={[
-        'flex flex-col justify-between rounded-koos-lg border p-6 sm:p-7',
-        highlight
-          ? 'border-accent/60 bg-accent-soft shadow-koos-card'
-          : 'border-line bg-surface shadow-koos-card',
-      ].join(' ')}
-    >
-      <p
-        className={[
-          'text-xs font-semibold uppercase tracking-eyebrow',
-          highlight ? 'text-accent' : 'text-muted',
-        ].join(' ')}
-      >
-        {label}
-      </p>
-      <p
-        className={[
-          'mt-4 leading-relaxed text-ink',
-          highlight ? 'font-serif text-xl font-medium' : 'text-base',
-        ].join(' ')}
-      >
-        {children}
-      </p>
-    </div>
   )
 }

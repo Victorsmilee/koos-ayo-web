@@ -12,6 +12,10 @@ import {
   OPERATOR_NAME,
 } from '@/lib/operator'
 import { contactPageSchema } from '@/lib/schema'
+import { localeAlternates, localePath } from '@/lib/i18n'
+import { getServerLocale, getServerPseudo } from '@/lib/i18n-server'
+import { getPagesDictionary } from '@/lib/locales/pages'
+import { getUiDictionary } from '@/lib/locales/ui'
 
 /**
  * Contact.
@@ -20,35 +24,55 @@ import { contactPageSchema } from '@/lib/schema'
  * the named address in the privacy notice.
  */
 
-export const metadata: Metadata = {
-  title: 'Contact',
-  alternates: { canonical: '/contact' },
-  description: `How to reach ${OPERATOR_NAME}, the company behind KooS, and where to send a privacy request.`,
-  openGraph: {
-    title: 'Contact KooS',
-    description: 'One email address, and the company behind KooS.',
-    url: '/contact',
-    type: 'website',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Contact KooS',
-    description: 'One email address, and the company behind KooS.',
-  },
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getServerLocale()
+  const pseudo = await getServerPseudo()
+  const ui = getUiDictionary(locale, pseudo)
+  const alts = localeAlternates(locale, '/contact')
+
+  return {
+    title: ui.meta.contact.title,
+    alternates: { canonical: alts.canonical, languages: alts.languages },
+    description: ui.meta.contact.description,
+    openGraph: {
+      title: ui.meta.contact.title,
+      description: ui.meta.contact.description,
+      url: alts.canonical,
+      type: 'website',
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: ui.meta.contact.title,
+      description: ui.meta.contact.description,
+    },
+  }
 }
 
-export default function Contact() {
+export default async function Contact() {
+  const locale = await getServerLocale()
+  const pseudo = await getServerPseudo()
+  const pages = getPagesDictionary(locale, pseudo)
+
   return (
     <>
       <JsonLd data={contactPageSchema()} />
       <SiteHeader />
 
       <main id="main">
-        <PageIntro eyebrow="Contact" title="One address, read by a person">
-          There is no contact form on this site. A form would route whatever
-          you wrote through somebody else first, and the messages that arrive
-          here tend to be personal.
+        <PageIntro
+          eyebrow={pages.contact.eyebrow}
+          title={pages.contact.heading}
+        >
+          {pages.contact.intro}
         </PageIntro>
+
+        {locale !== 'en' && (
+          <div className="mx-auto max-w-content px-4 pt-6 sm:px-6 lg:px-10">
+            <p className="rounded-koos border border-line bg-surface px-4 py-3 text-xs leading-relaxed text-muted">
+              {pages.common.languageNoteEnglishOriginal}
+            </p>
+          </div>
+        )}
 
         <Section className="pt-10 sm:pt-14 lg:pt-16">
           <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
@@ -77,7 +101,7 @@ export default function Contact() {
                   The{' '}
                   <Link
                     className="font-semibold text-accent underline decoration-accent/50 underline-offset-4 transition-colors hover:decoration-accent"
-                    href="/privacy"
+                    href={localePath(locale, '/privacy')}
                   >
                     privacy notice
                   </Link>{' '}
@@ -93,7 +117,14 @@ export default function Contact() {
                   hearing about.
                 </Use>
                 <Use title="Working together">
-                  Press, partnerships, or anything about the company.
+                  Press, partnerships, licensed therapists interested in our{' '}
+                  <Link
+                    className="font-semibold text-accent underline decoration-accent/50 underline-offset-4 transition-colors hover:decoration-accent"
+                    href={localePath(locale, '/therapists')}
+                  >
+                    upcoming therapist directory
+                  </Link>
+                  , or anything about the company.
                 </Use>
               </ul>
             </div>
@@ -125,9 +156,14 @@ export default function Contact() {
                 <p className="mt-3 text-sm leading-relaxed text-muted">
                   This address is not monitored for emergencies and KooS is not
                   an emergency service. If you are in immediate danger, contact
-                  your local emergency number. If you are being hurt or
-                  controlled by a partner, a domestic abuse service in your
-                  country can help, and they will take you seriously.
+                  your local emergency number or visit our{' '}
+                  <Link
+                    className="font-semibold text-accent underline decoration-accent/50 underline-offset-4 transition-colors hover:decoration-accent"
+                    href={localePath(locale, '/safety')}
+                  >
+                    safety and support page
+                  </Link>{' '}
+                  for free international helplines.
                 </p>
               </div>
             </div>

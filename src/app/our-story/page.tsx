@@ -14,8 +14,12 @@ import {
   Split,
 } from '@/components/ui/section'
 import { PHOTOS } from '@/lib/photos'
-import { CONTACT_EMAIL, QUIZ_CTA, QUIZ_HREF } from '@/lib/nav'
+import { CONTACT_EMAIL, QUIZ_HREF } from '@/lib/nav'
 import { ourStorySchema } from '@/lib/schema'
+import { localeAlternates, localePath } from '@/lib/i18n'
+import { getServerLocale, getServerPseudo } from '@/lib/i18n-server'
+import { getPagesDictionary } from '@/lib/locales/pages'
+import { getUiDictionary } from '@/lib/locales/ui'
 
 /**
  * Our story.
@@ -44,42 +48,55 @@ import { ourStorySchema } from '@/lib/schema'
  *     about the reader.
  */
 
-export const metadata: Metadata = {
-  title: 'Our story',
-  alternates: { canonical: '/our-story' },
-  description:
-    'KooS did not start as a business idea. It started with more than ten ' +
-    'years of marriage, a pattern we kept repeating, and a deliberate ' +
-    'attempt to handle difficult moments differently.',
-  openGraph: {
-    title: 'Our story',
-    description:
-      'KooS did not start as a business idea. It started with more than ten ' +
-      'years of marriage and a pattern we kept repeating.',
-    url: '/our-story',
-    type: 'article',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Our story',
-    description:
-      'KooS did not start as a business idea. It started with more than ten ' +
-      'years of marriage and a pattern we kept repeating.',
-  },
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getServerLocale()
+  const pseudo = await getServerPseudo()
+  const ui = getUiDictionary(locale, pseudo)
+  const alts = localeAlternates(locale, '/our-story')
+
+  return {
+    title: ui.meta.ourStory.title,
+    alternates: { canonical: alts.canonical, languages: alts.languages },
+    description: ui.meta.ourStory.description,
+    openGraph: {
+      title: ui.meta.ourStory.title,
+      description: ui.meta.ourStory.description,
+      url: alts.canonical,
+      type: 'article',
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: ui.meta.ourStory.title,
+      description: ui.meta.ourStory.description,
+    },
+  }
 }
 
-export default function OurStory() {
+export default async function OurStory() {
+  const locale = await getServerLocale()
+  const pseudo = await getServerPseudo()
+  const pages = getPagesDictionary(locale, pseudo)
+
   return (
     <>
       <JsonLd data={ourStorySchema()} />
       <SiteHeader />
 
       <main id="main">
-        <PageIntro eyebrow="Our story" title="It started with us">
-          More than ten years of learning that loving someone and knowing how
-          to build a healthy relationship with them are not always the same
-          thing.
+        <PageIntro
+          eyebrow={pages.ourStory.eyebrow}
+          title={pages.ourStory.heading}
+        >
+          {pages.ourStory.intro}
         </PageIntro>
+
+        {locale !== 'en' && (
+          <div className="mx-auto max-w-content px-4 pt-6 sm:px-6 lg:px-10">
+            <p className="rounded-koos border border-line bg-surface px-4 py-3 text-xs leading-relaxed text-muted">
+              {pages.common.languageNoteEnglishOriginal}
+            </p>
+          </div>
+        )}
 
         {/* The opening, and the one real anecdote ------------------------- */}
         <Section className="pt-10 sm:pt-14 lg:pt-16">
@@ -399,7 +416,7 @@ export default function OurStory() {
               If you would rather answer questions than write prose, the{' '}
               <Link
                 className="font-semibold text-accent underline decoration-accent/50 underline-offset-4 transition-colors hover:decoration-accent"
-                href="/research"
+                href={localePath(locale, '/research')}
               >
                 research study
               </Link>{' '}
@@ -407,7 +424,9 @@ export default function OurStory() {
             </p>
           </Prose>
           <div className="mt-9">
-            <CTA href={QUIZ_HREF}>{QUIZ_CTA}</CTA>
+            <CTA href={localePath(locale, QUIZ_HREF)}>
+              {pages.common.takePatternCheck}
+            </CTA>
           </div>
         </Section>
       </main>

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { readFileSync, readdirSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import {
@@ -61,6 +61,18 @@ test('the survey is excluded from variant assignment', () => {
   // variant changes nothing on screen.
   const mw = code(readFileSync('middleware.ts', 'utf8'))
   assert.ok(mw.includes('whatdoyouthink'), 'the survey must be out of the matcher')
+})
+
+test('there is exactly one middleware file', () => {
+  // Next.js runs middleware.ts at the project root OR src/middleware.ts, never
+  // both: with two, one is silently ignored. The 13 Dec import carried locale
+  // handling in src/middleware.ts while the survey exclusion lived at the root,
+  // so keeping both would have dropped one of them without any error.
+  assert.ok(existsSync('middleware.ts'), 'the root middleware must exist')
+  assert.ok(
+    !existsSync(join('src', 'middleware.ts')),
+    'src/middleware.ts would make the root middleware dead code',
+  )
 })
 
 test('the survey is excluded from analytics', () => {

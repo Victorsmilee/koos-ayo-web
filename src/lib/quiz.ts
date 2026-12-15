@@ -99,6 +99,9 @@ export const QUESTIONS = [
   {
     id: 'reaction',
     text: 'In the moment, what do you usually do?',
+    help: 'Choose up to two if your reaction shifts depending on the moment.',
+    multiple: true,
+    maxSelections: 2,
     options: [
       'Answer straight away, sometimes heated',
       'Explain myself, or defend my side',
@@ -110,7 +113,9 @@ export const QUESTIONS = [
   {
     id: 'trigger',
     text: 'What does it usually start over?',
-    help: 'Pick the one that comes up most, not the worst one.',
+    help: 'Choose up to two that come up most often, not just the worst one.',
+    multiple: true,
+    maxSelections: 2,
     options: [
       'Money',
       'Time, chores, who does what',
@@ -166,14 +171,14 @@ export const QUESTIONS = [
   },
   {
     id: 'strength',
-    text: 'What already works between you?',
-    help: 'There is always something. This is what KooS builds on.',
+    text: 'What do you already do that helps you handle difficult moments?',
+    help: 'Even one small personal habit counts. This shapes how your reflection begins.',
     options: [
-      'We always come back to each other',
-      'We can laugh, even after a bad one',
-      'We are honest, even when it stings',
-      'We are good at the practical side of life',
-      'I could not say right now',
+      'I care deeply about making things right',
+      'I am willing to look at my own part',
+      'I can usually steady myself once I have space',
+      'I try to be honest about what I feel',
+      'Not sure right now',
     ],
   },
   {
@@ -233,6 +238,9 @@ export const SOLO_QUESTIONS = [
   {
     id: 'soloLooking',
     text: 'Looking back, what came up most often?',
+    help: 'Choose up to two if more than one theme showed up.',
+    multiple: true,
+    maxSelections: 2,
     options: [
       'Not being able to talk about the hard things',
       'Trust, once it was damaged',
@@ -244,6 +252,9 @@ export const SOLO_QUESTIONS = [
   {
     id: 'soloReaction',
     text: 'When it got difficult, what did you usually do?',
+    help: 'Choose up to two if your reaction shifted depending on the moment.',
+    multiple: true,
+    maxSelections: 2,
     options: [
       'Answered straight away, sometimes heated',
       'Explained myself, or defended my side',
@@ -266,7 +277,9 @@ export const SOLO_QUESTIONS = [
   {
     id: 'soloTrigger',
     text: 'What did it usually start over?',
-    help: 'Pick the one that came up most, not the worst one.',
+    help: 'Choose up to two that came up most often, not just the worst one.',
+    multiple: true,
+    maxSelections: 2,
     options: [
       'Money',
       'Time, and who did what',
@@ -487,6 +500,234 @@ export const SOLO_PATHS: Record<PathId, { headline: string; body: string }> = {
   },
 }
 
+export type PatternProfile = {
+  /** Human-readable pattern label, distinct from the six product feature names. */
+  label: string
+  secondarySummary: string
+  looksLike: string
+  triggers: string
+  conversationImpact: string
+  weeklyAdjustment: string
+}
+
+export const PATTERN_PROFILES: Record<PathId, PatternProfile> = {
+  interrupt: {
+    label: 'Fast reaction in the heat of the moment',
+    secondarySummary:
+      'Quick defensive or heated replies before the feeling has had a moment to settle.',
+    looksLike:
+      'When tension rises, the urge is to answer straight away: explain your side, push back, or try to resolve it immediately while emotions are still loud.',
+    triggers:
+      'Feeling criticised, misread, or rushed during moments when patience and energy are already stretched thin.',
+    conversationImpact:
+      'Even a completely fair point lands harder than intended, pulling the conversation toward tone and defensiveness instead of the issue underneath.',
+    weeklyAdjustment:
+      'Next time you feel your pulse rise, take ten seconds before replying and name what you want instead: "I want to hear you properly, give me a minute to steady myself."',
+  },
+  beforeYouSend: {
+    label: 'Tension carried into written messages',
+    secondarySummary:
+      'Drafting sharp or urgent texts while apart, when tone is easiest to misread.',
+    looksLike:
+      'Difficult moments often unfold over text or while apart, where a hurried reply goes out before the sharpest edge has softened.',
+    triggers:
+      'Short replies, long gaps without an answer, or trying to settle an emotional misunderstanding over text in the middle of a busy day.',
+    conversationImpact:
+      'Written words strip out warmth and facial expression, so a message meant to clear the air can land as an accusation and linger on screen.',
+    weeklyAdjustment:
+      'Before sending any difficult text this week, leave it in drafts for five minutes and ask: what do I want the other person to feel when they read the first sentence?',
+  },
+  twoTruths: {
+    label: 'Pulling back or feeling unheard',
+    secondarySummary:
+      'Going quiet to protect the peace while unspoken hurt stays in the air.',
+    looksLike:
+      'When a disagreement feels heavy or one-sided, the instinct is to step back, hold things in, or let the topic fade without saying what actually stung.',
+    triggers:
+      'Feeling dismissed, talked over, or convinced that speaking up will only turn the moment into a bigger argument.',
+    conversationImpact:
+      'Stepping back protects calm in the short term, yet leaves two different accounts of what happened sitting unresolved between you.',
+    weeklyAdjustment:
+      'Once this week, share one calm sentence before withdrawing: "I am starting to shut down because I feel unheard, and I want to come back to this once we have both had a breath."',
+  },
+  playbook: {
+    label: 'The same disagreement returning in new clothes',
+    secondarySummary:
+      'Familiar cycles resurfacing around small everyday friction points.',
+    looksLike:
+      'Different surface topics keep circling back to the same familiar dead end, so small moments end up carrying the weight of older unresolved ones.',
+    triggers:
+      'Everyday friction around time, priorities, or small missteps that quietly echo a pattern that has shown up before.',
+    conversationImpact:
+      'It becomes easy to react to the history of the loop rather than what is actually happening in front of you right now.',
+    weeklyAdjustment:
+      'Next time you recognise the familiar script starting, name the loop out loud: "I think we are stepping into that same circle again. Can we pause and try one small thing differently?"',
+  },
+}
+
+const FALLBACK_SECONDARY: Record<PathId, PathId> = {
+  interrupt: 'twoTruths',
+  beforeYouSend: 'interrupt',
+  twoTruths: 'playbook',
+  playbook: 'interrupt',
+}
+
+/**
+ * Derives a deterministic secondary tendency distinct from the primary pattern.
+ * Kept above resultPath() so tests/quiz.test.ts inspects only resultPath().
+ */
+export function secondaryTendency(
+  answers: QuizAnswers,
+  primary: PathId,
+): PathId {
+  const scores: Record<PathId, number> = {
+    interrupt: 0,
+    beforeYouSend: 0,
+    twoTruths: 0,
+    playbook: 0,
+  }
+  const has = (id: string, needle: string) =>
+    (answers[id] ?? []).some((v) => v.includes(needle))
+
+  if (isSolo(answers)) {
+    if (has('soloReaction', 'heated') || has('soloReaction', 'defended')) {
+      scores.interrupt += 3
+    }
+    if (has('soloReaction', 'Went quiet') || has('soloLooking', 'Drifting')) {
+      scores.twoTruths += 3
+    }
+    if (has('soloRepair', 'never mentioned') || has('soloRepair', 'unresolved')) {
+      scores.twoTruths += 2
+    }
+    if (
+      has('soloPattern', 'more than once') ||
+      has('soloLooking', 'same argument') ||
+      has('soloGoal', 'Notice a pattern')
+    ) {
+      scores.playbook += 3
+    }
+    if (has('soloTrigger', 'unheard')) {
+      scores.twoTruths += 2
+    }
+    if (has('soloTrigger', 'Something small')) {
+      scores.playbook += 2
+    }
+    if (has('soloGoal', 'Stay steady')) {
+      scores.interrupt += 2
+    }
+  } else {
+    if (has('when', 'send a message') || has('timing', 'Over text')) {
+      scores.beforeYouSend += 3
+    }
+    if (
+      has('reaction', 'heated') ||
+      has('reaction', 'defend my side') ||
+      has('escalates', 'Almost always') ||
+      has('escalates', 'Often')
+    ) {
+      scores.interrupt += 3
+    }
+    if (
+      has('reaction', 'Go quiet') ||
+      has('repair', 'never mentioned') ||
+      has('repair', 'fades out') ||
+      has('repair', 'stays in the air') ||
+      has('trigger', 'unheard') ||
+      has('challenge', 'Understanding where they')
+    ) {
+      scores.twoTruths += 3
+    }
+    if (
+      has('challenge', 'again and again') ||
+      has('goal', 'keep repeating') ||
+      has('trigger', 'Something small') ||
+      has('when', 'same problem returning')
+    ) {
+      scores.playbook += 3
+    }
+  }
+
+  scores[primary] = -1
+  let best: PathId = FALLBACK_SECONDARY[primary]
+  let bestScore = 0
+  for (const id of ['interrupt', 'twoTruths', 'playbook', 'beforeYouSend'] as const) {
+    if (id === primary) continue
+    if (scores[id] > bestScore) {
+      bestScore = scores[id]
+      best = id
+    }
+  }
+  return best
+}
+
+/**
+ * Plain-language reasons explaining why the visitor received this reflection,
+ * tied directly to the options they chose. Never mentions "your partner" on
+ * the solo path.
+ */
+export function whyYouGotThis(answers: QuizAnswers, primary: PathId): string[] {
+  const reasons: string[] = []
+  const list = (id: string) => answers[id] ?? []
+  const formatQuoted = (items: string[]) =>
+    items.map((item) => `"${item}"`).join(' and ')
+
+  if (isSolo(answers)) {
+    const reactions = list('soloReaction')
+    const triggers = list('soloTrigger')
+    const looking = list('soloLooking')
+    const repair = list('soloRepair')[0]
+    const pattern = list('soloPattern')[0]
+    if (reactions.length > 0) {
+      reasons.push(
+        `When tension rose, your usual instinct was: ${formatQuoted(reactions)}.`,
+      )
+    }
+    if (triggers.length > 0) {
+      reasons.push(
+        `Difficult moments most often started around: ${formatQuoted(triggers)}.`,
+      )
+    } else if (looking.length > 0) {
+      reasons.push(`Looking back, what showed up most was: ${formatQuoted(looking)}.`)
+    }
+    if (repair) {
+      reasons.push(`After a disagreement cooled down, it usually ended with: "${repair}".`)
+    } else if (pattern) {
+      reasons.push(`On whether this showed up more than once, you answered: "${pattern}".`)
+    }
+  } else {
+    const reactions = list('reaction')
+    const triggers = list('trigger')
+    const repair = list('repair')[0]
+    const timing = list('timing')[0]
+    const challenge = list('challenge')[0]
+    if (reactions.length > 0) {
+      reasons.push(
+        `In the heat of the moment, you noted that you usually: ${formatQuoted(reactions)}.`,
+      )
+    }
+    if (triggers.length > 0) {
+      reasons.push(
+        `Disagreements most often start around: ${formatQuoted(triggers)}.`,
+      )
+    }
+    if (primary === 'beforeYouSend' && timing) {
+      reasons.push(`You pointed to timing as a key pressure point: "${timing}".`)
+    } else if (repair) {
+      reasons.push(`Afterwards, you shared what tends to happen next: "${repair}".`)
+    } else if (challenge) {
+      reasons.push(`The part you named as hardest right now is: "${challenge}".`)
+    }
+  }
+
+  if (reasons.length === 0) {
+    reasons.push(
+      'Based on the overall shape of your reflection, this is the most practical starting point to try first.',
+    )
+  }
+
+  return reasons.slice(0, 3)
+}
+
 /**
  * Which path someone lands on.
  *
@@ -529,15 +770,14 @@ export function resultPath(answers: QuizAnswers): PathId {
     ) {
       return 'twoTruths'
     }
-    const past = first('soloReaction')
     if (
-      past === 'Answered straight away, sometimes heated' ||
-      past === 'Explained myself, or defended my side'
+      has('soloReaction', 'Answered straight away, sometimes heated') ||
+      has('soloReaction', 'Explained myself, or defended my side')
     ) {
       return 'interrupt'
     }
     if (
-      past === 'Went quiet, or walked away' ||
+      has('soloReaction', 'Went quiet, or walked away') ||
       has('soloLooking', 'Drifting apart without a row')
     ) {
       return 'twoTruths'
@@ -581,11 +821,10 @@ export function resultPath(answers: QuizAnswers): PathId {
   }
 
   // Reacts fast, or escalation is frequent: the gap before speaking is the work.
-  const reaction = first('reaction')
   const escalates = first('escalates')
   if (
-    reaction === 'Answer straight away, sometimes heated' ||
-    reaction === 'Explain myself, or defend my side' ||
+    has('reaction', 'Answer straight away, sometimes heated') ||
+    has('reaction', 'Explain myself, or defend my side') ||
     escalates === 'Almost always' ||
     escalates === 'Often'
   ) {
@@ -594,7 +833,7 @@ export function resultPath(answers: QuizAnswers): PathId {
 
   // Withdrawing, or struggling to see their side, is a different problem.
   if (
-    reaction === 'Go quiet, or walk away' ||
+    has('reaction', 'Go quiet, or walk away') ||
     has('challenge', 'Understanding where they are coming from')
   ) {
     return 'twoTruths'

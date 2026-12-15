@@ -12,23 +12,13 @@ import {
   OPERATOR_NAME,
 } from '@/lib/operator'
 import { termsPageSchema } from '@/lib/schema'
+import { localeAlternates, localePath } from '@/lib/i18n'
+import { getServerLocale, getServerPseudo } from '@/lib/i18n-server'
+import { getPagesDictionary } from '@/lib/locales/pages'
+import { getUiDictionary } from '@/lib/locales/ui'
 
 /**
  * Terms of use, version 1.
- *
- * STATUS. Written 9 Dec 2026 at the Product Owner's request. He has said he
- * will put it to a legal review. IT HAS NOT HAD ONE YET, and that is the one
- * thing a reader of this file needs to know before relying on it.
- *
- * WHAT IT DELIBERATELY DOES NOT DO. It does not cover accounts, payment,
- * subscriptions or any product behind a sign in, because none of that exists
- * on this site. app.koos-ayo.com is a separate deployment and will need its
- * own terms before it opens. Writing speculative clauses for a product that
- * does not exist is how terms end up describing something nobody built.
- *
- * It also does not restate the privacy notice. Two documents saying the same
- * thing in slightly different words is how they end up contradicting each
- * other after one of them is updated.
  *
  * Governing law is Estonia because that is where the company is registered.
  */
@@ -36,35 +26,57 @@ import { termsPageSchema } from '@/lib/schema'
 const VERSION = 'Version 1'
 const EFFECTIVE = '9 December 2026'
 
-export const metadata: Metadata = {
-  title: 'Terms of use',
-  alternates: { canonical: '/terms' },
-  description: `The terms that apply to using koos-ayo.com, operated by ${OPERATOR_NAME}.`,
-  openGraph: {
-    title: 'Terms of use',
-    description: 'The terms that apply to using koos-ayo.com.',
-    url: '/terms',
-    type: 'website',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Terms of use',
-    description: 'The terms that apply to using koos-ayo.com.',
-  },
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getServerLocale()
+  const pseudo = await getServerPseudo()
+  const ui = getUiDictionary(locale, pseudo)
+  const alts = localeAlternates(locale, '/terms')
+
+  return {
+    title: ui.meta.terms.title,
+    alternates: { canonical: alts.canonical, languages: alts.languages },
+    description: ui.meta.terms.description,
+    openGraph: {
+      title: ui.meta.terms.title,
+      description: ui.meta.terms.description,
+      url: alts.canonical,
+      type: 'website',
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: ui.meta.terms.title,
+      description: ui.meta.terms.description,
+    },
+  }
 }
 
-export default function Terms() {
+export default async function Terms() {
+  const locale = await getServerLocale()
+  const pseudo = await getServerPseudo()
+  const pages = getPagesDictionary(locale, pseudo)
+
   return (
     <>
       <JsonLd data={termsPageSchema()} />
       <SiteHeader />
 
       <main id="main">
-        <PageIntro eyebrow={`${VERSION}, ${EFFECTIVE}`} title="Terms of use">
+        <PageIntro
+          eyebrow={`${pages.legal.termsEyebrow} · ${VERSION}, ${EFFECTIVE}`}
+          title={pages.legal.termsHeading}
+        >
           These terms apply to this website, koos-ayo.com. They are written to
           be read, so they are shorter and plainer than most. Where they are
           plain they are still the terms.
         </PageIntro>
+
+        {locale !== 'en' && (
+          <div className="mx-auto max-w-content px-4 pt-6 sm:px-6 lg:px-10">
+            <p className="rounded-koos border border-line bg-surface px-4 py-3 text-xs leading-relaxed text-muted">
+              {pages.legal.legalEnglishNotice}
+            </p>
+          </div>
+        )}
 
         <Section className="pt-4 sm:pt-6 lg:pt-8">
           <article className="max-w-prose">
@@ -100,9 +112,15 @@ export default function Terms() {
               </p>
               <p>
                 We do not guarantee any outcome in your relationship. If you
-                are in immediate danger, contact your local emergency number.
-                If a partner is hurting or controlling you, a domestic abuse
-                service in your country can help.
+                are in immediate danger, contact your local emergency number or
+                visit our{' '}
+                <Link
+                  className="font-semibold text-accent underline"
+                  href={localePath(locale, '/safety')}
+                >
+                  safety and support page
+                </Link>{' '}
+                for free international helplines.
               </p>
             </Clause>
 
@@ -116,7 +134,10 @@ export default function Terms() {
               <p>
                 Your quiz answers are stored without your name or your email
                 address. What is stored and for how long is set out in the{' '}
-                <Link className="font-semibold text-accent underline" href="/privacy">
+                <Link
+                  className="font-semibold text-accent underline"
+                  href={localePath(locale, '/privacy')}
+                >
                   privacy notice
                 </Link>
                 .
@@ -220,7 +241,10 @@ export default function Terms() {
                 Questions about these terms, or anything else, go to <Mail />.
                 Privacy requests go to the same address and are handled as set
                 out in the{' '}
-                <Link className="font-semibold text-accent underline" href="/privacy">
+                <Link
+                  className="font-semibold text-accent underline"
+                  href={localePath(locale, '/privacy')}
+                >
                   privacy notice
                 </Link>
                 .
