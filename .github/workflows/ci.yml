@@ -66,3 +66,74 @@ jobs:
           name: playwright-report
           path: playwright-report/
           retention-days: 7
+
+  migration:
+    name: migration against real postgres
+    runs-on: ubuntu-latest
+    # WHY THIS JOB EXISTS, 15 Dec 2026
+    #   quiz_responses was the one KooS table no CI anywhere applied. The
+    #   private repository runs this job for the tables it owns; the quiz table
+    #   is created here, so nothing exercised it. 0002_quiz.sql enabled RLS,
+    #   revoked anon and authenticated, and never granted service_role, so
+    #   every quiz save failed with 42501 from the day it shipped. A failed
+    #   save is silent by design, and the e2e suite asserts what a visitor
+    #   sees, so nothing was ever going to catch it from the outside.
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 5432:5432
+    env:
+      PGPASSWORD: postgres
+      PSQL: psql -h localhost -U postgres -v ON_ERROR_STOP=1
+    steps:
+      - uses: actions/checkout@v4
+
+      # BYPASSRLS is not a detail. RLS is on with zero policies, so every role
+      # is denied and the server writes only because its role bypasses RLS.
+      # Supabase sets this; a hand-made role does not, and without it every
+      # insert fails with "new row violates row-level security policy" instead,
+      # which is a different failure wearing the same error code.
+      - name: the three Supabase roles
+        run: |
+          $PSQL -c "create role anon;"
+          $PSQL -c "create role authenticated;"
+          $PSQL -c "create role service_role bypassrls;"
+
+      - name: apply, twice, because a migration that is not idempotent is a trap
+        run: |
+          for f in supabase/migrations/*.sql; do $PSQL -f "$f"; done
+          for f in supabase/migrations/*.sql; do $PSQL -f "$f"; done
+
+      - name: RLS on, zero policies, in both schemas
+        run: |
+          for s in public staging; do
+            $PSQL -tAc "select rowsecurity from pg_tables where schemaname='$s' and tablename='quiz_responses';" | grep -qx t
+            $PSQL -tAc "select count(*) from pg_policies where schemaname='$s' and tablename='quiz_responses';" | grep -qx 0
+          done
+          echo "RLS on with no policies, which denies every role"
+
+      # The assertion the missing grant fails. Remove 0004_quiz_grants.sql and
+      # this step reports "permission denied for table quiz_responses".
+      - name: service_role can write, or no quiz is ever saved
+        run: |
+          for s in public staging; do
+            $PSQL -c "set role service_role; insert into $s.quiz_responses (answers, last_question, variant) values ('{\"q1\":\"a\"}'::jsonb, 1, 'a');"
+            $PSQL -tAc "select count(*) from $s.quiz_responses;" | grep -qx 1
+          done
+          echo "service_role wrote a quiz row in both schemas"
+
+      - name: anon and authenticated stay denied
+        run: |
+          for r in anon authenticated; do
+            OUT=$($PSQL -c "set role $r; select count(*) from public.quiz_responses;" 2>&1 || true)
+            echo "$OUT" | grep -qi "permission denied"
+          done
+          echo "anon and authenticated denied, as intended"
