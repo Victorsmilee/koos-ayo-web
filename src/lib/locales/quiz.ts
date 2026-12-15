@@ -65,6 +65,11 @@ export type QuizUiCopy = {
   savePatternBody: string
   savePatternCta: string
   savePatternReassurance: string
+  /* The result is read through two lenses. These four name them. */
+  resultLensLabel: string
+  resultTabPattern: string
+  resultTabHelps: string
+  resultHandoverCta: string
   stayHereNote: string
   safety: {
     firstEyebrow: string
@@ -184,6 +189,10 @@ const EN_QUIZ: QuizDictionary = {
     savePatternReassurance:
       'Free to start. Private to you. Your answers are never shared with anyone else.',
     stayHereNote: 'Or stay right here and keep working through the private reflection above.',
+    resultLensLabel: 'Which part of your result to read',
+    resultTabPattern: 'Your pattern',
+    resultTabHelps: 'What helps',
+    resultHandoverCta: 'See what would help most →',
     safety: {
       firstEyebrow: 'Boundary and safety check',
       firstHeading: 'Your safety and steadiness come first',
@@ -691,6 +700,10 @@ const ES_QUIZ: QuizDictionary = {
     savePatternReassurance:
       'Gratis para empezar. Privado para ti. Tus respuestas nunca se comparten con nadie.',
     stayHereNote: 'O quédate aquí y sigue trabajando en la reflexión privada de arriba.',
+    resultLensLabel: 'Qué parte de tu resultado leer',
+    resultTabPattern: 'Tu patrón',
+    resultTabHelps: 'Qué ayuda',
+    resultHandoverCta: 'Ver qué te ayudaría más →',
     safety: {
       firstEyebrow: 'Revisión de límites y seguridad',
       firstHeading: 'Tu seguridad y tranquilidad van primero',
@@ -1202,6 +1215,10 @@ const PT_QUIZ: QuizDictionary = {
     savePatternReassurance:
       'Grátis para começar. Privado para você. Suas respostas nunca são compartilhadas.',
     stayHereNote: 'Ou continue aqui trabalhando na reflexão privada acima.',
+    resultLensLabel: 'Que parte do teu resultado ler',
+    resultTabPattern: 'O teu padrão',
+    resultTabHelps: 'O que ajuda',
+    resultHandoverCta: 'Ver o que mais ajudaria →',
     safety: {
       firstEyebrow: 'Verificação de limites e segurança',
       firstHeading: 'Sua segurança e estabilidade vêm primeiro',
@@ -1699,6 +1716,10 @@ const ET_QUIZ: QuizDictionary = {
     savePatternReassurance:
       'Alustamine tasuta. Privaatne sulle. Sinu vastuseid ei jagata kellegagi.',
     stayHereNote: 'Või jää siia ja jätka ülaloleva privaatse harjutusega.',
+    resultLensLabel: 'Millist osa tulemusest lugeda',
+    resultTabPattern: 'Sinu muster',
+    resultTabHelps: 'Mis aitab',
+    resultHandoverCta: 'Vaata, mis aitaks kõige rohkem →',
     safety: {
       firstEyebrow: 'Piiride ja turvalisuse kontroll',
       firstHeading: 'Sinu turvalisus ja rahu on esikohal',
@@ -2188,6 +2209,10 @@ const IT_QUIZ: QuizDictionary = {
     savePatternReassurance:
       'Gratis per iniziare. Privato per te. Le tue risposte non vengono mai condivise.',
     stayHereNote: 'Oppure resta qui e prosegui la riflessione privata qui sopra.',
+    resultLensLabel: 'Quale parte del risultato leggere',
+    resultTabPattern: 'Il tuo schema',
+    resultTabHelps: 'Cosa aiuta',
+    resultHandoverCta: 'Scopri cosa aiuterebbe di più →',
     safety: {
       firstEyebrow: 'Verifica di confini e sicurezza',
       firstHeading: 'La tua sicurezza e stabilità vengono prima di tutto',
@@ -2683,6 +2708,10 @@ const YO_QUIZ: QuizDictionary = {
     savePatternReassurance:
       'Ọ̀fẹ́ láti bẹ̀rẹ̀. Àṣírí rẹ nìkan. A kì í pín ìdáhùn rẹ pẹ̀lú ẹnikẹ́ni.',
     stayHereNote: 'Tàbí dúró níbí kí o tẹ̀síwájú pẹ̀lú àyẹ̀wò ìkọ̀kọ̀ lókè.',
+    resultLensLabel: 'Apàkò ìpínsí re tí o fé ká',
+    resultTabPattern: 'Àpèẹ̀rẹ̀ rẹ',
+    resultTabHelps: 'Oun tí ó ṣeègbè',
+    resultHandoverCta: 'Wo oun tí yóò ṣeègbè jùlọ →',
     safety: {
       firstEyebrow: 'Àyẹ̀wò ààlà àti ààbò',
       firstHeading: 'Ààbò àti ìfarabalẹ̀ rẹ ni àkọ́kọ́',

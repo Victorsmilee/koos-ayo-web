@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { indexableRoutes } from '../src/lib/nav'
 import { PATHS, QUIZ, TOTAL_QUESTIONS } from '../src/lib/quiz'
+import { openWhatHelps } from './result-lens'
 
 /**
  * Positive end-to-end journeys across the full marketing site, mobile and
@@ -204,6 +205,7 @@ test('quiz branching reaches Before You Send for message-focused answers', async
     }
   }
 
+  await openWhatHelps(page)
   await expect(page.getByText('Where to start')).toBeVisible()
   await expect(page.getByText(PATHS.beforeYouSend.name, { exact: true })).toBeVisible()
 })

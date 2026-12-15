@@ -7,6 +7,7 @@ import {
   TOTAL_QUESTIONS,
   TOTAL_SOLO_QUESTIONS,
 } from '../src/lib/quiz'
+import { openWhatHelps, openYourPattern } from './result-lens'
 
 /**
  * The quiz at /your-pattern.
@@ -69,8 +70,10 @@ test('every question on the partnered path answers through to a result', async (
     await expect(page.getByText(`${i + 1} of ${TOTAL_QUESTIONS}`)).toBeVisible()
     await answer(page, i)
   }
+  await openWhatHelps(page)
   await expect(page.getByText('Where to start')).toBeVisible()
   await expect(page.getByText('Your pattern reflection')).toBeVisible()
+  await openWhatHelps(page)
   await expect(page.getByRole('link', { name: /Save my pattern/i })).toBeVisible()
 })
 
@@ -86,6 +89,7 @@ test('the result matches the answers, rather than being decorative', async ({ pa
     // every other rule, so the Relationship Playbook must come back.
     await answer(page, i, i === challenge ? 4 : 0)
   }
+  await openWhatHelps(page)
   await expect(page.getByText(PATHS.playbook.name, { exact: true })).toBeVisible()
   await expect(page.getByText(PATHS.interrupt.name, { exact: true })).toHaveCount(0)
 })
@@ -288,6 +292,7 @@ test('someone single takes a shorter path and is never asked about a partner', a
     await page.waitForTimeout(450)
   }
 
+  await openWhatHelps(page)
   await expect(page.getByText('Where to start')).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Past Pattern Reflection' })).toBeVisible()
   await expect(page.getByRole('link', { name: /Save my reflection/i })).toBeVisible()
@@ -316,6 +321,7 @@ test('the starting point says what you get, and settles rather than pulsing', as
 }) => {
   await start(page)
   for (let i = 0; i < TOTAL_QUESTIONS; i++) await answer(page, i)
+  await openWhatHelps(page)
   await expect(page.getByText('Where to start')).toBeVisible()
 
   const panel = page.getByText('Your starting point').locator('..')
@@ -351,8 +357,10 @@ test('without the hint, the result offers Save my pattern and a way back in', as
 }) => {
   await start(page)
   for (let i = 0; i < TOTAL_QUESTIONS; i++) await answer(page, i)
+  await openWhatHelps(page)
   await expect(page.getByText('Where to start')).toBeVisible()
 
+  await openWhatHelps(page)
   await expect(
     page.getByRole('link', { name: /Save my pattern/i }),
   ).toBeVisible()
@@ -363,14 +371,17 @@ test('without the hint, the result offers Save my pattern and a way back in', as
   await page.getByRole('button', { name: 'Not right now' }).click()
   await expect(page.getByRole('button', { name: 'Show save options' })).toBeVisible()
   await page.getByRole('button', { name: 'Show save options' }).click()
+  await openWhatHelps(page)
   await expect(page.getByRole('link', { name: /Save my pattern/i })).toBeVisible()
 })
 
 test('with the app hint, it stops asking for a second account', async ({ page }) => {
   await start(page, '?from=app')
   for (let i = 0; i < TOTAL_QUESTIONS; i++) await answer(page, i)
+  await openWhatHelps(page)
   await expect(page.getByText('Where to start')).toBeVisible()
 
+  await openWhatHelps(page)
   await expect(
     page.getByRole('link', { name: /Connect this to your account/i }),
   ).toBeVisible()
@@ -386,6 +397,7 @@ test('an unknown hint value changes nothing', async ({ page }) => {
   // has to leave the page exactly as a stranger would find it.
   await start(page, '?from=somewhere-else')
   for (let i = 0; i < TOTAL_QUESTIONS; i++) await answer(page, i)
+  await openWhatHelps(page)
   await expect(
     page.getByRole('link', { name: /Save my pattern/i }),
   ).toBeVisible()
@@ -396,6 +408,7 @@ test('both links carry the claim token, so neither path loses the answers', asyn
 }) => {
   await start(page, '?from=app')
   for (let i = 0; i < TOTAL_QUESTIONS; i++) await answer(page, i)
+  await openWhatHelps(page)
   const href = await page
     .getByRole('link', { name: /Connect this to your account/i })
     .getAttribute('href')
@@ -451,6 +464,7 @@ test('guided interactive reflection adapts to Q12 style and accuracy refinement 
     await answer(page, i, i === guideIdx ? 1 : 0)
   }
 
+  await openWhatHelps(page)
   await expect(page.getByRole('heading', { name: 'Before You Respond' })).toBeVisible()
   await expect(page.getByRole('tab', { name: 'Clear steps' })).toHaveAttribute(
     'aria-selected',
@@ -476,7 +490,9 @@ test('guided interactive reflection adapts to Q12 style and accuracy refinement 
     .click()
   await expect(page.getByText('What you just clarified')).toBeVisible()
 
-  // Accuracy feedback ("Partly") unlocks live client-side refinement lens
+  // Accuracy feedback ("Partly") unlocks live client-side refinement lens.
+  // It lives in the first lens, which the guided exercise above hid.
+  await openYourPattern(page)
   await page.getByRole('button', { name: 'Partly', exact: true }).click()
   await page
     .getByRole('button', { name: 'More about pulling back or going quiet' })

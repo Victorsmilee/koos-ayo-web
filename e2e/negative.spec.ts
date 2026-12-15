@@ -8,6 +8,7 @@ import {
   TOTAL_SOLO_QUESTIONS,
 } from '../src/lib/quiz'
 import { getQuizDictionary } from '../src/lib/locales/quiz'
+import { openWhatHelps } from './result-lens'
 
 /**
  * The result CTA in English, read from the dictionary rather than typed here.
@@ -112,6 +113,7 @@ test('repeated branch switching between solo and partnered ends consistently', a
     await pick(page, SOLO_QUESTIONS[i - 1])
   }
 
+  await openWhatHelps(page)
   await expect(page.getByText('Where to start')).toBeVisible()
   const result = await page.locator('main').innerText()
   expect(/\byour partner\b/i.test(result)).toBe(false)
@@ -136,6 +138,7 @@ test('quiz still reaches a result if background save requests fail', async ({
     await pick(page, QUIZ[i])
   }
 
+  await openWhatHelps(page)
   await expect(page.getByText('Where to start')).toBeVisible()
   const ctaHref = await page
     .getByRole('link', { name: SAVE_CTA })

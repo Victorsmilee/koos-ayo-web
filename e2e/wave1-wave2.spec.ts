@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test'
 import { GUIDES } from '../src/lib/guides'
 import { QUIZ, TOTAL_QUESTIONS } from '../src/lib/quiz'
 import { getQuizDictionary } from '../src/lib/locales/quiz'
+import { openWhatHelps, openYourPattern } from './result-lens'
 
 /**
  * End-to-end checks for Wave 1 and Wave 2 upgrades:
@@ -51,10 +52,12 @@ test('quiz result shows Primary Pattern, Secondary Tendency, 4 blocks, and 1-cli
   await expect(page.getByText('Primary pattern')).toBeVisible()
   await expect(page.getByText('Secondary tendency')).toBeVisible()
   await expect(page.getByText('Why you got this result')).toBeVisible()
+  await openWhatHelps(page)
   await expect(page.getByText('What it looks like')).toBeVisible()
   await expect(page.getByText('What usually triggers it')).toBeVisible()
   await expect(page.getByText('How it affects conversations')).toBeVisible()
   await expect(page.getByText('One practical adjustment to try this week')).toBeVisible()
+  await openYourPattern(page)
   await expect(page.getByText('Did this feel accurate?')).toBeVisible()
 
   await page.getByRole('button', { name: 'Yes', exact: true }).click()
