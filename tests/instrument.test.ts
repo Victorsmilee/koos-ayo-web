@@ -282,8 +282,15 @@ test('no question id, table name or schema is hardcoded outside its source', () 
   // real bug: 'q35' was spelled out in actions.ts and twice in
   // survey-client.tsx, so renumbering the instrument would have written
   // respondents' email addresses into the answers table.
+  // pattern-quiz.ts joined this list on 15 Dec 2026. It is the second
+  // instrument in the repository, the twelve scenario questions behind
+  // /your-pattern, and q1 to q12 are its own ids rather than copies of
+  // somebody else's. Everywhere else still has to derive them from it, which
+  // is the point: the translations overlay text onto these ids and must never
+  // restate them.
   const sources = [
     'src/lib/questions.ts',
+    'src/lib/pattern-quiz.ts',
     'src/lib/supabase-server.ts',
     'src/lib/operator.ts',
   ]
