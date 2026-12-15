@@ -136,6 +136,21 @@ test.describe('Multilingual marketing site (6 languages)', () => {
       const count = await optionRows.count()
       if (count === 0) break
       const targetIdx = step === 0 ? Math.min(3, count - 1) : 0
+
+      /*
+       * Wait for the question that is on screen to settle before clicking it.
+       *
+       * Single-select advances on a tap after a deliberate 320ms delay (see
+       * quiz-client.tsx), so a click fired while the previous question is
+       * still transitioning hits a label that is about to be replaced.
+       * Playwright reported exactly that on CI: "element is not stable",
+       * then "element was detached from the DOM". The old fixed 450ms wait
+       * was a guess that held locally and lost the race on a slower runner.
+       *
+       * Keying on the label's own id means the loop waits for the real thing
+       * it depends on rather than for a number somebody tuned.
+       */
+      const labelId = await optionRows.nth(targetIdx).getAttribute('for')
       await optionRows.nth(targetIdx).click()
 
       // If multi-select question, click Continue button
@@ -143,7 +158,14 @@ test.describe('Multilingual marketing site (6 languages)', () => {
       if (await continueBtn.isVisible().catch(() => false)) {
         await continueBtn.click()
       }
-      await page.waitForTimeout(450)
+
+      // The screen has moved on once that label is gone, or the run is over.
+      if (labelId) {
+        await page
+          .locator(`main label[for="${labelId}"]`)
+          .waitFor({ state: 'detached', timeout: 5000 })
+          .catch(() => {})
+      }
     }
 
     await expect(page.getByTestId('tier1-language-disclosure')).toBeVisible()

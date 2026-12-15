@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { GUIDES } from '../src/lib/guides'
 import { QUIZ, TOTAL_QUESTIONS } from '../src/lib/quiz'
+import { getQuizDictionary } from '../src/lib/locales/quiz'
 
 /**
  * End-to-end checks for Wave 1 and Wave 2 upgrades:
@@ -57,7 +58,17 @@ test('quiz result shows Primary Pattern, Secondary Tendency, 4 blocks, and 1-cli
   await expect(page.getByText('Did this feel accurate?')).toBeVisible()
 
   await page.getByRole('button', { name: 'Yes', exact: true }).click()
-  await expect(page.getByRole('status')).toContainText('Thank you')
+  /*
+   * Scoped to main, and the copy read from the dictionary.
+   *
+   * An unscoped getByRole('status') matched two elements on CI and one
+   * locally: the environment banner in layout.tsx is also role="status", and
+   * it only renders when NEXT_PUBLIC_APP_ENV is not production. CI builds with
+   * staging, so this passed every local run and failed every CI run.
+   */
+  await expect(page.locator('main').getByRole('status')).toContainText(
+    getQuizDictionary('en').ui.accuracyThanks,
+  )
 })
 
 test('safety, pricing, and therapists pages work and validate interest forms', async ({
