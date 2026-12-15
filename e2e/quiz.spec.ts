@@ -7,6 +7,7 @@ import {
   TOTAL_QUESTIONS,
   TOTAL_SOLO_QUESTIONS,
 } from '../src/lib/quiz'
+import { openWhatHelps } from './result-lens'
 
 /**
  * The quiz at /your-pattern.
@@ -69,8 +70,10 @@ test('every question on the partnered path answers through to a result', async (
     await expect(page.getByText(`${i + 1} of ${TOTAL_QUESTIONS}`)).toBeVisible()
     await answer(page, i)
   }
+  await openWhatHelps(page)
   await expect(page.getByText('Where to start')).toBeVisible()
   await expect(page.getByText('Your pattern reflection')).toBeVisible()
+  await openWhatHelps(page)
   await expect(page.getByRole('link', { name: /Save my pattern/i })).toBeVisible()
 })
 
@@ -288,6 +291,7 @@ test('someone single takes a shorter path and is never asked about a partner', a
     await page.waitForTimeout(450)
   }
 
+  await openWhatHelps(page)
   await expect(page.getByText('Where to start')).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Past Pattern Reflection' })).toBeVisible()
   await expect(page.getByRole('link', { name: /Save my reflection/i })).toBeVisible()
@@ -316,6 +320,7 @@ test('the starting point says what you get, and settles rather than pulsing', as
 }) => {
   await start(page)
   for (let i = 0; i < TOTAL_QUESTIONS; i++) await answer(page, i)
+  await openWhatHelps(page)
   await expect(page.getByText('Where to start')).toBeVisible()
 
   const panel = page.getByText('Your starting point').locator('..')
@@ -351,6 +356,7 @@ test('without the hint, the result offers Save my pattern and a way back in', as
 }) => {
   await start(page)
   for (let i = 0; i < TOTAL_QUESTIONS; i++) await answer(page, i)
+  await openWhatHelps(page)
   await expect(page.getByText('Where to start')).toBeVisible()
 
   await expect(
@@ -363,12 +369,14 @@ test('without the hint, the result offers Save my pattern and a way back in', as
   await page.getByRole('button', { name: 'Not right now' }).click()
   await expect(page.getByRole('button', { name: 'Show save options' })).toBeVisible()
   await page.getByRole('button', { name: 'Show save options' }).click()
+  await openWhatHelps(page)
   await expect(page.getByRole('link', { name: /Save my pattern/i })).toBeVisible()
 })
 
 test('with the app hint, it stops asking for a second account', async ({ page }) => {
   await start(page, '?from=app')
   for (let i = 0; i < TOTAL_QUESTIONS; i++) await answer(page, i)
+  await openWhatHelps(page)
   await expect(page.getByText('Where to start')).toBeVisible()
 
   await expect(

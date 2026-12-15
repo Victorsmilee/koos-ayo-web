@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { openWhatHelps } from './result-lens'
 
 const LOCALE_CHECKS = [
   { code: 'en', lang: 'en-GB', sample: /real relationships|Discover your pattern/i },
@@ -129,7 +130,10 @@ test.describe('Multilingual marketing site (6 languages)', () => {
     // Complete the shorter solo branch (4th option is "Single at the moment" -> 8 questions)
     const optionRows = page.locator('main label:has(input[type="radio"], input[type="checkbox"])')
     for (let step = 0; step < 14; step++) {
-      const done = await page.getByTestId('tier1-language-disclosure').isVisible().catch(() => false)
+      // The result is reached when its first lens is on screen. The Tier 1
+      // disclosure used to be the signal, but it sits in the second lens now
+      // and is hidden until that tab is opened.
+      const done = await page.locator('#result-pane-pattern').isVisible().catch(() => false)
       if (done) break
 
       await optionRows.first().waitFor({ state: 'visible', timeout: 5000 }).catch(() => {})
@@ -168,6 +172,7 @@ test.describe('Multilingual marketing site (6 languages)', () => {
       }
     }
 
+    await openWhatHelps(page)
     await expect(page.getByTestId('tier1-language-disclosure')).toBeVisible()
     const appLink = page.locator('a[href^="https://app.koos-ayo.com/signin"]').first()
     await expect(appLink).toBeVisible()
