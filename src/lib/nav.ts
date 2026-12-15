@@ -1,3 +1,5 @@
+import { PRODUCTS } from './products'
+
 /**
  * The site's navigation, defined once.
  *
@@ -27,21 +29,147 @@ export type NavItem = {
   status?: 'live' | 'planned'
 }
 
+export type HeaderNavEntry =
+  | {
+      kind: 'link'
+      item: NavItem
+    }
+  | {
+      kind: 'group'
+      id: 'products' | 'about' | 'more'
+      label: string
+      overviewHref?: string
+      overviewLabel?: string
+      items: readonly NavItem[]
+    }
+
+/** Named route constants for key public hubs and trust pages. */
+export const QUIZ_HREF = '/your-pattern'
+export const QUIZ_CTA = 'Discover your pattern'
+export const PRODUCTS_HREF = '/products'
+export const GUIDES_HREF = '/guides'
+export const PRICING_HREF = '/pricing'
+export const SAFETY_HREF = '/safety'
+export const THERAPISTS_HREF = '/therapists'
+
+/** Primary flat list mirrored in the footer and sitemap. */
 export const PRIMARY_NAV: readonly NavItem[] = [
   { href: '/', label: 'Home', status: 'live' },
+  { href: PRODUCTS_HREF, label: 'Products', status: 'live' },
   { href: '/how-it-works', label: 'How it works', status: 'live' },
-  { href: '/your-pattern', label: 'Your pattern', status: 'live' },
+  { href: GUIDES_HREF, label: 'Guides', status: 'live' },
   { href: '/about', label: 'About KooS', status: 'live' },
   { href: '/our-story', label: 'Our story', status: 'live' },
   { href: '/research', label: 'Research', status: 'live' },
 ]
 
-/** Secondary links. In the footer and the sitemap, not the header. */
+/** Secondary links. In the footer, header dropdowns, and sitemap. */
 export const FOOTER_NAV: readonly NavItem[] = [
+  { href: QUIZ_HREF, label: 'Your pattern', status: 'live' },
+  { href: PRICING_HREF, label: 'Pricing', status: 'live' },
+  { href: THERAPISTS_HREF, label: 'Therapists', status: 'live' },
+  { href: SAFETY_HREF, label: 'Safety and support', status: 'live' },
   { href: '/results', label: 'Research results', status: 'live' },
   { href: '/privacy', label: 'Privacy', status: 'live' },
   { href: '/terms', label: 'Terms', status: 'live' },
   { href: '/contact', label: 'Contact', status: 'live' },
+]
+
+/**
+ * Structured desktop and mobile header navigation.
+ *
+ * Every dropdown child is rendered as a standard server-rendered <a href> in
+ * SiteHeader so search and AI crawlers index every destination without needing
+ * to execute clicks.
+ */
+export const HEADER_NAV: readonly HeaderNavEntry[] = [
+  {
+    kind: 'link',
+    item: { href: '/', label: 'Home', status: 'live' },
+  },
+  {
+    kind: 'group',
+    id: 'products',
+    label: 'Products',
+    overviewHref: PRODUCTS_HREF,
+    overviewLabel: 'See all planned experiences',
+    items: PRODUCTS.map((product) => ({
+      href: `${PRODUCTS_HREF}/${product.slug}`,
+      label: product.name,
+      description: product.shortDescription,
+      status: 'live' as const,
+    })),
+  },
+  {
+    kind: 'link',
+    item: { href: '/how-it-works', label: 'How it works', status: 'live' },
+  },
+  {
+    kind: 'link',
+    item: { href: GUIDES_HREF, label: 'Guides', status: 'live' },
+  },
+  {
+    kind: 'group',
+    id: 'about',
+    label: 'About',
+    items: [
+      {
+        href: '/about',
+        label: 'About KooS',
+        description: 'Principles, privacy, and who builds KooS.',
+        status: 'live',
+      },
+      {
+        href: '/our-story',
+        label: 'Our story',
+        description: 'Why KooS started and how it is built.',
+        status: 'live',
+      },
+      {
+        href: '/contact',
+        label: 'Contact',
+        description: 'Direct email and registered EU details.',
+        status: 'live',
+      },
+    ],
+  },
+  {
+    kind: 'group',
+    id: 'more',
+    label: 'More',
+    items: [
+      {
+        href: '/research',
+        label: 'Research',
+        description: 'The anonymous AYO Relationship Study.',
+        status: 'live',
+      },
+      {
+        href: '/results',
+        label: 'Research results',
+        description: 'Published aggregate study findings.',
+        status: 'live',
+      },
+      {
+        href: PRICING_HREF,
+        label: 'Pricing',
+        description: 'Free during early access, no card required.',
+        status: 'live',
+      },
+      {
+        href: THERAPISTS_HREF,
+        label: 'Therapists',
+        description: 'Coming soon: Certified Therapist Directory.',
+        status: 'live',
+      },
+      {
+        href: SAFETY_HREF,
+        label: 'Safety and support',
+        description: 'Immediate, free international helplines.',
+        status: 'live',
+      },
+    ],
+  },
 ]
 
 /** The entries that have a page behind them today. */
@@ -49,9 +177,25 @@ export function live(items: readonly NavItem[]): readonly NavItem[] {
   return items.filter((i) => i.status !== 'planned')
 }
 
-/** Where every "start the quiz" button goes. One constant, many buttons. */
-export const QUIZ_HREF = '/your-pattern'
-export const QUIZ_CTA = 'Discover your pattern'
+/** Every live link reachable from the header (direct links, overview links, and dropdown children). */
+export function headerLinks(): readonly NavItem[] {
+  const out: NavItem[] = []
+  for (const entry of HEADER_NAV) {
+    if (entry.kind === 'link') {
+      if (entry.item.status !== 'planned') out.push(entry.item)
+    } else {
+      if (entry.overviewHref) {
+        out.push({
+          href: entry.overviewHref,
+          label: entry.overviewLabel ?? entry.label,
+          status: 'live',
+        })
+      }
+      out.push(...live(entry.items))
+    }
+  }
+  return out
+}
 
 /** The app. A different origin, so always an <a>, never next/link. */
 export const APP_SIGNIN = 'https://app.koos-ayo.com/signin'

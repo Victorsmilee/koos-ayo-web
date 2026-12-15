@@ -16,8 +16,12 @@ import {
 import { PHOTOS } from '@/lib/photos'
 import { CONTACT_EMAIL, RETENTION_PERIOD, intro } from '@/lib/questions'
 import { OPERATOR_NAME } from '@/lib/operator'
-import { QUIZ_CTA, QUIZ_HREF } from '@/lib/nav'
+import { QUIZ_HREF } from '@/lib/nav'
 import { researchPageSchema } from '@/lib/schema'
+import { localeAlternates, localePath } from '@/lib/i18n'
+import { getServerLocale, getServerPseudo } from '@/lib/i18n-server'
+import { getPagesDictionary } from '@/lib/locales/pages'
+import { getUiDictionary } from '@/lib/locales/ui'
 
 /**
  * The research page.
@@ -26,41 +30,53 @@ import { researchPageSchema } from '@/lib/schema'
  * lib/questions.ts so the site and privacy notice stay in sync.
  */
 
-export const metadata: Metadata = {
-  title: 'Research',
-  alternates: { canonical: '/research' },
-  description:
-    'Why KooS is asking people about their relationships before building ' +
-    'anything, what the study collects, and what happens to the answers.',
-  openGraph: {
-    title: 'The research behind KooS',
-    description:
-      'Why we are asking before building, what the study collects, and what ' +
-      'happens to the answers.',
-    url: '/research',
-    type: 'website',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'The research behind KooS',
-    description:
-      'Why we are asking before building, what the study collects, and what ' +
-      'happens to the answers.',
-  },
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getServerLocale()
+  const pseudo = await getServerPseudo()
+  const ui = getUiDictionary(locale, pseudo)
+  const alts = localeAlternates(locale, '/research')
+
+  return {
+    title: ui.meta.research.title,
+    alternates: { canonical: alts.canonical, languages: alts.languages },
+    description: ui.meta.research.description,
+    openGraph: {
+      title: ui.meta.research.title,
+      description: ui.meta.research.description,
+      url: alts.canonical,
+      type: 'website',
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: ui.meta.research.title,
+      description: ui.meta.research.description,
+    },
+  }
 }
 
-export default function Research() {
+export default async function Research() {
+  const locale = await getServerLocale()
+  const pseudo = await getServerPseudo()
+  const pages = getPagesDictionary(locale, pseudo)
+
   return (
     <>
       <JsonLd data={researchPageSchema()} />
       <SiteHeader />
 
       <main id="main">
-        <PageIntro eyebrow="Research" title="We asked before we built">
-          {intro.title} is an anonymous study of what actually happens in
-          relationships when things get difficult, and what kind of support
-          would genuinely help. It decides what gets built first.
+        <PageIntro
+          eyebrow={pages.research.eyebrow}
+          title={pages.research.heading}
+        >
+          {pages.research.intro}
         </PageIntro>
+
+        <div className="mx-auto max-w-content px-4 pt-6 sm:px-6 lg:px-10">
+          <p className="rounded-koos border border-line bg-surface px-4 py-3 text-xs leading-relaxed text-muted">
+            {pages.research.surveyLanguageNote}
+          </p>
+        </div>
 
         {/* Why ----------------------------------------------------------- */}
         <Section className="pt-10 sm:pt-14 lg:pt-16">
@@ -148,7 +164,7 @@ export default function Research() {
               The full detail is in the{' '}
               <Link
                 className="font-semibold text-accent underline decoration-accent/50 underline-offset-4 transition-colors hover:decoration-accent"
-                href="/privacy"
+                href={localePath(locale, '/privacy')}
               >
                 privacy notice
               </Link>
@@ -162,6 +178,38 @@ export default function Research() {
               .
             </p>
           </Prose>
+
+          <div className="mt-10 rounded-koos-lg border border-line bg-raised p-6 shadow-koos-card sm:p-8">
+            <h3 className="font-serif text-2xl font-medium text-ink">
+              Research study vs. your private KooS account
+            </h3>
+            <p className="mt-2.5 max-w-prose text-sm leading-relaxed text-muted">
+              The study and the product are completely separate activities. Your
+              private reflections are never mixed into research datasets.
+            </p>
+            <div className="mt-6 grid gap-6 border-t border-line pt-6 md:grid-cols-2">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-eyebrow text-accent">
+                  {intro.title} (anonymous research)
+                </p>
+                <ul className="mt-3 space-y-2 text-sm leading-relaxed text-ink">
+                  <li>Voluntary anonymous survey with no user account.</li>
+                  <li>Published only as aggregate counts across all respondents.</li>
+                  <li>Deleted after {RETENTION_PERIOD} and never linked to an app login.</li>
+                </ul>
+              </div>
+              <div className="border-t border-line pt-5 md:border-l md:border-t-0 md:pl-6 md:pt-0">
+                <p className="text-xs font-semibold uppercase tracking-eyebrow text-muted">
+                  Private KooS account (the product)
+                </p>
+                <ul className="mt-3 space-y-2 text-sm leading-relaxed text-ink">
+                  <li>Private reflection space for one person, with no partner dashboard.</li>
+                  <li>Never published, never sold, and never used to train public AI models.</li>
+                  <li>Remains under your control to view, edit, export, or delete anytime.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
         </Section>
 
         {/* Findings ------------------------------------------------------- */}
@@ -189,9 +237,11 @@ export default function Research() {
               </p>
             </Prose>
             <div className="mt-9 flex flex-col gap-3 sm:flex-row">
-              <CTA href="/results">Read what the research found</CTA>
-              <CTA href={QUIZ_HREF} tone="secondary">
-                {QUIZ_CTA}
+              <CTA href={localePath(locale, '/results')}>
+                {pages.results.heading}
+              </CTA>
+              <CTA href={localePath(locale, QUIZ_HREF)} tone="secondary">
+                {pages.common.takePatternCheck}
               </CTA>
             </div>
           </Split>

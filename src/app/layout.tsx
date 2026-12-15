@@ -1,10 +1,15 @@
 import type { Metadata, Viewport } from 'next'
 import { Fraunces, Inter, Montserrat } from 'next/font/google'
 import { isNotProduction } from '@/lib/app-env'
+import { LOCALE_CONFIG } from '@/lib/i18n'
+import { getServerLocale, getServerPseudo } from '@/lib/i18n-server'
+import { getUiDictionary } from '@/lib/locales/ui'
 import { OPERATOR_NAME } from '@/lib/operator'
 import { siteGraphSchema } from '@/lib/schema'
 import { SITE_NAME, SITE_URL } from '@/lib/site'
 import JsonLd from '@/components/json-ld'
+import LanguageSuggestionBanner from '@/components/language-suggestion-banner'
+import { LocaleProvider } from '@/components/locale-provider'
 import SiteAnalytics from '@/components/analytics'
 import './globals.css'
 
@@ -12,23 +17,25 @@ import './globals.css'
  * Montserrat is the voice of the site: headings, navigation, buttons, body.
  * Inter stays loaded strictly for wordmark.tsx, which draws the logo against
  * Inter Bold's metrics. Fraunces carries optical-size display headlines.
+ * latin-ext ensures Estonian, Spanish, Portuguese, Italian, and Yoruba
+ * diacritics render crisply without fallback jumps.
  */
 const montserrat = Montserrat({
-  subsets: ['latin'],
+  subsets: ['latin', 'latin-ext'],
   weight: ['400', '500', '600', '700'],
   variable: '--font-montserrat',
   display: 'swap',
 })
 
 const inter = Inter({
-  subsets: ['latin'],
+  subsets: ['latin', 'latin-ext'],
   weight: ['700'],
   variable: '--font-inter',
   display: 'swap',
 })
 
 const fraunces = Fraunces({
-  subsets: ['latin'],
+  subsets: ['latin', 'latin-ext'],
   display: 'swap',
   axes: ['opsz'],
   variable: '--font-fraunces',
@@ -109,10 +116,18 @@ document.documentElement.setAttribute('data-theme',dark?'dark':'light');
 const appEnv = process.env.NEXT_PUBLIC_APP_ENV
 const showEnvBanner = isNotProduction(appEnv)
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({
+  children,
+}: {
+  children: React.ReactNode
+}) {
+  const locale = await getServerLocale()
+  const pseudo = await getServerPseudo()
+  const ui = getUiDictionary(locale, pseudo)
+
   return (
     <html
-      lang="en"
+      lang={LOCALE_CONFIG[locale].bcp47}
       className={`${montserrat.variable} ${inter.variable} ${fraunces.variable}`}
       suppressHydrationWarning
     >
@@ -126,9 +141,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body>
-        <JsonLd data={siteGraphSchema()} />
+        <JsonLd data={siteGraphSchema(locale)} />
         <a href="#main" className="koos-skip">
-          Skip to content
+          {ui.skipToContent}
         </a>
         {/* Everywhere except /whatdoyouthink. See the component for why. */}
         <SiteAnalytics />
@@ -140,7 +155,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             {appEnv === 'staging' ? 'STAGING' : 'PREVIEW'}, not the live site
           </div>
         )}
-        {children}
+        <LocaleProvider locale={locale} pseudo={pseudo}>
+          <LanguageSuggestionBanner />
+          {children}
+        </LocaleProvider>
       </body>
     </html>
   )

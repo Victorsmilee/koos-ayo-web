@@ -7,6 +7,31 @@ import {
   TOTAL_QUESTIONS,
   TOTAL_SOLO_QUESTIONS,
 } from '../src/lib/quiz'
+import { getQuizDictionary } from '../src/lib/locales/quiz'
+
+/**
+ * The result CTA in English, read from the dictionary rather than typed here.
+ * The label changed on 13 Dec 2026 from "Create an account" to the copy below,
+ * and a literal in this file would have gone stale silently.
+ */
+const SAVE_CTA = getQuizDictionary('en').ui.savePatternCta
+
+/**
+ * Answer the question on screen. A multi-select question does not advance on a
+ * tap: the answer is not complete until the person says it is, so it needs the
+ * Continue button. Choose-up-to-two arrived on 12 Dec 2026 and this loop had
+ * been written when every question advanced on a single tap.
+ */
+async function pick(
+  page: import('@playwright/test').Page,
+  question: { options: readonly string[]; multiple?: boolean },
+  choice = 0,
+) {
+  await page.getByText(question.options[choice], { exact: true }).click()
+  if (question.multiple) {
+    await page.getByRole('button', { name: /Continue|See where to start/ }).click()
+  }
+}
 
 /**
  * Negative flows, boundary conditions, layout overflow guards, and offline
@@ -84,8 +109,7 @@ test('repeated branch switching between solo and partnered ends consistently', a
   await expect(page.getByText(`2 of ${TOTAL_SOLO_QUESTIONS}`)).toBeVisible()
 
   for (let i = 1; i < TOTAL_SOLO_QUESTIONS; i++) {
-    const q = SOLO_QUESTIONS[i - 1]
-    await page.getByText(q.options[0], { exact: true }).click()
+    await pick(page, SOLO_QUESTIONS[i - 1])
   }
 
   await expect(page.getByText('Where to start')).toBeVisible()
@@ -109,16 +133,12 @@ test('quiz still reaches a result if background save requests fail', async ({
   await page.getByRole('button', { name: 'I agree, start' }).click()
 
   for (let i = 0; i < TOTAL_QUESTIONS; i++) {
-    const q = QUIZ[i]
-    await page.getByText(q.options[0], { exact: true }).click()
-    if (q.multiple) {
-      await page.getByRole('button', { name: /Continue|See where to start/ }).click()
-    }
+    await pick(page, QUIZ[i])
   }
 
   await expect(page.getByText('Where to start')).toBeVisible()
   const ctaHref = await page
-    .getByRole('link', { name: /Create an account/i })
+    .getByRole('link', { name: SAVE_CTA })
     .getAttribute('href')
   // No claim_token should be promised when the background save failed.
   expect(ctaHref).toBeTruthy()

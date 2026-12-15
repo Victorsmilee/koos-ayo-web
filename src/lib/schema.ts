@@ -1,4 +1,15 @@
-import { CONTACT_EMAIL, QUIZ_HREF } from '@/lib/nav'
+import type { Guide } from '@/lib/guides'
+import { DEFAULT_LOCALE, LOCALES, localePath, type Locale } from '@/lib/i18n'
+import type { ProductExperience } from '@/lib/products'
+import {
+  CONTACT_EMAIL,
+  GUIDES_HREF,
+  PRICING_HREF,
+  PRODUCTS_HREF,
+  QUIZ_HREF,
+  SAFETY_HREF,
+  THERAPISTS_HREF,
+} from '@/lib/nav'
 import {
   OPERATOR_ADDRESS,
   OPERATOR_COUNTRY,
@@ -10,14 +21,16 @@ import { SITE_BRAND_FULL, SITE_NAME, SITE_URL, siteHref } from '@/lib/site'
 /**
  * Schema.org JSON-LD builders for search engines and AI answer engines.
  *
- * Every company name, address, email, and question count is derived from its
- * single source of truth so structured data can never drift from visible copy.
+ * Every company name, address, email, and route is derived from its single
+ * source of truth so structured data can never drift from visible copy.
  */
 
 const ORG_ID = `${SITE_URL}/#organization`
 const WEBSITE_ID = `${SITE_URL}/#website`
 
-export function siteGraphSchema(): Record<string, unknown> {
+export function siteGraphSchema(
+  locale: Locale = DEFAULT_LOCALE,
+): Record<string, unknown> {
   return {
     '@context': 'https://schema.org',
     '@graph': [
@@ -44,18 +57,19 @@ export function siteGraphSchema(): Record<string, unknown> {
           '@type': 'ContactPoint',
           contactType: 'customer support',
           email: CONTACT_EMAIL,
-          availableLanguage: ['en'],
+          availableLanguage: [...LOCALES],
         },
       },
       {
         '@type': 'WebSite',
         '@id': WEBSITE_ID,
-        url: SITE_URL,
+        url: siteHref(localePath(locale, '/')),
         name: SITE_NAME,
         alternateName: SITE_BRAND_FULL,
         description:
           'KooS is a private relationship coach being built for the moment a disagreement starts.',
-        inLanguage: 'en',
+        inLanguage: locale,
+        availableLanguage: [...LOCALES],
         publisher: { '@id': ORG_ID },
       },
     ],
@@ -64,6 +78,7 @@ export function siteGraphSchema(): Record<string, unknown> {
 
 export function breadcrumbSchema(
   items: { name: string; path: string }[],
+  locale: Locale = DEFAULT_LOCALE,
 ): Record<string, unknown> {
   return {
     '@context': 'https://schema.org',
@@ -72,20 +87,23 @@ export function breadcrumbSchema(
       '@type': 'ListItem',
       position: index + 1,
       name: item.name,
-      item: siteHref(item.path),
+      item: siteHref(localePath(locale, item.path)),
     })),
   }
 }
 
-export function homePageSchema(): Record<string, unknown> {
+export function homePageSchema(
+  locale: Locale = DEFAULT_LOCALE,
+): Record<string, unknown> {
   return {
     '@context': 'https://schema.org',
     '@graph': [
       {
         '@type': 'WebPage',
-        '@id': `${SITE_URL}/#webpage`,
-        url: SITE_URL,
-        name: 'KooS: learn how your relationship actually works',
+        '@id': `${siteHref(localePath(locale, '/'))}#webpage`,
+        url: siteHref(localePath(locale, '/')),
+        name: 'KooS: understand your patterns, change how you respond',
+        inLanguage: locale,
         isPartOf: { '@id': WEBSITE_ID },
         about: { '@id': ORG_ID },
         primaryImageOfPage: {
@@ -93,15 +111,15 @@ export function homePageSchema(): Record<string, unknown> {
           url: siteHref(PHOTOS.heroCouple.src),
         },
         description:
-          'KooS is a private relationship coach being built for the moment an argument starts. Answer a few questions and see the pattern you fall into when you disagree.',
+          'Understand your patterns and change how you respond during difficult moments. KooS is a private relationship coach in development with a free two-minute pattern check.',
       },
       {
         '@type': 'WebApplication',
         name: `${SITE_NAME} Pattern Reflection`,
-        url: siteHref(QUIZ_HREF),
+        url: siteHref(localePath(locale, QUIZ_HREF)),
         applicationCategory: 'LifestyleApplication',
         operatingSystem: 'Any',
-        inLanguage: 'en',
+        inLanguage: [...LOCALES],
         creator: { '@id': ORG_ID },
         description:
           'A free reflection quiz about what happens when you disagree, taking about two minutes with no account required.',
@@ -116,26 +134,10 @@ export function homePageSchema(): Record<string, unknown> {
         mainEntity: [
           {
             '@type': 'Question',
-            name: 'What is KooS?',
+            name: 'Does my partner need an account?',
             acceptedAnswer: {
               '@type': 'Answer',
-              text: 'KOOS-AYO means together, with joy. Written KooS, it is a private relationship intelligence product being built for the thirty seconds between feeling something during a disagreement and deciding how to respond.',
-            },
-          },
-          {
-            '@type': 'Question',
-            name: 'How is KooS different from asking a general AI chatbot?',
-            acceptedAnswer: {
-              '@type': 'Answer',
-              text: 'A general chatbot gives a one-off answer and never checks whether what it suggested worked. KooS is being designed around a closed feedback loop: capture the moment, separate feeling from story, choose a response, act in real life, and report whether it helped.',
-            },
-          },
-          {
-            '@type': 'Question',
-            name: 'Does my partner need to join KooS?',
-            acceptedAnswer: {
-              '@type': 'Answer',
-              text: 'No. Everything is designed for one person working on their own side of the relationship. There is no partner view, no shared feed, and no invitation required.',
+              text: 'No. Everything is designed for one person working on their own side of the relationship. There is no partner dashboard, no shared feed, and no invitation required.',
             },
           },
           {
@@ -148,10 +150,26 @@ export function homePageSchema(): Record<string, unknown> {
           },
           {
             '@type': 'Question',
-            name: 'How is my privacy protected?',
+            name: 'Is my data private?',
             acceptedAnswer: {
               '@type': 'Answer',
-              text: 'The site runs in Frankfurt and the database is hosted in the European Union. The pattern quiz stores answers without your name or email address, runs no tracking pixels or analytics, and your writing is never sold or used for advertising.',
+              text: 'Yes. The site runs in Frankfurt and the database is hosted in the European Union. The pattern check stores answers without your name or email address, runs zero advertising pixels, and never trains public AI models.',
+            },
+          },
+          {
+            '@type': 'Question',
+            name: 'Would KooS remember previous conversations?',
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: 'Only what you choose to keep. A planned Relationship Playbook is designed to save only the patterns and approaches you confirm, rather than silently building a hidden profile.',
+            },
+          },
+          {
+            '@type': 'Question',
+            name: 'Can I correct or delete information?',
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: 'Yes. You would be able to read, edit, export, or erase what is saved in your account at any time, and you can stop using the quiz or request deletion whenever you choose.',
             },
           },
         ],
@@ -160,55 +178,84 @@ export function homePageSchema(): Record<string, unknown> {
   }
 }
 
-export function howItWorksSchema(): Record<string, unknown> {
+export function howItWorksSchema(
+  locale: Locale = DEFAULT_LOCALE,
+): Record<string, unknown> {
   return {
     '@context': 'https://schema.org',
     '@graph': [
-      breadcrumbSchema([
-        { name: 'Home', path: '/' },
-        { name: 'How it works', path: '/how-it-works' },
-      ]),
+      breadcrumbSchema(
+        [
+          { name: 'Home', path: '/' },
+          { name: 'How it works', path: '/how-it-works' },
+        ],
+        locale,
+      ),
       {
         '@type': 'HowTo',
-        name: 'How the planned KooS relationship loop would work',
+        name: 'How the planned KooS five-step flow would work',
+        inLanguage: locale,
         description:
-          'A six-step reflection loop being built to pause before reacting, choose a deliberate response, and measure what works.',
+          'A five-step reflection flow being built to spot your pattern, pause before reacting, pressure-test your view, choose a response, and learn what worked.',
         step: [
           {
             '@type': 'HowToStep',
             position: 1,
-            name: 'Something happened',
-            text: 'Put the moment down briefly while it is fresh: what happened, what you feel, and what you are tempted to do.',
+            name: 'Spot your pattern',
+            text: 'Take the free two-minute Your Pattern reflection check with no account required.',
           },
           {
             '@type': 'HowToStep',
             position: 2,
-            name: 'Understand it',
-            text: 'Separate the feeling, the fact, and the story between them, with planned experiences Two Truths and opt-in Challenge Me.',
+            name: 'Pause and separate fact from story',
+            text: 'Use the planned Reaction Interrupt or Speak with Soul voice reflection to capture what happened, what you feel, and what you are tempted to do.',
           },
           {
             '@type': 'HowToStep',
             position: 3,
-            name: 'Choose a response',
-            text: 'Pause with the planned Reaction Interrupt and pick one of six response directions: pause, calm, curious, constructive, repair, or hold a boundary.',
+            name: 'Pressure-test your view',
+            text: 'Explore the planned Two Truths and opt-in Challenge Me modes to hold both perspectives before reacting.',
           },
           {
             '@type': 'HowToStep',
             position: 4,
-            name: 'Act in real life',
-            text: 'You act rather than the app. A planned Before You Send check would read back how a draft message might land in tone. KooS never sends messages for you.',
+            name: 'Choose your next move',
+            text: 'Choose among six response pathways and optionally preview tone with the planned Before You Send check. You act in real life, never the app.',
           },
           {
             '@type': 'HowToStep',
             position: 5,
-            name: 'Say what happened',
-            text: 'Report the real-world outcome later with one tap: better, the same, or worse, through the planned Outcome Feedback step.',
+            name: 'Learn what actually worked',
+            text: 'Report real-world outcomes later with one tap through planned Outcome Feedback to build your private, editable Relationship Playbook.',
+          },
+        ],
+      },
+      {
+        '@type': 'FAQPage',
+        mainEntity: [
+          {
+            '@type': 'Question',
+            name: 'Does my partner need an account for this to work?',
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: 'No. Every step is designed for one person working privately on their own reactions. There is no partner dashboard and no invitation required.',
+            },
           },
           {
-            '@type': 'HowToStep',
-            position: 6,
-            name: 'It gets more useful',
-            text: 'Build a private, editable Relationship Playbook of approaches that have genuinely worked in your own situation.',
+            '@type': 'Question',
+            name: 'Is KooS therapy or a replacement for a counsellor?',
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: 'No. KooS is not therapy or medical care. When a situation calls for licensed human support, we aim to say so clearly and point toward qualified help.',
+            },
+          },
+          {
+            '@type': 'Question',
+            name: 'Is my data private, and can I edit or delete it?',
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: 'Yes. Your reflections would remain private to you, never sold or used to train public AI models, and editable or erasable whenever you choose.',
+            },
           },
         ],
       },
@@ -216,18 +263,24 @@ export function howItWorksSchema(): Record<string, unknown> {
   }
 }
 
-export function quizPageSchema(): Record<string, unknown> {
+export function quizPageSchema(
+  locale: Locale = DEFAULT_LOCALE,
+): Record<string, unknown> {
   return {
     '@context': 'https://schema.org',
     '@graph': [
-      breadcrumbSchema([
-        { name: 'Home', path: '/' },
-        { name: 'Your pattern', path: QUIZ_HREF },
-      ]),
+      breadcrumbSchema(
+        [
+          { name: 'Home', path: '/' },
+          { name: 'Your pattern', path: QUIZ_HREF },
+        ],
+        locale,
+      ),
       {
         '@type': 'WebPage',
-        url: siteHref(QUIZ_HREF),
+        url: siteHref(localePath(locale, QUIZ_HREF)),
         name: 'Your pattern: relationship disagreement reflection quiz',
+        inLanguage: locale,
         isPartOf: { '@id': WEBSITE_ID },
         description:
           'A few questions about what happens when you disagree, taking about two minutes with no account required.',
@@ -235,7 +288,6 @@ export function quizPageSchema(): Record<string, unknown> {
           '@type': 'Quiz',
           name: 'Discover your disagreement pattern',
           about: 'Communication and conflict patterns in relationships',
-          educationalAlignment: undefined,
           typicalAgeRange: '18-',
           isAccessibleForFree: true,
         },
@@ -244,18 +296,24 @@ export function quizPageSchema(): Record<string, unknown> {
   }
 }
 
-export function aboutPageSchema(): Record<string, unknown> {
+export function aboutPageSchema(
+  locale: Locale = DEFAULT_LOCALE,
+): Record<string, unknown> {
   return {
     '@context': 'https://schema.org',
     '@graph': [
-      breadcrumbSchema([
-        { name: 'Home', path: '/' },
-        { name: 'About KooS', path: '/about' },
-      ]),
+      breadcrumbSchema(
+        [
+          { name: 'Home', path: '/' },
+          { name: 'About KooS', path: '/about' },
+        ],
+        locale,
+      ),
       {
         '@type': 'AboutPage',
-        url: siteHref('/about'),
+        url: siteHref(localePath(locale, '/about')),
         name: 'About KooS',
+        inLanguage: locale,
         isPartOf: { '@id': WEBSITE_ID },
         mainEntity: { '@id': ORG_ID },
       },
@@ -263,18 +321,24 @@ export function aboutPageSchema(): Record<string, unknown> {
   }
 }
 
-export function ourStorySchema(): Record<string, unknown> {
+export function ourStorySchema(
+  locale: Locale = DEFAULT_LOCALE,
+): Record<string, unknown> {
   return {
     '@context': 'https://schema.org',
     '@graph': [
-      breadcrumbSchema([
-        { name: 'Home', path: '/' },
-        { name: 'Our story', path: '/our-story' },
-      ]),
+      breadcrumbSchema(
+        [
+          { name: 'Home', path: '/' },
+          { name: 'Our story', path: '/our-story' },
+        ],
+        locale,
+      ),
       {
         '@type': 'AboutPage',
-        url: siteHref('/our-story'),
+        url: siteHref(localePath(locale, '/our-story')),
         name: 'Our story',
+        inLanguage: locale,
         isPartOf: { '@id': WEBSITE_ID },
         mainEntity: { '@id': ORG_ID },
       },
@@ -282,18 +346,24 @@ export function ourStorySchema(): Record<string, unknown> {
   }
 }
 
-export function researchPageSchema(): Record<string, unknown> {
+export function researchPageSchema(
+  locale: Locale = DEFAULT_LOCALE,
+): Record<string, unknown> {
   return {
     '@context': 'https://schema.org',
     '@graph': [
-      breadcrumbSchema([
-        { name: 'Home', path: '/' },
-        { name: 'Research', path: '/research' },
-      ]),
+      breadcrumbSchema(
+        [
+          { name: 'Home', path: '/' },
+          { name: 'Research', path: '/research' },
+        ],
+        locale,
+      ),
       {
         '@type': 'WebPage',
-        url: siteHref('/research'),
+        url: siteHref(localePath(locale, '/research')),
         name: 'The research behind KooS',
+        inLanguage: locale,
         isPartOf: { '@id': WEBSITE_ID },
         mainEntity: {
           '@type': 'Dataset',
@@ -302,44 +372,205 @@ export function researchPageSchema(): Record<string, unknown> {
             'An anonymous research study exploring what happens during difficult moments in relationships and what support would genuinely help. Summary statistics are published only in aggregate after collection closes.',
           creator: { '@id': ORG_ID },
           isAccessibleForFree: true,
-          url: siteHref('/results'),
+          url: siteHref(localePath(locale, '/results')),
         },
       },
     ],
   }
 }
 
-export function resultsPageSchema(): Record<string, unknown> {
+export function resultsPageSchema(
+  locale: Locale = DEFAULT_LOCALE,
+): Record<string, unknown> {
   return {
     '@context': 'https://schema.org',
     '@graph': [
-      breadcrumbSchema([
-        { name: 'Home', path: '/' },
-        { name: 'Research', path: '/research' },
-        { name: 'Research results', path: '/results' },
-      ]),
+      breadcrumbSchema(
+        [
+          { name: 'Home', path: '/' },
+          { name: 'Research', path: '/research' },
+          { name: 'Research results', path: '/results' },
+        ],
+        locale,
+      ),
       {
         '@type': 'WebPage',
-        url: siteHref('/results'),
+        url: siteHref(localePath(locale, '/results')),
         name: 'What the research found',
+        inLanguage: locale,
         isPartOf: { '@id': WEBSITE_ID },
       },
     ],
   }
 }
 
-export function contactPageSchema(): Record<string, unknown> {
+export function safetyPageSchema(
+  locale: Locale = DEFAULT_LOCALE,
+): Record<string, unknown> {
   return {
     '@context': 'https://schema.org',
     '@graph': [
-      breadcrumbSchema([
-        { name: 'Home', path: '/' },
-        { name: 'Contact', path: '/contact' },
-      ]),
+      breadcrumbSchema(
+        [
+          { name: 'Home', path: '/' },
+          { name: 'Safety and support', path: SAFETY_HREF },
+        ],
+        locale,
+      ),
+      {
+        '@type': 'WebPage',
+        url: siteHref(localePath(locale, SAFETY_HREF)),
+        name: 'Safety and support resources',
+        inLanguage: locale,
+        isPartOf: { '@id': WEBSITE_ID },
+        description:
+          'Immediate, free, and confidential international crisis and domestic support helplines without requiring an account.',
+      },
+    ],
+  }
+}
+
+export function pricingPageSchema(
+  locale: Locale = DEFAULT_LOCALE,
+): Record<string, unknown> {
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      breadcrumbSchema(
+        [
+          { name: 'Home', path: '/' },
+          { name: 'Pricing preview', path: PRICING_HREF },
+        ],
+        locale,
+      ),
+      {
+        '@type': 'WebPage',
+        url: siteHref(localePath(locale, PRICING_HREF)),
+        name: 'KooS early-access pricing preview',
+        inLanguage: locale,
+        isPartOf: { '@id': WEBSITE_ID },
+        description:
+          'Free to test during early access with no payment card required. Preview the planned Free tier, KooS Plus, Founding Member rate, and future Certified Therapist Directory.',
+      },
+    ],
+  }
+}
+
+export function therapistsPageSchema(
+  locale: Locale = DEFAULT_LOCALE,
+): Record<string, unknown> {
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      breadcrumbSchema(
+        [
+          { name: 'Home', path: '/' },
+          { name: 'Certified Therapist Directory', path: THERAPISTS_HREF },
+        ],
+        locale,
+      ),
+      {
+        '@type': 'WebPage',
+        url: siteHref(localePath(locale, THERAPISTS_HREF)),
+        name: 'Certified Therapist Directory (Coming soon)',
+        inLanguage: locale,
+        isPartOf: { '@id': WEBSITE_ID },
+        description:
+          'Coming soon: a vetted directory of licensed relationship therapists by region.',
+      },
+    ],
+  }
+}
+
+export function guidesHubSchema(
+  locale: Locale = DEFAULT_LOCALE,
+): Record<string, unknown> {
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      breadcrumbSchema(
+        [
+          { name: 'Home', path: '/' },
+          { name: 'Guides', path: GUIDES_HREF },
+        ],
+        locale,
+      ),
+      {
+        '@type': 'CollectionPage',
+        url: siteHref(localePath(locale, GUIDES_HREF)),
+        name: 'KooS Guides for hard conversations',
+        inLanguage: locale,
+        isPartOf: { '@id': WEBSITE_ID },
+        description:
+          'Plain, practical relationship guides on repeating arguments, shutting down, defensiveness, expressing needs calmly, and reconnecting after a disagreement.',
+      },
+    ],
+  }
+}
+
+export function guideArticleSchema(
+  guide: Guide,
+  locale: Locale = DEFAULT_LOCALE,
+): Record<string, unknown> {
+  const path = `/guides/${guide.slug}`
+  const localizedPath = localePath(locale, path)
+  const photo = PHOTOS[guide.photoId]
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      breadcrumbSchema(
+        [
+          { name: 'Home', path: '/' },
+          { name: 'Guides', path: GUIDES_HREF },
+          { name: guide.title, path },
+        ],
+        locale,
+      ),
+      {
+        '@type': 'Article',
+        headline: guide.title,
+        description: guide.description,
+        url: siteHref(localizedPath),
+        datePublished: guide.publishedDate,
+        dateModified: guide.publishedDate,
+        inLanguage: 'en',
+        author: { '@id': ORG_ID },
+        publisher: { '@id': ORG_ID },
+        mainEntityOfPage: {
+          '@type': 'WebPage',
+          '@id': siteHref(localizedPath),
+        },
+        ...(photo?.src
+          ? {
+              image: {
+                '@type': 'ImageObject',
+                url: siteHref(photo.src),
+              },
+            }
+          : {}),
+      },
+    ],
+  }
+}
+
+export function contactPageSchema(
+  locale: Locale = DEFAULT_LOCALE,
+): Record<string, unknown> {
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      breadcrumbSchema(
+        [
+          { name: 'Home', path: '/' },
+          { name: 'Contact', path: '/contact' },
+        ],
+        locale,
+      ),
       {
         '@type': 'ContactPage',
-        url: siteHref('/contact'),
+        url: siteHref(localePath(locale, '/contact')),
         name: 'Contact KooS',
+        inLanguage: locale,
         isPartOf: { '@id': WEBSITE_ID },
         mainEntity: { '@id': ORG_ID },
       },
@@ -347,19 +578,80 @@ export function contactPageSchema(): Record<string, unknown> {
   }
 }
 
-export function termsPageSchema(): Record<string, unknown> {
+export function termsPageSchema(
+  locale: Locale = DEFAULT_LOCALE,
+): Record<string, unknown> {
   return {
     '@context': 'https://schema.org',
     '@graph': [
-      breadcrumbSchema([
-        { name: 'Home', path: '/' },
-        { name: 'Terms of use', path: '/terms' },
-      ]),
+      breadcrumbSchema(
+        [
+          { name: 'Home', path: '/' },
+          { name: 'Terms of use', path: '/terms' },
+        ],
+        locale,
+      ),
       {
         '@type': 'WebPage',
-        url: siteHref('/terms'),
+        url: siteHref(localePath(locale, '/terms')),
         name: 'Terms of use',
+        inLanguage: locale,
         isPartOf: { '@id': WEBSITE_ID },
+      },
+    ],
+  }
+}
+
+export function productsHubSchema(
+  locale: Locale = DEFAULT_LOCALE,
+): Record<string, unknown> {
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      breadcrumbSchema(
+        [
+          { name: 'Home', path: '/' },
+          { name: 'Products', path: PRODUCTS_HREF },
+        ],
+        locale,
+      ),
+      {
+        '@type': 'CollectionPage',
+        url: siteHref(localePath(locale, PRODUCTS_HREF)),
+        name: 'Planned KooS experiences for hard relationship moments',
+        inLanguage: locale,
+        isPartOf: { '@id': WEBSITE_ID },
+        description:
+          'Overview of the seven planned KooS experiences: Reaction Interrupt, Before You Send, Two Truths, Challenge Me, Speak with Soul, Outcome Feedback, and Relationship Playbook.',
+      },
+    ],
+  }
+}
+
+export function productDetailSchema(
+  product: ProductExperience,
+  locale: Locale = DEFAULT_LOCALE,
+): Record<string, unknown> {
+  const path = `${PRODUCTS_HREF}/${product.slug}`
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      breadcrumbSchema(
+        [
+          { name: 'Home', path: '/' },
+          { name: 'Products', path: PRODUCTS_HREF },
+          { name: product.name, path },
+        ],
+        locale,
+      ),
+      {
+        '@type': 'WebPage',
+        url: siteHref(localePath(locale, path)),
+        name: `${product.name} | Planned KooS experience`,
+        description: product.description,
+        inLanguage: locale,
+        isPartOf: { '@id': WEBSITE_ID },
+        about: { '@id': ORG_ID },
       },
     ],
   }

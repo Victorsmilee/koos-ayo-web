@@ -2,28 +2,57 @@
 
 > KooS (full brand name KOOS-AYO, meaning "together, with joy") is a private, individual-first relationship intelligence product in development, built for the thirty seconds between feeling something during a disagreement and reacting to it. Operated by Eben EIO Global OÜ (Tallinn, Estonia).
 
-KooS is not yet open behind a sign-in. What is live on this site today is an interactive reflection quiz at `/your-pattern` (about two minutes, no account needed) and documentation of The AYO Relationship Study. All planned in-app experiences are explicitly framed as planned until built.
+KooS is free to test during early access with no payment card required. What is live on this site today is an interactive reflection quiz at `/en/your-pattern` (about two minutes, no account needed), problem-led guides at `/en/guides`, safety resources at `/en/safety`, early-access pricing preview at `/en/pricing`, a Certified Therapist Directory preview at `/en/therapists`, and documentation of The AYO Relationship Study. All planned in-app experiences are explicitly framed as planned until built.
 
-## Key Pages
+## Languages & Regional Editions
 
-- [Home](https://koos-ayo.com/): Overview of KooS, why the next thirty seconds matter, how the planned feedback loop works, privacy commitments, and clear boundaries.
-- [Your Pattern Quiz](https://koos-ayo.com/your-pattern): Interactive eight-question reflection quiz (five questions on the solo path) about what happens during disagreements, ending with one concrete starting point. Free, about two minutes, no account required.
-- [How It Works](https://koos-ayo.com/how-it-works): Detailed walkthrough of the six-stage planned loop (Capture, Understand, Choose, Act, Say What Happened, Playbook) and the six planned named experiences.
-- [About KooS](https://koos-ayo.com/about): Why KooS is being built, the four core principles, company registration (Eben EIO Global OÜ, Estonia), EU hosting, and honest development status.
-- [Research](https://koos-ayo.com/research): Why KooS runs The AYO Relationship Study before building features, how answers are anonymised and stored in the EU, and the 24-month retention limit.
-- [Research Results](https://koos-ayo.com/results): Public aggregate findings page (figures withheld while collection remains open to avoid anchoring bias).
-- [Contact](https://koos-ayo.com/contact): Direct email contact (`hello@koos-ayo.com`), registered company details, and crisis safety notice.
-- [Terms of Use](https://koos-ayo.com/terms): Plain-language terms covering koos-ayo.com, the quiz, and the research study under Estonian law.
+Every public marketing page and the pattern reflection check are available under six language-prefixed URL trees with symmetric `hreflang` alternates (`x-default` points to `/en`):
+
+- **English (`/en`)**: Tier 2 (full website, pattern check, and app availability)
+- **Español (`/es`)**: Tier 1 (full marketing website, pattern check, results, and guided reflection exercise; honest coaching-language disclosure shown before sign-up)
+- **Português (`/pt`)**: Tier 1 (full marketing website, pattern check, results, and guided reflection exercise; honest disclosure before sign-up)
+- **Eesti (`/et`)**: Tier 1 (full marketing website, pattern check, results, and guided reflection exercise; honest disclosure before sign-up)
+- **Italiano (`/it`)**: Tier 1 (full marketing website, pattern check, results, and guided reflection exercise; honest disclosure before sign-up)
+- **Yorùbá (`/yo`)**: Tier 1 (full marketing website, pattern check, results, and guided reflection exercise with full UTF-8 diacritics; honest disclosure before sign-up)
+
+All outbound links to `app.koos-ayo.com/signin` carry `?lang=<code>` (and `?quiz=<uuid>&lang=<code>` from the pattern check results) so the user's selected language travels smoothly into the app.
+
+## Key Pages (English Canonical; mirrored under `/es`, `/pt`, `/et`, `/it`, `/yo`)
+
+- [Home](https://koos-ayo.com/en): Outcome-led overview ("Understand your patterns. Change how you respond."), plain-language loop, visual previews, What KooS Is / Isn't table, trust & privacy band, and FAQs.
+- [Your Pattern Quiz](https://koos-ayo.com/en/your-pattern): Free situational reflection check (about two minutes, no account required) delivering a non-diagnostic Primary Pattern, Secondary Tendency, "Why you got this result", 4 practical blocks, guided client-side reflection, and seamless handoff to the app.
+- [Planned Products](https://koos-ayo.com/en/products): Individual pages explaining each of KooS's seven planned experiences.
+  - [Reaction Interrupt](https://koos-ayo.com/en/products/reaction-interrupt)
+  - [Before You Send](https://koos-ayo.com/en/products/before-you-send)
+  - [Two Truths](https://koos-ayo.com/en/products/two-truths)
+  - [Challenge Me](https://koos-ayo.com/en/products/challenge-me)
+  - [Speak with Soul](https://koos-ayo.com/en/products/speak-with-soul)
+  - [Outcome Feedback](https://koos-ayo.com/en/products/outcome-feedback)
+  - [Relationship Playbook](https://koos-ayo.com/en/products/relationship-playbook)
+- [How It Works](https://koos-ayo.com/en/how-it-works): Five-step user flow (Spot your pattern, Pause and separate fact from story, Pressure-test your view, Choose your next move, Learn what actually worked) and planned experience previews.
+- [Guides](https://koos-ayo.com/en/guides): Practical, non-clinical guides written for the moments after a hard conversation.
+  - [Why do we keep having the same arguments?](https://koos-ayo.com/en/guides/why-we-keep-having-the-same-arguments)
+  - [Why do I shut down during arguments?](https://koos-ayo.com/en/guides/why-i-shut-down-during-arguments)
+  - [Why do I get defensive when criticised?](https://koos-ayo.com/en/guides/why-i-get-defensive-when-criticised)
+  - [How to express your needs without starting an argument](https://koos-ayo.com/en/guides/express-needs-without-starting-an-argument)
+  - [How do I reconnect after an argument?](https://koos-ayo.com/en/guides/how-to-reconnect-after-an-argument)
+- [Pricing Preview](https://koos-ayo.com/en/pricing): Transparent early-access pricing preview (Free tier, KooS Plus, Founding Member, and future Certified Therapist Directory), free to test during early access with no card required.
+- [Certified Therapist Directory](https://koos-ayo.com/en/therapists): Coming-soon preview with interest forms for people seeking vetted licensed therapists and clinicians applying to join.
+- [Safety and Support](https://koos-ayo.com/en/safety): Immediate, free, confidential international crisis and domestic support helplines with country-agnostic selector (Estonia, Spain, Portugal, Brazil, Italy, Nigeria, UK, US, and global Find A Helpline) without requiring sign-up.
+- [About KooS](https://koos-ayo.com/en/about): Why KooS is being built, core principles, company registration (Eben EIO Global OÜ, Estonia), and EU hosting.
+- [Our Story](https://koos-ayo.com/en/our-story): Honest founder narrative behind KooS.
+- [Research](https://koos-ayo.com/en/research): Why KooS runs The AYO Relationship Study anonymously and completely separate from private KooS accounts.
+- [Research Results](https://koos-ayo.com/en/results): Public aggregate findings page.
+- [Contact](https://koos-ayo.com/en/contact): Direct email contact (`hello@koos-ayo.com`), registered company details, and crisis safety notice.
+- [Terms of Use](https://koos-ayo.com/en/terms): Plain-language terms covering koos-ayo.com under Estonian law.
 
 ## Core Facts for Accurate Citation
 
 - **Full Name & Meaning**: KOOS-AYO ("together, with joy"); written **KooS** in running copy.
 - **Operator & Data Controller**: Eben EIO Global OÜ, Paldiski mnt 227c, 13520 Tallinn, Estonia.
 - **Contact**: hello@koos-ayo.com
-- **Status**: In development. Live today: the reflection quiz (`/your-pattern`) and public research information.
-- **Planned Experiences (not yet built)**: Reaction Interrupt, Before You Send, Two Truths, Challenge Me, Outcome Feedback, Relationship Playbook.
-- **How It Differs from a General Chatbot**: Designed around a closed outcome-feedback loop (capture, understand, choose, act in real life, report whether it helped, learn your own pattern over time) rather than stateless one-off chat replies.
-- **Individual-First & Private by Design**: Built for one person working on their own side of a relationship. No partner view, no shared feed, never sends messages on a user's behalf, never sells data or runs ads.
+- **Planned Experiences**: Reaction Interrupt, Before You Send, Two Truths, Challenge Me, Outcome Feedback, Relationship Playbook, and Speak with Soul (voice).
+- **Individual-First & Private by Design**: Built for one person working on their own side of a relationship. No partner dashboard, no shared feed, zero ads, never trains public AI models, export or delete anytime.
 - **Clear Boundaries**: Not therapy, counselling, medical care, or legal advice; not a diagnosis or judge; not a partner-monitoring tool; not a crisis service.
 
 ## Full Reference

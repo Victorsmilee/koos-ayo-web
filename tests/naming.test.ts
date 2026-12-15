@@ -178,3 +178,45 @@ test('the brand guide records both rule reversals', () => {
     'photography must still be kept off the question screens',
   )
 })
+
+test('the six product terms are written exactly, in every language', () => {
+  /*
+   * A hard rule in CLAUDE.md, and one a translation can break without anyone
+   * noticing: the names stay in English in all six locale bundles, so a
+   * translator lower-casing "Before You Send" to make it read like a sentence
+   * is the likely failure, not a typo in English copy. Currently 165
+   * occurrences across src, every one exact.
+   *
+   * Only space-separated matches count. A kebab-case route id or a
+   * SCREAMING_CASE prompt heading is not running copy, and "before you send
+   * them" is ordinary English rather than the feature, so an object pronoun
+   * straight after the phrase is skipped.
+   */
+  const TERMS = [
+    'Reaction Interrupt',
+    'Before You Send',
+    'Challenge Me',
+    'Two Truths',
+    'Outcome Feedback',
+    'Relationship Playbook',
+  ] as const
+
+  const offenders: string[] = []
+  for (const file of sources('src')) {
+    readFileSync(file, 'utf8')
+      .split('\n')
+      .forEach((line, i) => {
+        for (const term of TERMS) {
+          const re = new RegExp(term.replace(/ /g, '\\s'), 'gi')
+          for (const m of line.matchAll(re)) {
+            if (m[0] === term) continue
+            if (m[0] === m[0].toUpperCase()) continue
+            const after = line.slice(m.index + m[0].length)
+            if (/^\s+(it|them|that|this|anything|something)\b/i.test(after)) continue
+            offenders.push(`${file}:${i + 1} wrote "${m[0]}", not "${term}"`)
+          }
+        }
+      })
+  }
+  assert.deepEqual(offenders, [], 'use the product terms exactly as written')
+})

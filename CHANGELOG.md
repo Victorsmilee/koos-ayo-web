@@ -19,6 +19,129 @@ whether the instrument moved. So far it never has.
 
 ---
 
+## 14 Dec 2026
+
+### One middleware, and the faith guard in six languages
+
+The 13 Dec import arrived with locale handling in a new `src/middleware.ts`
+while the survey exclusion and the experiment assignment stayed in the root
+`middleware.ts`. Next.js runs one or the other, never both, so shipping both
+files would have silently dropped whichever it did not pick, with no error
+anywhere. The locale handling is merged into the root file instead, and
+`/whatdoyouthink` stays out of both matchers.
+
+A test now asserts there is exactly one middleware file. The old test had been
+edited to read the new path, which is how a guard stops guarding: it kept
+passing while pointing at the wrong file.
+
+**The faith guard follows the copy.** `tests/quiz.test.ts` proved the English
+pattern check never asks about faith or religion, which is Article 9 special
+category data asked on a public page before anyone has read anything.
+Translating the quiz into five more languages put that back out of the English
+regex's reach. `tests/i18n.test.ts` now scans every string of all six quiz
+dictionaries against a per-language word list, and fails if a locale ships
+without one. Estonian deliberately omits `palve`: it is "prayer", but it is
+also the stem of "please", and the Estonian copy uses it in that sense.
+
+`allowedDevOrigins` was dropped from `next.config.ts`. It only affects
+`next dev`, and the hosts it named were Hetzner-era preview domains that no
+longer exist.
+
+**Two end-to-end specs the import left behind.** Choose-up-to-two arrived on
+12 Dec, and `negative.spec.ts` still assumed every question advanced on a
+single tap, so the solo path stalled forever on the first multi-select. The
+same file looked for a "Create an account" link that the result no longer
+shows. Both now go through one helper, and the button label is read from the
+dictionary rather than typed, which is what would have caught the second one.
+
+**Restored: rationale the import dropped.** Eight files lost explanatory
+comments while their code was rewritten, among them the provenance block on the
+privacy notice that ties it to `docs/gdpr/ropa.md` section 1 and records the
+27 Oct change of controller, the disclosure constraints on `/our-story`, and
+the note that a Server Component cannot set a cookie, which cost an hour once.
+Every block restored still describes what the code does; nothing was put back
+that had stopped being true.
+
+**Three more guards, for rules that were only written down.** The safety answer
+is the one question on this site whose answer would be special category data if
+it were kept, and two comments said it is never stored with nothing enforcing
+them; a test now proves the mid-quiz language draft excludes it and that
+neither the quiz engine nor the safety panel reaches a store, a cookie or the
+network. The six product terms are asserted to be written exactly, in all six
+locale bundles, because a translator lower-casing "Before You Send" to make it
+read like a sentence is a likelier failure than a typo in English. And the
+locale list that `next.config.ts` has to spell out by hand, because it loads
+before the tsconfig path aliases exist, is now checked against `LOCALES`: a
+seventh language would otherwise have shipped with an indexable privacy notice
+and no `/safty` redirect, with nothing going red.
+
+**Measured, and left as it is for now: every page route is dynamic.** Reading
+the locale off a request header means `layout.tsx` reads `headers()`, which
+opts the whole tree out of static rendering. On `main` fifteen routes were
+prerendered (`/about`, `/how-it-works`, `/privacy`, `/your-pattern` and the
+rest); on this branch all of them are server-rendered on demand. Nothing is
+broken and nothing is slower per request, but a marketing site loses its
+cacheable HTML. Putting the pages under an `app/[lang]/` segment would give the
+locale back to the router and restore prerendering. That is a separate change,
+and it moves every page file.
+
+The research instrument did not move.
+
+## 13 Dec 2026
+
+### Six-language multilingual marketing site, pattern check localisation, and language-aware app handoff
+
+Rolled out the multilingual, localisation, and internationalisation layer across the public KooS marketing website in six languages (English, Spanish, Portuguese, Estonian, Italian, and Yoruba).
+
+- Added explicit language-prefixed routing (`/en`, `/es`, `/pt`, `/et`, `/it`, `/yo`) via the root `middleware.ts` with symmetric `hreflang` alternates, `x-default` pointing to `/en`, multilingual XML sitemap entries, and permanent HTTP 308 redirects for `/safty` and `/<lang>/safty`, while keeping `/whatdoyouthink` untouched and unprefixed.
+- Built six-language dictionaries and fallbacks for navigation, homepage, product catalog, country-agnostic safety directory, pattern check, pattern mirror results, safety panel, and guided reflection exercises, including full UTF-8 NFC Yoruba diacritics and `latin-ext` webfont coverage.
+- Added flag-free language selectors across header, mobile menu, quiz bar, and footer, plus a non-intrusive browser-language suggestion banner that never forces redirects.
+- Preserved canonical quiz question IDs, option values, scoring, distress routing, and anonymous persistence across all languages, with lossless mid-quiz language switching via `sessionStorage` draft snapshots (excluding the unstored client-side safety check).
+- Added honest Tier 1 coaching-language disclosures before sign-up on non-English editions and appended `?lang=<code>` (and `?quiz=<uuid>&lang=<code>`) to all outbound `app.koos-ayo.com/signin` links.
+
+The research instrument did not move, and `/whatdoyouthink` is untouched: it
+stays unprefixed, out of the locale matcher and out of variant assignment, and
+the survey is served in English only.
+
+## 12 Dec 2026
+
+### SEO-safe dropdown navigation, dedicated product experience pages, and /safty redirect
+
+Reorganised the top navigation bar into calm, crawler-friendly dropdowns and added dedicated pages for each planned KooS product experience.
+
+- Updated the header to six clear slots (`Home`, `Products`, `How it works`, `Guides`, `About`, `More`) while rendering every dropdown link directly in the initial server-rendered HTML so search and AI crawlers index every URL without clicking.
+- Created `/products` and seven statically generated `/products/[slug]` pages (`Reaction Interrupt`, `Before You Send`, `Two Truths`, `Challenge Me`, `Speak with Soul`, `Outcome Feedback`, `Relationship Playbook`), each with plain conditional explanations, real-moment examples, clear boundaries, Schema.org JSON-LD, and CTAs to `Discover your pattern` and KooS sign-up.
+- Surfaced `Safety and support` directly inside the `More` header dropdown and added a permanent HTTP 308 redirect from `/safty` to `/safety`.
+- Added `/products` and all seven product pages to `/sitemap.xml`, `llms.txt`, and `llms-full.txt`.
+
+The research instrument did not move.
+
+### Unified quiz upgrade with Pattern Mirror, safety-aware routing, and guided first reflection
+
+Upgraded `/your-pattern` so visitors receive an answer-grounded reflection, a safety check, and an interactive coaching exercise before ever being asked to create an account.
+
+- Enabled choose-up-to-two selection on reaction and trigger questions (plus solo recurring themes) and synthesized co-occurring tendencies side by side in the Pattern Mirror without forcing an artificial rank.
+- Rewrote Partnered Q10 around individual agency ("What do you already do that helps you handle difficult moments?") with five balanced options including "Not sure right now".
+- Added three-tier safety-aware routing (Standard, High-Distress Wellbeing Check, and explicit Boundary and Safety First mode) backed by a strictly unstored client-side safety check that suppresses message-softening exercises when safety concerns are raised.
+- Built a strictly local, client-side first reflection exercise ("Before You Respond" for partnered visitors and "Past Pattern Reflection" for singles and separated visitors) adapting across all four Q12 coaching styles.
+- Placed a natural, dismissible account handoff ("Save my pattern" / "Save my reflection") after the interactive exercise while keeping `?quiz=<uuid>` and `?from=app` handoffs intact.
+
+The research instrument did not move. The pattern check at `/your-pattern` is
+not the instrument: it is onboarding copy, and `tests/quiz.test.ts` still proves
+it never asks about faith or religion.
+
+### Wave 1 and Wave 2: homepage positioning, quiz result upgrades, guides hub, safety, pricing, and therapists preview
+
+Upgraded the public website across positioning, reflection quality, trust pages, problem-led SEO content, and privacy-first funnel measurement:
+
+- **Homepage (`/`) and How It Works (`/how-it-works`)**: Led with the outcome headline ("Understand your patterns. Change how you respond.") paired with the "Your partner does not need to join." sub-line while keeping "Learn how your relationship actually works" as a supporting headline; added the plain-language 4-step walkthrough on `/` and 5-step flow on `/how-it-works`, interactive concept previews for Challenge Me, Two Truths, and Speak with Soul, a side-by-side "What KooS is / What KooS is not" table, a prominent Trust and Privacy band above the footer, and expanded FAQs including Playbook memory and edit/delete controls.
+- **Your Pattern quiz (`/your-pattern`)**: Upgraded the non-diagnostic result page with Primary Pattern + Secondary Tendency, "Why you got this result" tied directly to selected options, a non-diagnostic transparency note, four structured blocks (What it looks like, What usually triggers it, How it affects conversations, One practical adjustment to try this week), 1-click accuracy micro-feedback (Yes / Partly / Not really), and an always-reachable `/safety` link while preserving the `?quiz=<uuid>` handoff and solo/partnered branching.
+- **Trust, safety, pricing, and therapist preview pages**: Added `/safety` (immediate free international crisis helplines), `/pricing` (transparent early-access pricing preview, free to test with no card required, approved by Product Owner decision on 12 Dec 2026 and documented in `CLAUDE.md`), `/therapists` (Coming Soon Certified Therapist Directory with two privacy-first interest forms), and a clear Research vs. Private KooS Account comparison on `/research`.
+- **Problem-led Content Hub (`/guides` and `/guides/[slug]`)**: Shipped a reusable article template (unboxed reading time metadata, mid-article and end-of-article `/your-pattern` callouts, share card, related guides, safety callouts, and `Article` + `BreadcrumbList` JSON-LD) along with five starter guides covering repeating arguments, shutting down, defensiveness, expressing needs calmly, and reconnecting after an argument.
+- **Technical SEO and privacy-first analytics**: Updated `src/lib/schema.ts`, `src/app/sitemap.ts`, `public/llms.txt`, `public/llms-full.txt`, and `src/lib/events.ts` (closed event list with zero reflection text or answers).
+
+The instrument did not move.
+
 ## 11 Dec 2026
 
 ### The wordmark keeps its joy rays on a phone, and a desktop-to-mobile parity sweep

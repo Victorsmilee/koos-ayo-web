@@ -1,7 +1,52 @@
+'use client'
+
 import Link from 'next/link'
+import { usePathname } from 'next/navigation'
 import Wordmark from '@/components/wordmark'
-import { CONTACT_EMAIL, FOOTER_NAV, PRIMARY_NAV, live } from '@/lib/nav'
+import { LOCALE_CONFIG, LOCALES, localePath, stripLocalePrefix } from '@/lib/i18n'
+import { getUiDictionary, type UiDictionary } from '@/lib/locales/ui'
+import {
+  CONTACT_EMAIL,
+  FOOTER_NAV,
+  PRIMARY_NAV,
+  SAFETY_HREF,
+  live,
+} from '@/lib/nav'
 import { COPYRIGHT_HOLDER, OPERATOR_LINE } from '@/lib/operator'
+import { useLocale } from './locale-provider'
+
+function footerLabel(href: string, fallback: string, nav: UiDictionary['nav']): string {
+  switch (href) {
+    case '/products':
+      return nav.products
+    case '/how-it-works':
+      return nav.howItWorks
+    case '/guides':
+      return nav.guides
+    case '/about':
+      return nav.aboutKoos
+    case '/our-story':
+      return nav.ourStory
+    case '/research':
+      return nav.research
+    case '/results':
+      return nav.researchResults
+    case '/pricing':
+      return nav.pricing
+    case '/therapists':
+      return nav.therapists
+    case '/safety':
+      return nav.safety
+    case '/contact':
+      return nav.contact
+    case '/privacy':
+      return nav.privacy
+    case '/terms':
+      return nav.terms
+    default:
+      return fallback
+  }
+}
 
 /**
  * The site footer, on every public page.
@@ -10,24 +55,54 @@ import { COPYRIGHT_HOLDER, OPERATOR_LINE } from '@/lib/operator'
  * `lib/operator.ts` so header, footer, sitemap, and privacy notice never drift.
  */
 export default function SiteFooter() {
+  const { locale, pseudo, switchLocale } = useLocale()
+  const ui = getUiDictionary(locale, pseudo)
+  const pathname = usePathname() || '/'
+  const { path: rest } = stripLocalePrefix(pathname)
+
   return (
     <footer className="border-t border-line bg-surface px-4 py-14 sm:px-6 sm:py-20 lg:px-10">
       <div className="mx-auto max-w-content">
         <div className="grid gap-12 sm:grid-cols-2 lg:grid-cols-12 lg:gap-10">
           <div className="lg:col-span-5">
             <p className="font-serif text-2xl font-medium tracking-[-0.02em] text-ink">
-              Together, with joy.
+              {ui.footer.tagline}
             </p>
             <p className="mt-3.5 max-w-sm text-sm leading-relaxed text-muted">
-              KooS is being built to help you notice the patterns in how you
-              and your partner handle the hard moments, and choose how you
-              respond to them.
+              {ui.footer.summary}
             </p>
+            <div className="mt-5 flex flex-wrap gap-x-3 gap-y-1.5" aria-label={ui.language.selectorLabel}>
+              {LOCALES.map((code) => {
+                const info = LOCALE_CONFIG[code]
+                const active = code === locale
+                return (
+                  <a
+                    key={code}
+                    href={localePath(code, rest)}
+                    hrefLang={info.bcp47}
+                    lang={info.bcp47}
+                    aria-current={active ? 'true' : undefined}
+                    onClick={(e) => {
+                      e.preventDefault()
+                      if (!active) switchLocale(code, { source: 'footer' })
+                    }}
+                    className={[
+                      'text-xs no-underline transition-colors',
+                      active
+                        ? 'font-semibold text-accent'
+                        : 'text-muted hover:text-ink hover:underline hover:underline-offset-4',
+                    ].join(' ')}
+                  >
+                    {info.nativeName}
+                  </a>
+                )
+              })}
+            </div>
           </div>
 
           <nav aria-label="Footer" className="lg:col-span-2">
             <h2 className="text-xs font-semibold uppercase tracking-eyebrow text-ink">
-              Explore
+              {ui.footer.exploreHeading}
             </h2>
             <ul className="mt-4 space-y-2.5">
               {live(PRIMARY_NAV)
@@ -35,10 +110,10 @@ export default function SiteFooter() {
                 .map((item) => (
                   <li key={item.href}>
                     <Link
-                      href={item.href}
+                      href={localePath(locale, item.href)}
                       className="text-sm text-muted no-underline transition-colors duration-150 hover:text-accent hover:underline hover:underline-offset-4"
                     >
-                      {item.label}
+                      {footerLabel(item.href, item.label, ui.nav)}
                     </Link>
                   </li>
                 ))}
@@ -47,16 +122,16 @@ export default function SiteFooter() {
 
           <nav aria-label="Legal and more" className="lg:col-span-2">
             <h2 className="text-xs font-semibold uppercase tracking-eyebrow text-ink">
-              More
+              {ui.footer.moreHeading}
             </h2>
             <ul className="mt-4 space-y-2.5">
               {live(FOOTER_NAV).map((item) => (
                 <li key={item.href}>
                   <Link
-                    href={item.href}
+                    href={localePath(locale, item.href)}
                     className="text-sm text-muted no-underline transition-colors duration-150 hover:text-accent hover:underline hover:underline-offset-4"
                   >
-                    {item.label}
+                    {footerLabel(item.href, item.label, ui.nav)}
                   </Link>
                 </li>
               ))}
@@ -65,7 +140,7 @@ export default function SiteFooter() {
 
           <div className="lg:col-span-3">
             <h2 className="text-xs font-semibold uppercase tracking-eyebrow text-ink">
-              Contact
+              {ui.footer.contactHeading}
             </h2>
             <p className="mt-4">
               <a
@@ -76,8 +151,14 @@ export default function SiteFooter() {
               </a>
             </p>
             <p className="mt-4 text-xs leading-relaxed text-muted">
-              KooS is not a crisis service. If you are in immediate danger,
-              contact your local emergency services.
+              {ui.footer.safetyLead}{' '}
+              <Link
+                href={localePath(locale, SAFETY_HREF)}
+                className="font-semibold text-ink underline decoration-line-strong underline-offset-4 transition-colors hover:text-accent hover:decoration-accent"
+              >
+                {ui.footer.safetyLink}
+              </Link>
+              .
             </p>
           </div>
         </div>
