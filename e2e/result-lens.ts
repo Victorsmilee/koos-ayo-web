@@ -17,13 +17,13 @@ import { expect, type Page } from '@playwright/test'
  * The tab is addressed by id, not by label: the label is translated into six
  * languages and the i18n spec runs this in Spanish.
  */
-export async function openWhatHelps(page: Page) {
+async function openLens(page: Page, tabId: string, paneId: string) {
   // The result is on screen once its first pane is in the DOM.
   await expect(page.locator('#result-pane-pattern')).toBeAttached({
     timeout: 15_000,
   })
 
-  const tab = page.locator('#result-tab-helps')
+  const tab = page.locator(`#${tabId}`)
   if ((await tab.count()) === 0) {
     // Safety-first mode renders no tabs and hides nothing, so there is
     // genuinely nothing to open. Any other reason for the tab being absent
@@ -33,7 +33,22 @@ export async function openWhatHelps(page: Page) {
 
   await expect(tab).toBeVisible({ timeout: 5_000 })
   await tab.click()
-  await expect(page.locator('#result-pane-helps')).toBeVisible({
-    timeout: 5_000,
-  })
+  await expect(page.locator(`#${paneId}`)).toBeVisible({ timeout: 5_000 })
+}
+
+/** The second lens: practical blocks, guided exercise, account handoff. */
+export async function openWhatHelps(page: Page) {
+  await openLens(page, 'result-tab-helps', 'result-pane-helps')
+}
+
+/**
+ * The first lens: why you got this, the accuracy check and refinement, the
+ * strength reflection.
+ *
+ * Specs that assert across both lenses need this, because opening the second
+ * one hides the first. Two tests do exactly that: they read the practical
+ * blocks and then go back for the "Did this feel accurate?" control.
+ */
+export async function openYourPattern(page: Page) {
+  await openLens(page, 'result-tab-pattern', 'result-pane-pattern')
 }

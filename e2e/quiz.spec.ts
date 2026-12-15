@@ -7,7 +7,7 @@ import {
   TOTAL_QUESTIONS,
   TOTAL_SOLO_QUESTIONS,
 } from '../src/lib/quiz'
-import { openWhatHelps } from './result-lens'
+import { openWhatHelps, openYourPattern } from './result-lens'
 
 /**
  * The quiz at /your-pattern.
@@ -490,7 +490,9 @@ test('guided interactive reflection adapts to Q12 style and accuracy refinement 
     .click()
   await expect(page.getByText('What you just clarified')).toBeVisible()
 
-  // Accuracy feedback ("Partly") unlocks live client-side refinement lens
+  // Accuracy feedback ("Partly") unlocks live client-side refinement lens.
+  // It lives in the first lens, which the guided exercise above hid.
+  await openYourPattern(page)
   await page.getByRole('button', { name: 'Partly', exact: true }).click()
   await page
     .getByRole('button', { name: 'More about pulling back or going quiet' })
