@@ -130,16 +130,36 @@ function SeekerForm() {
             >
               Session preference
             </label>
-            <select
-              id="seeker-format"
-              value={format}
-              onChange={(e) => setFormat(e.target.value)}
-              className="mt-1.5 w-full rounded-koos border border-control-line bg-raised px-3.5 py-2.5 text-sm text-ink focus:border-accent focus:outline-none"
-            >
-              <option value="Online or in person">Online or in person</option>
-              <option value="Online video sessions">Online video sessions</option>
-              <option value="In-person sessions">In-person sessions</option>
-            </select>
+            {/* Same arrow treatment as the safety country field: our chevron,
+                and a lane reserved for it so no option label runs under it. */}
+            <div className="relative mt-1.5">
+              <select
+                id="seeker-format"
+                value={format}
+                onChange={(e) => setFormat(e.target.value)}
+                className="w-full appearance-none rounded-koos border border-control-line bg-raised py-2.5 pl-3.5 pr-10 text-sm text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/40"
+              >
+                <option value="Online or in person">Online or in person</option>
+                <option value="Online video sessions">
+                  Online video sessions
+                </option>
+                <option value="In-person sessions">In-person sessions</option>
+              </select>
+              <svg
+                viewBox="0 0 16 16"
+                aria-hidden="true"
+                fill="none"
+                className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
+              >
+                <path
+                  d="M4 6.25L8 10.25L12 6.25"
+                  stroke="currentColor"
+                  strokeWidth="1.6"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </div>
           </div>
 
           {error ? (
