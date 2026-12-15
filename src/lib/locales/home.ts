@@ -11,7 +11,6 @@ export interface HomeDictionary {
   heroTitleA: string
   heroTitleB: string
   heroLead: string
-  heroSubline: string
   heroCta: string
   heroSecondaryCta: string
   heroPrivacyLine: string
@@ -84,11 +83,10 @@ export interface HomeDictionary {
 export const HOME_DICTIONARIES: Record<Locale, HomeDictionary> = {
   en: {
     heroEyebrow: 'Private relationship reflection · In development',
-    heroTitleA: 'Understand your patterns. Change how you respond.',
+    heroTitleA: 'Understand your relationship patterns. Change how you respond.',
     heroTitleB: 'Learn how your relationship actually works.',
     heroLead:
-      'KooS is being built for the thirty seconds when a disagreement starts. Pause before reacting, separate fact from story, and choose a steadier response on your own.',
-    heroSubline: 'Your partner does not need to join.',
+      'Do you keep having the same arguments? KooS is being built to help you recognise your communication patterns, understand your reactions and practise healthier ways to handle disagreements. Your partner does not need to join.',
     heroCta: 'Discover your pattern',
     heroSecondaryCta: 'See how it works',
     heroPrivacyLine: 'Free two-minute pattern check · No account required',
@@ -252,11 +250,10 @@ export const HOME_DICTIONARIES: Record<Locale, HomeDictionary> = {
 
   es: {
     heroEyebrow: 'Reflexión privada de pareja · En desarrollo',
-    heroTitleA: 'Entiende tus patrones. Cambia cómo respondes.',
+    heroTitleA: 'Entiende tus patrones de relación. Cambia cómo respondes.',
     heroTitleB: 'Aprende cómo funciona realmente tu relación.',
     heroLead:
-      'KooS se está construyendo para los treinta segundos en que empieza un desacuerdo. Haz una pausa antes de reaccionar, separa hechos de suposiciones y elige una respuesta más serena.',
-    heroSubline: 'Tu pareja no necesita unirse.',
+      '¿Siempre tienen las mismas discusiones? KooS se está construyendo para ayudarte a reconocer tus patrones de comunicación, entender tus reacciones y practicar formas más sanas de afrontar los desacuerdos. Tu pareja no necesita unirse.',
     heroCta: 'Descubre tu patrón',
     heroSecondaryCta: 'Ver cómo funciona',
     heroPrivacyLine: 'Test gratuito de dos minutos · Sin crear cuenta',
@@ -415,11 +412,10 @@ export const HOME_DICTIONARIES: Record<Locale, HomeDictionary> = {
 
   pt: {
     heroEyebrow: 'Reflexão privada sobre relações · Em desenvolvimento',
-    heroTitleA: 'Compreende os teus padrões. Muda como respondes.',
+    heroTitleA: 'Compreende os padrões da tua relação. Muda como respondes.',
     heroTitleB: 'Aprende como a tua relação funciona na prática.',
     heroLead:
-      'A KooS está a ser construída para os trinta segundos em que um desacordo começa. Faz uma pausa antes de reagir, separa factos de histórias e escolhe uma resposta mais serena.',
-    heroSubline: 'A tua cara-metade não precisa de entrar.',
+      'Têm sempre as mesmas discussões? O KooS está a ser criado para te ajudar a reconhecer os teus padrões de comunicação, perceber as tuas reações e praticar formas mais saudáveis de lidar com os desacordos. A tua cara-metade não precisa de entrar.',
     heroCta: 'Descobre o teu padrão',
     heroSecondaryCta: 'Ver como funciona',
     heroPrivacyLine: 'Teste gratuito de dois minutos · Sem criar conta',
@@ -578,11 +574,10 @@ export const HOME_DICTIONARIES: Record<Locale, HomeDictionary> = {
 
   et: {
     heroEyebrow: 'Privaatne suhtereflektsioon · Arendamisel',
-    heroTitleA: 'Mõista oma mustreid. Muuda seda, kuidas reageerid.',
+    heroTitleA: 'Mõista oma suhte mustreid. Muuda seda, kuidas reageerid.',
     heroTitleB: 'Õpi tundma, kuidas sinu suhe tegelikult toimib.',
     heroLead:
-      'KooSi ehitatakse nende kolmekümne sekundi jaoks, mil erimeelsus algab. Tee paus enne reageerimist, erista faktid oletustest ja vali rahulikum vastus omal käel.',
-    heroSubline: 'Sinu partner ei pea liituma.',
+      'Kas teil korduvad samad tülid? KooSi ehitatakse selleks, et aidata sul märgata oma suhtlusmustreid, mõista oma reaktsioone ja harjutada tervislikumaid viise lahkarvamustega toimetulekuks. Sinu partner ei pea liituma.',
     heroCta: 'Avasta oma muster',
     heroSecondaryCta: 'Vaata, kuidas see töötab',
     heroPrivacyLine: 'Tasuta kaheminutiline mustritest · Kontot pole vaja',
@@ -741,11 +736,10 @@ export const HOME_DICTIONARIES: Record<Locale, HomeDictionary> = {
 
   it: {
     heroEyebrow: 'Riflessione privata di coppia · In sviluppo',
-    heroTitleA: 'Comprendi i tuoi schemi. Cambia come rispondi.',
+    heroTitleA: 'Comprendi gli schemi della tua relazione. Cambia come rispondi.',
     heroTitleB: 'Scopri come funziona davvero la tua relazione.',
     heroLead:
-      'KooS è in sviluppo per i trenta secondi in cui inizia un disaccordo. Fai una pausa prima di reagire, separa i fatti dalle interpretazioni e scegli una risposta più lucida.',
-    heroSubline: 'Il tuo partner non deve iscriversi.',
+      'Litigate sempre per le stesse cose? KooS è in costruzione per aiutarti a riconoscere i tuoi schemi di comunicazione, capire le tue reazioni e allenare modi più sani di affrontare i disaccordi. Il tuo partner non deve iscriversi.',
     heroCta: 'Scopri il tuo schema',
     heroSecondaryCta: 'Scopri come funziona',
     heroPrivacyLine: 'Test gratuito di due minuti · Nessun account richiesto',
@@ -904,11 +898,10 @@ export const HOME_DICTIONARIES: Record<Locale, HomeDictionary> = {
 
   yo: {
     heroEyebrow: 'Ìṣàròyé àdáni nípa ìbáṣepọ̀ · A ń kọ́ ọ lọ́wọ́',
-    heroTitleA: 'Mọ ìṣesí rẹ. Yí bí o ṣe ń dáhùn padà.',
+    heroTitleA: 'Mọ ìlànà ìbáṣepọ̀ rẹ. Yí bí o ṣe ń dáhùn padà.',
     heroTitleB: 'Kọ́ bí ìbáṣepọ̀ rẹ ṣe ń ṣiṣẹ́ gan-an.',
     heroLead:
-      'A ń kọ́ KooS fún ìṣẹ́jú-àáyá ọgbọ̀n àkọ́kọ́ nígbà tí àìgbọ́ra-ẹni-yé bá bẹ̀rẹ̀. Dáwọ́ dúró díẹ̀ ṣáájú kí o tó dáhùn, ya òtítọ́ sọ́tọ̀ kúrò lára àròsọ, kí o sì yan ìdáhùn tó ní ìtùnú.',
-    heroSubline: 'Olólùfẹ́ rẹ kò nílò láti darapọ̀ mọ́ ọ.',
+      'Ṣé ìjà kan náà ni ẹ máa ń jà? À ń kọ́ KooS láti ràn ọ́ lọ́wọ́ láti mọ ìlànà ìbáṣepọ̀ rẹ, láti ní òye ìhuwàsí rẹ, àti láti ṣe àṣà tí ó dára jù nígbà aáwọ̀. Olólùfẹ́ rẹ kò nílò láti darapọ̀ mọ́ ọ.',
     heroCta: 'Mọ ìṣesí rẹ',
     heroSecondaryCta: 'Wo bí ó ṣe ń ṣiṣẹ́',
     heroPrivacyLine: 'Ìdánwò ìṣẹ́jú méjì ọ̀fẹ́ · Kò nílò àkọọ́lẹ̀',

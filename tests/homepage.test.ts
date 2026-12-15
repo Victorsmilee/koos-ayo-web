@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
+import { LOCALES } from '../src/lib/i18n'
+import { getHomeDictionary } from '../src/lib/locales/home'
 import { PHOTOS } from '../src/lib/photos'
 import { QUIZ_HREF } from '../src/lib/nav'
 
@@ -94,6 +96,42 @@ test('both hero variants exist and actually differ', () => {
   const titles = [...block.matchAll(/title:\s*'([^']+)'/g)].map((m) => m[1])
   assert.equal(titles.length, 2, 'expected exactly two hero headlines')
   assert.notEqual(titles[0], titles[1], 'the two hero headlines are identical')
+})
+
+test('the hero prints one block of lead copy, not a lead plus a loose line', () => {
+  /*
+   * Product Owner decision, 15 Dec 2026: the standalone partner line is gone.
+   *
+   * The hero used to print `heroLead` and then a second paragraph,
+   * `heroSubline`, which said "Your partner does not need to join." on its
+   * own. With the English split-test leads it read the sentence twice in a
+   * row, and even once that was fixed it left the page leading on what the
+   * product does NOT require rather than on what it does. The reassurance now
+   * sits at the end of the lead, said once.
+   *
+   * This fails if either half comes back: the paragraph in the page, or the
+   * key in any of the six dictionaries.
+   */
+  const prose = code.slice(code.indexOf('<Prose>'), code.indexOf('</Prose>'))
+  const paragraphs = [...prose.matchAll(/<p\s/g)].length
+  assert.equal(paragraphs, 1, `the hero renders ${paragraphs} paragraphs, expected 1`)
+  assert.ok(!code.includes('heroSubline'), 'the hero still renders a standalone subline')
+
+  for (const loc of LOCALES) {
+    const home = getHomeDictionary(loc) as unknown as Record<string, unknown>
+    assert.ok(!('heroSubline' in home), `${loc}: heroSubline is still in the dictionary`)
+  }
+})
+
+test('the English hero headline in the page matches the one in the dictionary', () => {
+  // English reads `HERO` in this file and the other five read `heroTitleA`,
+  // because only English is in the split test. Two copies of one sentence
+  // drift: edit the const alone and English silently reads a different
+  // headline from every other language, which no test would otherwise notice.
+  const block = code.slice(code.indexOf('const HERO'), code.indexOf('} as const'))
+  const a = /a:\s*\{\s*title:\s*'([^']+)'/.exec(block)
+  assert.ok(a, 'could not find the variant a headline')
+  assert.equal(a[1], getHomeDictionary('en').heroTitleA)
 })
 
 test('the homepage does not reach for the analytics library itself', () => {

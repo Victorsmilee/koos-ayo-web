@@ -2,6 +2,9 @@ import assert from 'node:assert/strict'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { test } from 'node:test'
+import { LOCALES } from '../src/lib/i18n'
+import { getUiDictionary } from '../src/lib/locales/ui'
+import { homePageSchema } from '../src/lib/schema'
 import {
   FOOTER_NAV,
   NOINDEX_ROUTES,
@@ -67,6 +70,25 @@ test('the sitemap holds every live page and none of the hidden ones', () => {
     assert.ok(routes.includes(item.href), `${item.href} is missing from the sitemap`)
   }
   assert.ok(routes.includes('/'), 'the home page is missing from the sitemap')
+})
+
+test('the home page tells a crawler the same thing it tells a reader', () => {
+  // The <title>, the meta description and the WebPage JSON-LD all describe
+  // one page, and a search engine reads all three. They were two different
+  // pairs of English sentences until 15 Dec 2026, when the visible pair was
+  // rewritten and the structured pair was not, in all six languages at once.
+  for (const loc of LOCALES) {
+    const meta = getUiDictionary(loc).meta.home
+    const graph = homePageSchema(loc)['@graph'] as Array<Record<string, unknown>>
+    const webPage = graph.find((node) => node['@type'] === 'WebPage')
+    assert.ok(webPage, `${loc}: no WebPage node in the home page schema`)
+    assert.equal(webPage.name, meta.title, `${loc}: schema name is not the page title`)
+    assert.equal(
+      webPage.description,
+      meta.description,
+      `${loc}: schema description is not the meta description`,
+    )
+  }
 })
 
 test('every indexable page sets its own canonical and description', () => {
