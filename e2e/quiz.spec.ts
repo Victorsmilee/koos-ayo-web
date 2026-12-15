@@ -89,6 +89,7 @@ test('the result matches the answers, rather than being decorative', async ({ pa
     // every other rule, so the Relationship Playbook must come back.
     await answer(page, i, i === challenge ? 4 : 0)
   }
+  await openWhatHelps(page)
   await expect(page.getByText(PATHS.playbook.name, { exact: true })).toBeVisible()
   await expect(page.getByText(PATHS.interrupt.name, { exact: true })).toHaveCount(0)
 })
@@ -359,6 +360,7 @@ test('without the hint, the result offers Save my pattern and a way back in', as
   await openWhatHelps(page)
   await expect(page.getByText('Where to start')).toBeVisible()
 
+  await openWhatHelps(page)
   await expect(
     page.getByRole('link', { name: /Save my pattern/i }),
   ).toBeVisible()
@@ -379,6 +381,7 @@ test('with the app hint, it stops asking for a second account', async ({ page })
   await openWhatHelps(page)
   await expect(page.getByText('Where to start')).toBeVisible()
 
+  await openWhatHelps(page)
   await expect(
     page.getByRole('link', { name: /Connect this to your account/i }),
   ).toBeVisible()
@@ -394,6 +397,7 @@ test('an unknown hint value changes nothing', async ({ page }) => {
   // has to leave the page exactly as a stranger would find it.
   await start(page, '?from=somewhere-else')
   for (let i = 0; i < TOTAL_QUESTIONS; i++) await answer(page, i)
+  await openWhatHelps(page)
   await expect(
     page.getByRole('link', { name: /Save my pattern/i }),
   ).toBeVisible()
@@ -404,6 +408,7 @@ test('both links carry the claim token, so neither path loses the answers', asyn
 }) => {
   await start(page, '?from=app')
   for (let i = 0; i < TOTAL_QUESTIONS; i++) await answer(page, i)
+  await openWhatHelps(page)
   const href = await page
     .getByRole('link', { name: /Connect this to your account/i })
     .getAttribute('href')
@@ -459,6 +464,7 @@ test('guided interactive reflection adapts to Q12 style and accuracy refinement 
     await answer(page, i, i === guideIdx ? 1 : 0)
   }
 
+  await openWhatHelps(page)
   await expect(page.getByRole('heading', { name: 'Before You Respond' })).toBeVisible()
   await expect(page.getByRole('tab', { name: 'Clear steps' })).toHaveAttribute(
     'aria-selected',
