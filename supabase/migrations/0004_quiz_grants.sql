@@ -38,14 +38,17 @@
 --
 --   Nothing else changed between the two inserts.
 --
--- WHY public MAY ALREADY WORK
---   Supabase ships default privileges on the public schema that grant new
---   tables to anon, authenticated and service_role, so public.quiz_responses
---   may have been granted by the platform rather than by this repository.
---   A non-public schema gets none of that, which is what 0001_research.sql's
---   own comment says, so staging never had it. scripts/schema-check.sql in the
---   private repository reports which schemas are actually affected; run it
---   before and after this file rather than trusting either guess.
+-- BOTH SCHEMAS ARE AFFECTED, NOT ONLY staging
+--   The first reading of this was that Supabase's default privileges on the
+--   public schema would have granted the table anyway, leaving only staging
+--   broken. That was wrong, and the live database settled it on 15 Dec 2026:
+--   service_role holds no INSERT on quiz_responses in public either. Whatever
+--   created the table did not pick up those defaults.
+--
+--   So no quiz response has ever been written, in either schema, since the
+--   quiz shipped. scripts/schema-check.sql in the private repository is what
+--   reports this; run it before and after this file rather than reasoning
+--   about what the platform might have done.
 --
 -- WHAT THIS DOES NOT CHANGE
 --   RLS stays on with ZERO policies. anon and authenticated stay revoked, and
