@@ -142,44 +142,41 @@ export default function QuizSafetyPanel({
         </div>
       )}
 
+      {/* The question sits ABOVE its two answers at every width.
+          It used to be a side-by-side row: the buttons were `shrink-0` and
+          took most of a 576px result column, which squeezed the question into
+          a seven-line ribbon and left a dead block of whitespace beside it on
+          desktop. A safety question is the last thing that should be hard to
+          read, so it gets the full width and the answers go underneath. */}
       <div className="rounded-koos border border-line bg-raised p-4 sm:p-5">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h2
-              id="safety-check-heading"
-              className="text-sm font-semibold text-ink"
-            >
-              {track === 'solo'
-                ? copy.quickCheckSolo
-                : copy.quickCheckPartnered}
-            </h2>
-            <p className="mt-1 text-xs leading-relaxed text-muted">
-              {copy.quickCheckPrivacy}
-            </p>
-          </div>
-          <div className="flex shrink-0 flex-wrap gap-2">
-            <button
-              type="button"
-              aria-pressed={safetyChoice === 'safe'}
-              onClick={() => onSelectSafety('safe')}
-              className={[
-                'min-h-[44px] rounded-koos border px-3.5 text-sm font-medium transition-colors',
-                safetyChoice === 'safe'
-                  ? 'border-accent bg-accent-soft text-ink'
-                  : 'border-control-line bg-surface text-ink hover:border-accent hover:text-accent',
-              ].join(' ')}
-            >
-              {copy.safeToReflectCta}
-            </button>
-            <button
-              type="button"
-              aria-pressed={safetyChoice === 'concern'}
-              onClick={() => onSelectSafety('concern')}
-              className="min-h-[44px] rounded-koos border border-control-line bg-surface px-3.5 text-sm font-medium text-ink transition-colors hover:border-accent hover:text-accent"
-            >
-              {copy.unsureUnsafeCta}
-            </button>
-          </div>
+        <h2 id="safety-check-heading" className="text-sm font-semibold text-ink">
+          {track === 'solo' ? copy.quickCheckSolo : copy.quickCheckPartnered}
+        </h2>
+        <p className="mt-1 text-xs leading-relaxed text-muted">
+          {copy.quickCheckPrivacy}
+        </p>
+        <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+          <button
+            type="button"
+            aria-pressed={safetyChoice === 'safe'}
+            onClick={() => onSelectSafety('safe')}
+            className={[
+              'min-h-[44px] w-full rounded-koos border px-3.5 text-sm font-medium transition-colors sm:w-auto',
+              safetyChoice === 'safe'
+                ? 'border-accent bg-accent-soft text-ink'
+                : 'border-control-line bg-surface text-ink hover:border-accent hover:text-accent',
+            ].join(' ')}
+          >
+            {copy.safeToReflectCta}
+          </button>
+          <button
+            type="button"
+            aria-pressed={safetyChoice === 'concern'}
+            onClick={() => onSelectSafety('concern')}
+            className="min-h-[44px] w-full rounded-koos border border-control-line bg-surface px-3.5 text-sm font-medium text-ink transition-colors hover:border-accent hover:text-accent sm:w-auto"
+          >
+            {copy.unsureUnsafeCta}
+          </button>
         </div>
       </div>
     </section>

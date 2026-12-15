@@ -39,18 +39,40 @@ export default function SafetyCountrySelector({
         >
           {copy.selectorLabel}
         </label>
-        <select
-          id="safety-country-select"
-          value={selectedCode}
-          onChange={(e) => setSelectedCode(e.target.value)}
-          className="mt-2 min-h-[46px] w-full rounded-koos border border-control-line bg-raised px-3.5 text-sm font-medium text-ink"
-        >
-          {copy.countries.map((country) => (
-            <option key={country.code} value={country.code}>
-              {country.label}
-            </option>
-          ))}
-        </select>
+        {/* The arrow is ours and the field reserves room for it.
+            A native select draws its own arrow inside the content box, so at
+            390px "International directory (Find A Helpline)" ran underneath it
+            and read as "...Find A Helpli". `appearance-none` plus `pr-10`
+            gives the label a lane of its own and matches the chevron the
+            language selector already uses. */}
+        <div className="relative mt-2">
+          <select
+            id="safety-country-select"
+            value={selectedCode}
+            onChange={(e) => setSelectedCode(e.target.value)}
+            className="min-h-[46px] w-full appearance-none rounded-koos border border-control-line bg-raised pl-3.5 pr-10 text-sm font-medium text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/40"
+          >
+            {copy.countries.map((country) => (
+              <option key={country.code} value={country.code}>
+                {country.label}
+              </option>
+            ))}
+          </select>
+          <svg
+            viewBox="0 0 16 16"
+            aria-hidden="true"
+            fill="none"
+            className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
+          >
+            <path
+              d="M4 6.25L8 10.25L12 6.25"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </div>
       </div>
 
       <dl className="mt-6 grid gap-4 border-t border-line pt-5 sm:grid-cols-2">
