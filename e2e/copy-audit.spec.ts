@@ -143,3 +143,88 @@ test('every route has exactly one H1 and keeps photography off the quiz and surv
     await expect(page.locator('main img')).toHaveCount(0)
   }
 })
+
+test('no two photographs stack on top of each other with nothing between them', async ({
+  page,
+}, testInfo) => {
+  // On 19 Dec 2026 the home page put two photographs in `grid gap-6
+  // sm:grid-cols-2`. Two columns start at 640px, so on every phone the pair
+  // collapsed into one column and the two images sat one directly above the
+  // other, 24px apart, with not a word of copy between them.
+  //
+  // Adjacency in the markup is not the fault: side by side is a fine way to
+  // show a pair, and that is what the same markup does on a wide screen. The
+  // fault is adjacency rendered as a VERTICAL pile, so this measures boxes
+  // rather than reading the DOM order alone: the pair fails only when the
+  // second image starts below the bottom of the first and the two share
+  // horizontal space, which is what "stacked" means to someone scrolling.
+  //
+  // It runs in the phone project as well as the desktop one, which is the
+  // point: the desktop layout was always fine and only the phone was wrong.
+  for (const route of ALL_ROUTES) {
+    await page.goto(route)
+    // Photographs below the fold are lazy, so walk the page before looking.
+    await page.evaluate(async () => {
+      const step = Math.round(window.innerHeight * 0.6)
+      for (let y = 0; y <= document.body.scrollHeight; y += step) {
+        window.scrollTo(0, y)
+        await new Promise((r) => setTimeout(r, 120))
+      }
+    })
+
+    const stacked = await page.evaluate(() => {
+      const main = document.querySelector('main') ?? document.body
+      const shown = (el: Element) => {
+        const s = getComputedStyle(el)
+        if (s.display === 'none' || s.visibility === 'hidden') return false
+        const r = el.getBoundingClientRect()
+        return r.width > 0 && r.height > 0
+      }
+      type Item =
+        | { kind: 'img'; alt: string; top: number; bottom: number; left: number; right: number }
+        | { kind: 'text' }
+      const order: Item[] = []
+      const walk = document.createTreeWalker(
+        main,
+        NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT,
+      )
+      let node: Node | null
+      while ((node = walk.nextNode())) {
+        if (node.nodeType === Node.TEXT_NODE) {
+          const parent = node.parentElement
+          if (node.textContent?.trim() && parent && shown(parent)) {
+            order.push({ kind: 'text' })
+          }
+        } else if ((node as Element).tagName === 'IMG' && shown(node as Element)) {
+          const el = node as Element
+          const r = el.getBoundingClientRect()
+          order.push({
+            kind: 'img',
+            alt: el.getAttribute('alt') ?? '',
+            top: r.top + window.scrollY,
+            bottom: r.bottom + window.scrollY,
+            left: r.left,
+            right: r.right,
+          })
+        }
+      }
+      const piles: string[] = []
+      for (let i = 0; i < order.length - 1; i++) {
+        const here = order[i]
+        const next = order[i + 1]
+        if (here.kind !== 'img' || next.kind !== 'img') continue
+        const below = next.top >= here.bottom
+        const sharesColumn = next.left < here.right && next.right > here.left
+        if (below && sharesColumn) {
+          piles.push(`"${here.alt}" directly above "${next.alt}"`)
+        }
+      }
+      return piles
+    })
+
+    expect(
+      stacked,
+      `${route} on ${testInfo.project.name}: photographs piled vertically with no copy between them`,
+    ).toEqual([])
+  }
+})

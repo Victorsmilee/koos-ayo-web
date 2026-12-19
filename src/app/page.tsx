@@ -244,16 +244,16 @@ export default async function HomePage() {
             </table>
           </div>
 
-          <div className="mt-10 grid gap-6 sm:grid-cols-2">
+          <div className="mt-10 grid grid-cols-2 gap-3 sm:gap-6">
             <Figure
               {...PHOTOS.listening}
               ratio="3 / 2"
-              sizes="(max-width: 640px) 100vw, 560px"
+              sizes="(max-width: 640px) 50vw, 560px"
             />
             <Figure
               {...PHOTOS.familyToddler}
               ratio="3 / 2"
-              sizes="(max-width: 640px) 100vw, 560px"
+              sizes="(max-width: 640px) 50vw, 560px"
             />
           </div>
         </Section>
