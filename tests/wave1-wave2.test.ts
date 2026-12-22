@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { PATTERN_QUIZ_QUESTIONS } from '../src/lib/pattern-quiz'
 import { GUIDES, getGuide, getRelatedGuides } from '../src/lib/guides'
 import { EVENTS } from '../src/lib/events'
 import {
@@ -60,29 +61,45 @@ test('secondaryTendency always returns a valid PathId distinct from primary', ()
 })
 
 test('whyYouGotThis ties directly to answers and stays partner-free on solo path', () => {
+  /*
+   * Rewritten on 22 Dec 2026: the reasons used to be read off `reaction`,
+   * `trigger` and `repair` and are now drawn from the scenarios' own
+   * reasonSnippet. What the test protects is unchanged, and it is the
+   * difference between a result and a horoscope: the page must be able to say
+   * WHY, in words traceable to something the person actually tapped.
+   */
+  const answer = (pattern: string) => {
+    const out: Record<string, string[]> = {}
+    for (const q of PATTERN_QUIZ_QUESTIONS) {
+      const option = q.options.find((o) => o.pattern === pattern) ?? q.options[0]
+      out[q.id] = [option.label]
+    }
+    return out
+  }
+
   const partnered = whyYouGotThis(
-    {
-      status: [QUIZ[0].options[1]],
-      reaction: ['Go quiet, or walk away'],
-      trigger: ['Feeling unheard or dismissed'],
-      repair: ['It is never mentioned again'],
-    },
+    { status: [QUIZ[0].options[1]], ...answer('protective_withdrawal') },
     'twoTruths',
   )
-  assert.ok(partnered.length >= 2)
-  assert.ok(partnered.some((line) => line.includes('Go quiet, or walk away')))
+  assert.ok(partnered.length >= 2, `only ${partnered.length} reasons given`)
+
+  /* Every reason must come from an option the person could have tapped. */
+  const snippets = new Set(
+    PATTERN_QUIZ_QUESTIONS.flatMap((q) => q.options.map((o) => o.reasonSnippet)),
+  )
+  assert.ok(
+    partnered.some((line) => [...snippets].some((snip) => line.includes(snip))),
+    'no reason traces back to an answer',
+  )
 
   const solo = whyYouGotThis(
-    {
-      status: [SOLO_STATUSES[0]],
-      soloReaction: ['Went quiet, or walked away'],
-      soloTrigger: ['Feeling unheard or dismissed'],
-    },
+    { status: [SOLO_STATUSES[0]], ...answer('protective_withdrawal') },
     'twoTruths',
   )
   assert.ok(solo.length >= 2)
   for (const line of solo) {
     assert.ok(!/\byour partner\b/i.test(line), `solo explanation mentions your partner: ${line}`)
+    assert.ok(!/\b(we|our)\b/i.test(line), `solo explanation says we: ${line}`)
   }
 })
 

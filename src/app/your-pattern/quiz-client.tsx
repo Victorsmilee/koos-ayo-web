@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import LanguageSelector from '@/components/language-selector'
 import { useLocale } from '@/components/locale-provider'
 import OptionRow from '@/components/option-row'
@@ -30,6 +30,7 @@ import {
   getQuizDictionary,
   translateQuizOption,
 } from '@/lib/locales/quiz'
+import { getLocalizedQuizQuestions } from '@/lib/locales/pattern'
 import { getUiDictionary } from '@/lib/locales/ui'
 import {
   APP_HINT_PARAM,
@@ -43,6 +44,8 @@ import {
   PATHS,
   isSolo,
   questionsFor,
+  QUESTIONS,
+  SCENARIO_BASE_LABELS,
   resultPath,
   secondaryTendency,
   whyYouGotThis,
@@ -281,6 +284,14 @@ const CONSENT_COPY: Record<
 export default function QuizClient() {
   const { locale, pseudo } = useLocale()
   const quizDict = getQuizDictionary(locale, pseudo)
+  /* The twelve scenarios, in this locale, keyed by question id. */
+  const LOCALIZED_SCENARIOS = useMemo(
+    () =>
+      Object.fromEntries(
+        getLocalizedQuizQuestions(locale, { pseudo }).map((q) => [q.id, q]),
+      ),
+    [locale, pseudo],
+  )
   const uiDict = getUiDictionary(locale, pseudo)
   const consentCopy = CONSENT_COPY[locale]
 
@@ -1057,9 +1068,68 @@ export default function QuizClient() {
 
   const selected = answers[question.id] ?? []
   const limit = question.maxSelections ?? question.options.length
+  /*
+   * Scenario copy lives in the pattern bundles, keyed by option id, and the
+   * context questions live in the quiz dictionary, keyed by question id. Both
+   * have all six locales. Looking a scenario up in the quiz dictionary returns
+   * undefined and falls back to the canonical English, which is what this
+   * screen did until 22 Dec 2026: the twelve scenarios rendered in English in
+   * every locale, silently, because a fallback is not an error.
+   *
+   * The VALUE stored is always the canonical English label, here as everywhere
+   * else, because the scoring and every stored row key on it. Only what is
+   * drawn changes.
+   */
+  const localizedScenario = LOCALIZED_SCENARIOS[question.id]
+
+  /*
+   * The solo rewording wins over the translation, and that ordering is a bug
+   * fix rather than a preference.
+   *
+   * `questionsFor` has already swapped in `soloLabel` where a label assumed a
+   * partner. The localized bundle carries the ordinary label, so taking the
+   * translation unconditionally put the "we" straight back on the screen of
+   * the one person the rewording exists for. The e2e solo walk caught it.
+   *
+   * The cost, stated plainly: a solo visitor reading in Spanish, Portuguese,
+   * Estonian, Italian or Yoruba sees that ONE option in English. A wrong
+   * sentence about a partner they do not have is worse than an untranslated
+   * one, so this is the right way round, but it is a gap and it needs a
+   * native speaker, not a guess, to close.
+   */
+  const scenarioLabel = (i: number, canonicalOption: string) => {
+    const base = localizedScenario?.options[i]
+    if (!base) return translateQuizOption(quizDict, question.id, canonicalOption)
+    const instrumentLabel = SCENARIO_BASE_LABELS[question.id]?.[i]
+    const isSoloRewording =
+      instrumentLabel !== undefined && canonicalOption !== instrumentLabel
+    return isSoloRewording ? canonicalOption : base.label
+  }
   const qCopy = quizDict.questions[question.id]
-  const displayQuestionText = qCopy?.text ?? question.text
-  const displayQuestionHelp = qCopy?.help ?? question.help
+  /*
+   * The solo rewording wins over the translation for the heading too, for the
+   * same reason it does for the labels below, and this is the half that the
+   * e2e solo walk actually caught: `state`, `timing` and `goal` have a solo
+   * variant and ALSO have an entry in the quiz dictionary, so looking the
+   * dictionary up first put the present-tense partnered heading back on the
+   * screen of someone who had just said they are not with anyone. The
+   * scenarios had the same problem one layer down, where the localized bundle
+   * carries the ordinary prompt and not `soloPrompt`.
+   *
+   * A variant is detected by comparing against the instrument rather than by
+   * asking whether this is the solo path, so nothing here has to be kept in
+   * step with which questions have variants.
+   */
+  const baseQuestion = QUESTIONS.find((q) => q.id === question.id)
+  const isReworded =
+    baseQuestion !== undefined && question.text !== baseQuestion.text
+
+  const displayQuestionText = isReworded
+    ? question.text
+    : (localizedScenario?.prompt ?? qCopy?.text ?? question.text)
+  const displayQuestionHelp = isReworded
+    ? (question.help ?? localizedScenario?.situation)
+    : (localizedScenario?.situation ?? qCopy?.help ?? question.help)
 
   return (
     <Shell
@@ -1123,7 +1193,7 @@ export default function QuizClient() {
             key={canonicalOption}
             id={`${question.id}-${i}`}
             name={question.id}
-            label={translateQuizOption(quizDict, question.id, canonicalOption)}
+            label={scenarioLabel(i, canonicalOption)}
             multiple={Boolean(question.multiple)}
             checked={selected.includes(canonicalOption)}
             disabled={

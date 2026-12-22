@@ -3,10 +3,12 @@ import { test } from 'node:test'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { EVENTS } from '../src/lib/events'
+import { PATTERN_QUIZ_QUESTIONS } from '../src/lib/pattern-quiz'
 import {
   QUESTIONS,
-  SOLO_QUESTIONS,
+  SCENARIO_IDS,
   SOLO_STATUSES,
+  questionsFor,
   resultPath,
   whyYouGotThis,
   type QuizAnswers,
@@ -21,64 +23,127 @@ import {
   resolveSafetyTier,
 } from '../src/lib/quiz-engine'
 
-test('partnered Q10 strength uses individual-agency framing with 5 options', () => {
-  const q10 = QUESTIONS.find((q) => q.id === 'strength')!
-  assert.ok(q10, 'strength question missing')
-  assert.equal(q10.options.length, 5)
-  assert.ok(!/between you/i.test(q10.text), 'Q10 must not assume relationship health')
-  assert.ok(!/there is always something/i.test(q10.help ?? ''), 'Q10 must not invalidate strain')
-  for (const option of q10.options) {
-    assert.ok(!/^We\b/.test(option), `Q10 option starts with "We": ${option}`)
+/*
+ * Build a v2 answer set: every scenario answered, `lean` winning outright
+ * unless `overrides` says otherwise. Written once here because three tests
+ * need it and hand-writing seventeen answers per test is how a payload drifts
+ * out of step with the instrument without anything failing.
+ */
+function scenarioAnswers(
+  lean: string,
+  extra: QuizAnswers = {},
+  overrides: Record<string, string> = {},
+): QuizAnswers {
+  const answers: Record<string, string[]> = {}
+  for (const q of PATTERN_QUIZ_QUESTIONS) {
+    const want = overrides[q.id] ?? lean
+    const option = q.options.find((o) => o.pattern === want) ?? q.options[0]
+    answers[q.id] = [option.label]
   }
-  assert.ok(q10.options.includes('Not sure right now'))
+  return { ...answers, ...extra } as QuizAnswers
+}
+
+test('no question or option puts the blame on "we"', () => {
+  /*
+   * This replaces the `strength` question's individual-agency guard, retired
+   * with the question on 22 Dec 2026. The rule it was protecting outlives it
+   * and is the whole reason the scenarios were written: a quiz someone takes
+   * alone should ask what THEY do, not invite them to describe a joint
+   * failing they can only guess at.
+   *
+   * It is checked on the partnered path, where "we" is at least truthful. The
+   * solo path has a stricter test of its own in tests/quiz.test.ts, which
+   * forbids "we" outright.
+   */
+  const partnered = questionsFor({ [QUESTIONS[0].id]: ['Dating someone'] })
+  for (const q of partnered) {
+    if (!SCENARIO_IDS.includes(q.id)) continue
+    for (const option of q.options) {
+      assert.ok(
+        !/^We\b/.test(option),
+        `${q.id} offers "${option}", which describes a couple rather than a person`,
+      )
+    }
+  }
 })
 
-test('selective choose-up-to-2 multi-select is configured on reaction and trigger questions', () => {
-  const expectedTwo = ['reaction', 'trigger']
-  for (const id of expectedTwo) {
-    const q = QUESTIONS.find((item) => item.id === id)
-    assert.ok(q && 'multiple' in q && q.multiple === true, `${id} should be multi-select`)
-    assert.equal(q && 'maxSelections' in q ? q.maxSelections : undefined, 2)
-  }
-
-  const expectedSoloTwo = ['soloLooking', 'soloReaction', 'soloTrigger']
-  for (const id of expectedSoloTwo) {
-    const q = SOLO_QUESTIONS.find((item) => item.id === id)
-    assert.ok(q && 'multiple' in q && q.multiple === true, `${id} should be multi-select`)
-    assert.equal(q && 'maxSelections' in q ? q.maxSelections : undefined, 2)
+test('every scenario takes exactly one answer', () => {
+  /*
+   * Not a style rule. `patternFromAnswers` tallies every selected option, so a
+   * scenario that allowed two picks would let one question vote twice and
+   * quietly outweigh the other eleven.
+   *
+   * `when` stays multi-select at up to two, which is safe: it is a context
+   * question about what someone wants from KooS and is never tallied.
+   */
+  for (const q of QUESTIONS) {
+    if (SCENARIO_IDS.includes(q.id)) {
+      assert.ok(!q.multiple, `${q.id} is a scenario and must take one answer`)
+      continue
+    }
+    if (q.multiple) {
+      assert.equal(q.id, 'when', `${q.id} is multi-select; only 'when' may be`)
+      assert.equal(q.maxSelections, 3, "the limit is the one the instrument sets")
+    }
   }
 })
 
-test('buildPatternMirror synthesizes co-occurring reactions and triggers without losing either pick', () => {
-  const answers: QuizAnswers = {
+test('buildPatternMirror reads the scenarios back, and names a blend as a blend', () => {
+  /*
+   * Rewritten on 22 Dec 2026. It used to feed two picks into `reaction` and
+   * `trigger` and check both survived into the prose. Those questions are
+   * retired and the scenarios take one answer each, so the thing worth
+   * protecting is different: the summary must still say something a person
+   * could recognise, drawn from what they actually tapped, rather than falling
+   * back to "the pattern that shows up most often is X".
+   */
+  const answers = scenarioAnswers('protective_withdrawal', {
     status: ['In a committed relationship'],
-    reaction: ['Explain myself, or defend my side', 'Go quiet, or walk away'],
-    trigger: ['Feeling unheard or dismissed', 'Time, chores, who does what'],
     timing: ['Over text, while we are apart'],
-    repair: ['It stays in the air for days'],
-    strength: ['I am willing to look at my own part'],
-  }
+  })
 
   const primary = resultPath(answers)
   const mirror = buildPatternMirror(answers, primary, 'default')
   assert.equal(mirror.track, 'partnered')
-  assert.ok(mirror.summary.includes('defend your side'))
-  assert.ok(mirror.summary.includes('go quiet'))
-  assert.ok(mirror.summary.includes('feeling unheard or dismissed'))
+  assert.ok(
+    !/the pattern that shows up most often is/.test(mirror.summary),
+    `the summary fell through to the generic sentence: ${mirror.summary}`,
+  )
   assert.ok(mirror.summary.includes('over text while you are apart'))
-  assert.ok(mirror.coOccurringNote, 'expected co-occurring explanation when 2 picks selected')
   assert.ok(mirror.confidenceNote.includes('not a diagnosis'))
   assert.ok(mirror.confidenceNote.includes('not therapy'))
-  assert.equal(mirror.strengthTitle, 'You are willing to look at your own part')
+
+  /* One pattern answered twelve times out of twelve is not a blend. */
+  assert.equal(mirror.coOccurringNote, null)
 
   const reasons = whyYouGotThis(answers, primary)
+  assert.ok(reasons.length > 0, 'a result with no stated reason is a horoscope')
   assert.ok(
-    reasons.some(
-      (r) =>
-        r.includes('Explain myself, or defend my side') &&
-        r.includes('Go quiet, or walk away'),
-    ),
-    'whyYouGotThis should list both co-occurring reactions',
+    reasons.every((r) => typeof r === 'string' && r.length > 0),
+    'every reason must be readable',
+  )
+})
+
+test('a genuine blend is named as one', () => {
+  /*
+   * The replacement for the old co-occurring note, and a better test than it
+   * was: the scenarios can show a real split, where two tendencies came out
+   * about equally across twelve situations. Ticking two boxes on one question
+   * never showed that.
+   */
+  const half: Record<string, string> = {}
+  for (const [i, q] of PATTERN_QUIZ_QUESTIONS.entries()) {
+    if (i % 2 === 0) half[q.id] = 'quick_defence'
+  }
+  const answers = scenarioAnswers('protective_withdrawal', {
+    status: ['In a committed relationship'],
+  }, half)
+
+  const mirror = buildPatternMirror(answers, resultPath(answers), 'default')
+  assert.ok(mirror.coOccurringNote, 'a six-six split must be named as a blend')
+  assert.ok(
+    !/\b(we|our)\b/i.test(mirror.coOccurringNote),
+    'the blend note must not describe a couple',
   )
 })
 
@@ -126,14 +191,30 @@ test('solo Pattern Mirror and exercise never mention your partner and adapt clea
 })
 
 test('high-distress routing triggers wellbeing check and explicit concern elevates to safety_first', () => {
-  const highDistressAnswers: QuizAnswers = {
+  /*
+   * Rewritten on 22 Dec 2026 for the Stage 2 inputs, and this is the test that
+   * made the rewrite of `assessDistress` non-optional.
+   *
+   * Its old payload set `escalates`, `repair` and `strength`. All three are
+   * retired. The detector would have gone on compiling and returning false for
+   * everybody, the Wellbeing & Boundaries Check would have stopped appearing,
+   * and the page would have coached someone to soften their messages instead.
+   * Nothing else in the suite would have noticed.
+   *
+   * Strain is `state`, escalation is how many of the twelve scenarios drew a
+   * heat_escalation answer, and lingering aftermath is how the two scenarios
+   * about afterwards were answered.
+   */
+  const highDistressAnswers = scenarioAnswers('heat_escalation', {
     status: ['Married or engaged'],
     state: ['Harder than it has been'],
-    escalates: ['Almost always'],
-    repair: ['It stays in the air for days'],
-    strength: ['Not sure right now'],
     when: ['Before I send a message I might regret'],
-  }
+  }, Object.fromEntries(
+    PATTERN_QUIZ_QUESTIONS.filter((q) => q.aftermath).map((q) => [
+      q.id,
+      'protective_withdrawal',
+    ]),
+  ))
 
   const distress = assessDistress(highDistressAnswers)
   assert.equal(distress.highDistress, true)
@@ -143,13 +224,24 @@ test('high-distress routing triggers wellbeing check and explicit concern elevat
   assert.equal(resolveSafetyTier(distress, 'safe'), 'standard')
   assert.equal(resolveSafetyTier(distress, 'concern'), 'safety_first')
 
-  const calmAnswers: QuizAnswers = {
+  /* Strain alone is not enough, and neither is escalation alone: the check
+   * needs something to have gone unresolved as well. */
+  const strainOnly = scenarioAnswers('quiet_appeasement', {
+    status: ['Married or engaged'],
+    state: ['Harder than it has been'],
+  }, Object.fromEntries(
+    PATTERN_QUIZ_QUESTIONS.filter((q) => q.aftermath).map((q) => [q.id, 'urgent_pursuit']),
+  ))
+  assert.equal(
+    assessDistress(strainOnly).highDistress,
+    false,
+    'a hard patch with nothing left hanging is not a safety signal',
+  )
+
+  const calmAnswers = scenarioAnswers('urgent_pursuit', {
     status: ['Dating someone'],
     state: ['Good, most of the time'],
-    escalates: ['Rarely'],
-    repair: ['We talk it through properly'],
-    strength: ['I care deeply about making things right'],
-  }
+  })
   const calmDistress = assessDistress(calmAnswers)
   assert.equal(calmDistress.highDistress, false)
   assert.equal(resolveSafetyTier(calmDistress, 'unset'), 'standard')

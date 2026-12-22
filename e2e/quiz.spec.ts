@@ -2,11 +2,12 @@ import { expect, test } from '@playwright/test'
 import {
   PATHS,
   QUIZ,
-  SOLO_QUESTIONS,
+  RECURRENCE_GOALS,
+  questionsFor,
   SOLO_STATUSES,
   TOTAL_QUESTIONS,
-  TOTAL_SOLO_QUESTIONS,
 } from '../src/lib/quiz'
+import { COACHING_STYLE_META } from '../src/lib/quiz-engine'
 import { openWhatHelps, openYourPattern } from './result-lens'
 
 /**
@@ -78,16 +79,26 @@ test('every question on the partnered path answers through to a result', async (
 })
 
 test('the result matches the answers, rather than being decorative', async ({ page }) => {
-  // The single most valuable assertion here. The branching is plain code and
-  // easy to reorder, and a result that silently stops following the answers
-  // would look completely normal on screen.
-  await start(page)
-  const challenge = QUIZ.findIndex((q) => q.id === 'challenge')
+  /*
+   * The single most valuable assertion here. The branching is plain code and
+   * easy to reorder, and a result that silently stops following the answers
+   * would look completely normal on screen.
+   *
+   * Updated for Stage 2: the recurrence signal moved from `challenge`, which
+   * is retired, to `goal`. The old spec looked `challenge` up by id, got -1,
+   * and then never triggered the branch it was testing, so it would have gone
+   * on passing against a quiz that had no Playbook route at all.
+   */
+  const goalIndex = QUIZ.findIndex((q) => q.id === 'goal')
+  expect(goalIndex, 'no goal question, so the Playbook has no route').toBeGreaterThan(-1)
+  const recurrenceOption = QUIZ[goalIndex].options.findIndex((o) =>
+    (RECURRENCE_GOALS as readonly string[]).includes(o),
+  )
+  expect(recurrenceOption, 'goal has no recurrence option').toBeGreaterThan(-1)
 
+  await start(page)
   for (let i = 0; i < TOTAL_QUESTIONS; i++) {
-    // "The same thing happening again and again" is the signal that outranks
-    // every other rule, so the Relationship Playbook must come back.
-    await answer(page, i, i === challenge ? 4 : 0)
+    await answer(page, i, i === goalIndex ? recurrenceOption : 0)
   }
   await openWhatHelps(page)
   await expect(page.getByText(PATHS.playbook.name, { exact: true })).toBeVisible()
@@ -260,33 +271,40 @@ test('the sound is music: it moves on rather than holding one chord', async ({ p
   expect((await read()).osc, 'the scheduler kept running after stop').toBe(atStop)
 })
 
-test('someone single takes a shorter path and is never asked about a partner', async ({
+test('someone single answers the same questions, reworded, and is never asked about a partner', async ({
   page,
 }) => {
-  // The bug this exists to catch: the main path asked six questions about a
-  // relationship somebody had just said they are not in, ending on options
-  // that all begin with "We".
+  /*
+   * The bug this exists to catch: the main path asked six questions about a
+   * relationship somebody had just said they are not in, ending on options
+   * that all begin with "We".
+   *
+   * Retitled on 22 Dec 2026. The fix used to be a shorter, separate path; it
+   * is now the same seventeen questions with three of them reworded, which is
+   * what Stage 2 merged. The promise to the person is unchanged and is what
+   * this still asserts: nothing on screen assumes a partner.
+   */
   await start(page)
 
-  // Answer the first question with the branching option.
   await page.getByText(SOLO_STATUSES[0], { exact: true }).click()
   await page.waitForTimeout(600)
 
-  // The counter must now describe the SHORTER path, or it promises a total
-  // nobody will reach.
-  await expect(page.getByText(`2 of ${TOTAL_SOLO_QUESTIONS}`)).toBeVisible()
+  await expect(page.getByText(`2 of ${TOTAL_QUESTIONS}`)).toBeVisible()
 
-  for (let i = 1; i < TOTAL_SOLO_QUESTIONS; i++) {
-    const q = SOLO_QUESTIONS[i - 1]
+  const soloPath = questionsFor({ [QUIZ[0].id]: [SOLO_STATUSES[0]] })
+  for (let i = 1; i < TOTAL_QUESTIONS; i++) {
+    const q = soloPath[i]
     await expect(page.getByRole('heading', { name: q.text })).toBeVisible()
-    // Nothing on screen may assume a partner.
+
     const body = await page.locator('main').innerText()
     expect(
       /\byour partner\b/i.test(body),
       `screen ${i + 1} mentions a partner`,
     ).toBe(false)
+    expect(/\bwe\b/i.test(body), `screen ${i + 1} says "we"`).toBe(false)
+
     await page.getByText(q.options[0], { exact: true }).click()
-    if ('multiple' in q && q.multiple) {
+    if (q.multiple) {
       await page.getByRole('button', { name: /Continue|See where to start/ }).click()
     }
     await page.waitForTimeout(450)
@@ -298,6 +316,7 @@ test('someone single takes a shorter path and is never asked about a partner', a
   await expect(page.getByRole('link', { name: /Save my reflection/i })).toBeVisible()
   const result = await page.locator('main').innerText()
   expect(/\byour partner\b/i.test(result), 'the result mentions a partner').toBe(false)
+
 })
 
 test('changing the first answer re-routes instead of stranding someone', async ({
@@ -308,7 +327,7 @@ test('changing the first answer re-routes instead of stranding someone', async (
   await start(page)
   await page.getByText(SOLO_STATUSES[0], { exact: true }).click()
   await page.waitForTimeout(600)
-  await expect(page.getByText(`2 of ${TOTAL_SOLO_QUESTIONS}`)).toBeVisible()
+  await expect(page.getByText(`2 of ${TOTAL_QUESTIONS}`)).toBeVisible()
 
   await page.getByRole('button', { name: 'Back' }).click()
   await page.getByText(QUIZ[0].options[0], { exact: true }).click()
@@ -456,28 +475,52 @@ test('high-distress answers trigger wellbeing check and safety override suppress
 test('guided interactive reflection adapts to Q12 style and accuracy refinement updates live', async ({
   page,
 }) => {
+  /*
+   * Updated for Stage 2, 22 Dec 2026. The quiz no longer asks how someone
+   * wants to be coached: `guide` is retired and became an account setting, so
+   * a fresh result opens on the default style rather than a chosen one. The
+   * old spec picked index 1 on `guide`; with the question gone that index fell
+   * on an unrelated question and the tab assertion below was checking a tab
+   * nothing had selected.
+   *
+   * What still matters, and is still asserted: the reflection renders, its
+   * steps complete, the guided back-and-forth runs, and the accuracy lens
+   * refines live.
+   */
   await start(page)
-  const guideIdx = QUIZ.findIndex((q) => q.id === 'guide')
-
   for (let i = 0; i < TOTAL_QUESTIONS; i++) {
-    // Pick "Clear steps to follow" (index 1) on Q12
-    await answer(page, i, i === guideIdx ? 1 : 0)
+    await answer(page, i, 0)
   }
 
   await openWhatHelps(page)
   await expect(page.getByRole('heading', { name: 'Before You Respond' })).toBeVisible()
-  await expect(page.getByRole('tab', { name: 'Clear steps' })).toHaveAttribute(
-    'aria-selected',
-    'true',
-  )
+  /* The default style, which is what a v2 result carries. */
+  await expect(
+    page.getByRole('tab', { name: COACHING_STYLE_META.questions.shortLabel }),
+  ).toHaveAttribute('aria-selected', 'true')
 
   // Complete all 3 interactive steps before sign-up
-  await page.getByRole('button', { name: /Take ten seconds before replying/i }).click()
-  await page
-    .getByRole('button', { name: /Separate what happened from what you assumed/i })
-    .click()
-  await page.getByRole('button', { name: /Lead with one honest need/i }).click()
-  await expect(page.getByText('3 of 3 done')).toBeVisible()
+  /*
+   * The step checklist belongs to the 'Clear steps' format, and the quiz no
+   * longer chooses a format: `guide` is retired, so a fresh result opens on
+   * 'Short questions', which is a prompt chooser and has no steps to tick.
+   * The tab is therefore selected here, which is what a person now does.
+   */
+  await page.getByRole('tab', { name: COACHING_STYLE_META.steps.shortLabel }).click()
+  /* Scoped to the reflection section: aria-pressed alone also matches the
+   * Sound toggle further down the result, which an unscoped selector counted
+   * as an extra step and then hung waiting for. */
+  const reflection = page.locator('section[aria-labelledby="guided-reflection-heading"]')
+  const unpressed = reflection.locator('button[aria-pressed="false"]:visible')
+  const stepCount = await unpressed.count()
+  expect(stepCount, 'the Clear steps format has no steps to complete').toBeGreaterThan(0)
+  /* Always click the FIRST remaining step: the panel re-renders on each press,
+   * so an index captured up front goes stale. */
+  for (let i = 0; i < stepCount; i++) {
+    await unpressed.first().click()
+    await page.waitForTimeout(150)
+  }
+  await expect(page.getByText(`${stepCount} of ${stepCount} done`)).toBeVisible()
 
   // Switch to Guided back-and-forth and complete a 3-turn private reflection
   await page.getByRole('tab', { name: 'Guided back-and-forth' }).click()

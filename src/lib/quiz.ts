@@ -47,13 +47,23 @@
  * A ten-option list is survey grammar and it is what makes a funnel feel long.
  */
 
+import { PATTERN_QUIZ_QUESTIONS, type PatternKey } from './pattern-quiz'
+
 /**
  * Not 'q1'. That collides with the survey's question id namespace, where ids
  * are q1 to q38, and the hardcoded-identifier guard in tests/instrument.test.ts
  * flagged it on the first run. The guard was right: a version string that is
  * indistinguishable from a question id is a trap for whoever reads a row next.
  */
-export const QUIZ_VERSION = 'quiz-v1'
+/*
+ * Moved off `quiz-v1` on 22 Dec 2026 by the Stage 2 instrument merge. The
+ * stored answer shape changed: five self-report questions were retired and the
+ * twelve behavioural scenarios took their place, so a v1 row and a v2 row are
+ * not comparable and nothing should average them. The version column is the
+ * only thing that separates them, which is why it moves in the same pass as
+ * the questions rather than afterwards.
+ */
+export const QUIZ_VERSION = 'quiz-v2'
 
 export type QuizQuestion = {
   id: string
@@ -65,9 +75,42 @@ export type QuizQuestion = {
   /** Multi-select questions take up to `maxSelections` answers. */
   multiple?: boolean
   maxSelections?: number
+  /*
+   * The wording for someone who answered `status` as single or separated.
+   *
+   * Three context questions need one: `state` and `timing` are present tense
+   * about a relationship that is happening, and `goal`'s options all begin
+   * with "We", which the alignment document names as the worst thing about the
+   * old quiz. Under the Stage 2 merge everybody answers them, so without this
+   * the merge would have reintroduced exactly the bug the solo path was built
+   * to fix. `tests/quiz.test.ts` caught it, which is why the test is older
+   * than this field.
+   */
+  solo?: { text?: string; options?: readonly string[] }
 }
 
-export const QUESTIONS = [
+/*
+ * THE CONTEXT HALF.
+ *
+ * Stage 2 of the instrument merge, 22 Dec 2026, per
+ * `docs/pattern-quiz-alignment.md` in the private repository. Five questions
+ * were retired here: `escalates`, `reaction`, `trigger`, `repair` and
+ * `challenge`. Every one of them asked someone to describe their own conduct
+ * in an argument, which is exactly where self-serving bias lives. The twelve
+ * scenarios below measure the same thing by asking what they would do in a
+ * specific situation instead.
+ *
+ * `strength` moved to post-result reflection and `guide` became an account
+ * setting, where it belongs once there is an account.
+ *
+ * What is left is context, which cannot be inferred from behaviour: where
+ * someone is, how it feels, which channel the friction happens in, what they
+ * want to change, and when they would want KooS there. The order is not
+ * arbitrary. `status` is first because the solo wording and the result copy
+ * both depend on it, and `state` is second because it is a safety signal and
+ * has to fire before twelve conflict scenarios do.
+ */
+const CONTEXT_OPENING = [
   {
     id: 'status',
     text: 'Where are you right now?',
@@ -89,40 +132,9 @@ export const QUESTIONS = [
       'Harder than it has been',
       'I would rather not say',
     ],
-  },
-  {
-    id: 'escalates',
-    text: 'When a disagreement happens, how often does it end up being about something worse than the thing it started as?',
-    help: 'This is the one we will ask you again later, so you can see it change.',
-    options: ['Almost always', 'Often', 'Sometimes', 'Rarely', 'Almost never'],
-  },
-  {
-    id: 'reaction',
-    text: 'In the moment, what do you usually do?',
-    help: 'Choose up to two if your reaction shifts depending on the moment.',
-    multiple: true,
-    maxSelections: 2,
-    options: [
-      'Answer straight away, sometimes heated',
-      'Explain myself, or defend my side',
-      'Go quiet, or walk away',
-      'Try to fix it right there',
-      'Take time before I say anything',
-    ],
-  },
-  {
-    id: 'trigger',
-    text: 'What does it usually start over?',
-    help: 'Choose up to two that come up most often, not just the worst one.',
-    multiple: true,
-    maxSelections: 2,
-    options: [
-      'Money',
-      'Time, chores, who does what',
-      'Feeling unheard or dismissed',
-      'Family, or people outside the two of you',
-      'Something small that was not really the thing',
-    ],
+    solo: {
+      text: 'How did it feel, towards the end?',
+    },
   },
   {
     id: 'timing',
@@ -134,53 +146,38 @@ export const QUESTIONS = [
       'When one of us is already stretched thin',
       'There is no pattern I can see',
     ],
+    solo: {
+      text: 'When did it tend to go wrong?',
+      options: [
+        'Late at night',
+        'Over text, while apart',
+        'In the rush of the morning',
+        'When tiredness or stress was already there',
+        'There was no pattern I could see',
+      ],
+    },
   },
-  {
-    id: 'repair',
-    text: 'Once it has blown over, what usually happens?',
-    help: 'How a disagreement ends matters more than how loud it got.',
-    options: [
-      'We talk it through properly',
-      'One of us apologises and we move on',
-      'It fades out without being resolved',
-      'It is never mentioned again',
-      'It stays in the air for days',
-    ],
-  },
-  {
-    id: 'challenge',
-    text: 'What is hardest for you?',
-    options: [
-      'Saying what I actually mean',
-      'Staying steady when it gets heated',
-      'Understanding where they are coming from',
-      'Stopping a disagreement escalating',
-      'The same thing happening again and again',
-    ],
-  },
-  {
-    id: 'goal',
-    text: 'If one thing changed, what would it be?',
-    options: [
-      'We talk more openly',
-      'We argue without it turning into a wound',
-      'We feel close again',
-      'I understand myself better',
-      'We break the pattern we keep repeating',
-    ],
-  },
-  {
-    id: 'strength',
-    text: 'What do you already do that helps you handle difficult moments?',
-    help: 'Even one small personal habit counts. This shapes how your reflection begins.',
-    options: [
-      'I care deeply about making things right',
-      'I am willing to look at my own part',
-      'I can usually steady myself once I have space',
-      'I try to be honest about what I feel',
-      'Not sure right now',
-    ],
-  },
+] as const
+
+/*
+ * Asked after the scenarios rather than before them. Both are about what
+ * someone wants from KooS rather than about the relationship, so they read as
+ * a different kind of question, and putting them last keeps the twelve
+ * scenarios in one uninterrupted run.
+ */
+/*
+ * Asked after the scenarios rather than before them. Both are about what
+ * someone wants from KooS rather than about the relationship, so they read as
+ * a different kind of question, and putting them last keeps the twelve
+ * scenarios in one uninterrupted run.
+ *
+ * `goal` is last on purpose, on both paths. On the solo path its variant ends
+ * on preparing for a healthier future relationship, which is where the Product
+ * Owner's original question 9 ended, and a test asserts the solo path ends
+ * there: finishing on a question about the past would leave someone exactly
+ * where they started.
+ */
+const CONTEXT_CLOSING = [
   {
     id: 'when',
     text: 'When would you want KooS there?',
@@ -196,16 +193,93 @@ export const QUESTIONS = [
     ],
   },
   {
-    id: 'guide',
-    text: 'How should KooS talk to you?',
+    id: 'goal',
+    text: 'If one thing changed, what would it be?',
     options: [
-      'Short questions that make me think',
-      'Clear steps to follow',
-      'A conversation, where I explain the situation',
-      'Practical suggestions I can use straight away',
+      'We talk more openly',
+      'We argue without it turning into a wound',
+      'We feel close again',
+      'I understand myself better',
+      'We break the pattern we keep repeating',
     ],
+    solo: {
+      text: 'If one thing were different next time, what would it be?',
+      options: [
+        'Say what I actually mean, sooner',
+        'Handle a disagreement without it turning into a wound',
+        'Understand myself better',
+        'Notice a pattern before it repeats',
+        'Prepare myself for a healthier future relationship',
+      ],
+    },
   },
-] as const satisfies readonly QuizQuestion[]
+] as const
+
+/*
+ * THE BEHAVIOURAL HALF, derived rather than copied.
+ *
+ * The twelve scenarios are read straight out of `PATTERN_QUIZ_QUESTIONS`,
+ * which is the canonical copy and is translated into all six languages in
+ * `src/lib/locales/pattern/`. Deriving them means the merged quiz cannot
+ * drift from the instrument the app scores against: there is one list of
+ * scenarios, not two that happen to agree today.
+ *
+ * `situation` becomes the help line, which is what it already reads as.
+ */
+const SCENARIO_QUESTIONS = PATTERN_QUIZ_QUESTIONS.map((q) => ({
+  id: q.id,
+  text: q.prompt,
+  help: q.situation,
+  options: q.options.map((o) => o.label),
+})) as readonly QuizQuestion[]
+
+/**
+ * Which pattern each scenario answer indicates, keyed on the option TEXT.
+ *
+ * Keyed on text and not on the option id for the same reason the response
+ * analysis in the private repository is: option text is the one thing the
+ * instrument guarantees never changes, and ids renumber. Derived, so a
+ * reworded option cannot silently stop counting.
+ */
+export const SCENARIO_PATTERNS: Record<string, Record<string, PatternKey>> =
+  Object.fromEntries(
+    PATTERN_QUIZ_QUESTIONS.map((q) => [
+      q.id,
+      Object.fromEntries(q.options.map((o) => [o.label, o.pattern])),
+    ]),
+  )
+
+/** Every scenario id, derived. Nothing downstream may spell one out. */
+/*
+ * The instrument's own labels, before any solo rewording, so a consumer can
+ * tell a solo variant from an ordinary option without knowing which is which.
+ */
+export const SCENARIO_BASE_LABELS: Record<string, readonly string[]> =
+  Object.fromEntries(
+    PATTERN_QUIZ_QUESTIONS.map((q) => [q.id, q.options.map((o) => o.label)]),
+  )
+
+export const SCENARIO_IDS: readonly string[] = PATTERN_QUIZ_QUESTIONS.map(
+  (q) => q.id,
+)
+
+/*
+ * The two scenarios that presuppose a relationship still happening: an
+ * argument that keeps returning, and the morning after one. Someone who
+ * answered `status` with "Single at the moment" or "Separated or divorced"
+ * gets these two in the past tense. The other ten are already framed as "the
+ * other person" and read the same either way, which is why the solo branch is
+ * now a wording variant on two questions rather than seven separate ones in
+ * six languages.
+ */
+export const SOLO_REWORDED_SCENARIOS: readonly string[] =
+  PATTERN_QUIZ_QUESTIONS.filter((q) => q.aftermath).map((q) => q.id)
+
+export const QUESTIONS = [
+  ...CONTEXT_OPENING,
+  ...SCENARIO_QUESTIONS,
+  ...CONTEXT_CLOSING,
+] as readonly QuizQuestion[]
 
 /**
  * THE SOLO PATH.
@@ -337,6 +411,33 @@ export const SOLO_STATUSES = [
   'Separated or divorced',
 ] as const
 
+/*
+ * The options that make `resultPath` override the pattern, in BOTH wordings.
+ *
+ * Added 22 Dec 2026, and it is a bug fix rather than tidying. `resultPath`
+ * compared against the partnered wording only, and three of the five context
+ * questions are reworded on the solo path, so neither override could ever fire
+ * for someone single: the recurrence option reads "Notice a pattern before it
+ * repeats" there and the channel option drops the "we". A solo visitor whose
+ * answers said "the same argument keeps coming back" would have been routed on
+ * their pattern instead, and the Relationship Playbook would have been
+ * unreachable for them. `tests/quiz.test.ts` caught it.
+ *
+ * Same arrangement as SOLO_STATUSES above, and guarded the same way: a test
+ * asserts every string here is still a real option on its question, so
+ * rewording one without the other fails the build rather than silently
+ * killing a branch.
+ */
+export const RECURRENCE_GOALS = [
+  'We break the pattern we keep repeating',
+  'Notice a pattern before it repeats',
+] as const
+
+export const CHANNEL_SIGNALS = {
+  when: ['Before I send a message I might regret'],
+  timing: ['Over text, while we are apart', 'Over text, while apart'],
+} as const
+
 /** Whether an answer to the first question means the solo path. */
 export function isSolo(answers: QuizAnswers): boolean {
   const status = (answers[QUESTIONS[0].id] ?? [])[0]
@@ -350,37 +451,100 @@ export function isSolo(answers: QuizAnswers): boolean {
  * the answer to it. The client reads its length for "3 of 5", so a branch
  * cannot leave the counter claiming a total nobody will reach.
  */
+/**
+ * The questions actually asked.
+ *
+ * One list for everyone, from 22 Dec 2026. The solo branch used to replace
+ * every question after the first with seven of its own; under the merge
+ * `status` already distinguishes the case, so the two scenarios that
+ * presuppose an ongoing relationship are simply reworded and the rest are
+ * asked unchanged. The client still reads this for "3 of 17", and it is still
+ * a function rather than a constant because the wording depends on the
+ * answers even though the length no longer does.
+ */
 export function questionsFor(answers: QuizAnswers): readonly QuizQuestion[] {
-  return isSolo(answers)
-    ? [QUESTIONS[0] as QuizQuestion, ...(SOLO_QUESTIONS as readonly QuizQuestion[])]
-    : (QUESTIONS as readonly QuizQuestion[])
+  if (!isSolo(answers)) return QUESTIONS
+  return QUESTIONS.map(soloVariant)
 }
+
+/**
+ * One question, as someone who is not with anyone should read it.
+ *
+ * Four things can need rewording, and all four are declared where the question
+ * itself is declared rather than in a table here:
+ *
+ * - a context question's heading (`state`, `timing`, `goal`)
+ * - a context question's options (`timing`, `goal`, whose options say "we")
+ * - a scenario's prompt (`soloPrompt`: the two about what happens afterwards,
+ *   which need the past tense, and the one that says "your partner")
+ * - a single scenario option's label (`soloLabel`: the one that says "we")
+ *
+ * Anything without a variant is returned untouched, which is the common case:
+ * ten of the twelve scenarios are framed as "the other person" and read the
+ * same whether or not that person is still around.
+ */
+function soloVariant(q: QuizQuestion): QuizQuestion {
+  const scenario = SCENARIO_BY_ID[q.id]
+  if (scenario) {
+    const options = scenario.options.map((o) => o.soloLabel ?? o.label)
+    return {
+      ...q,
+      text: scenario.soloPrompt ?? q.text,
+      options,
+    }
+  }
+  if (!q.solo) return q
+  return {
+    ...q,
+    text: q.solo.text ?? q.text,
+    options: q.solo.options ?? q.options,
+  }
+}
+
+const SCENARIO_BY_ID: Record<string, (typeof PATTERN_QUIZ_QUESTIONS)[number]> =
+  Object.fromEntries(PATTERN_QUIZ_QUESTIONS.map((q) => [q.id, q]))
+
+
 
 /**
  * The same list, widened.
  *
- * `QUESTIONS` is `as const` so that `QuestionId` is a union of the real ids
- * rather than `string`. The cost is that TypeScript then types each entry by
- * exactly the keys it has, and `multiple` is absent from the seven
- * single-select questions, so reading it anywhere is an error. Iterate over
- * this; read ids and options from `QUESTIONS`.
+ * It used to be `as const`, so that `QuestionId` was a union of the real ids.
+ * It cannot be any more: the twelve scenarios are derived from
+ * `PATTERN_QUIZ_QUESTIONS` at module load, so their ids are not literals and
+ * no amount of `as const` here would make them so. Spelling one out to get the
+ * union back would be hardcoding the instrument, which is the thing this
+ * repository forbids most loudly.
+ *
+ * What is kept instead is `ContextQuestionId`, a real union of the five
+ * context ids, because those are the ones read by name downstream
+ * (`answers.status`, `answers.timing`, `answers.goal`, `answers.when`) and so
+ * the ones a typo would actually reach. Scenario ids are read through
+ * `SCENARIO_IDS`, never spelled out.
  */
 export const QUIZ: readonly QuizQuestion[] = QUESTIONS
 
 export const TOTAL_QUESTIONS = QUESTIONS.length
 
-/** The solo path: the first question, then the solo ones. */
-export const TOTAL_SOLO_QUESTIONS = 1 + SOLO_QUESTIONS.length
+/** The context half: everything that is not one of the twelve scenarios. */
+export const CONTEXT_QUESTION_COUNT =
+  CONTEXT_OPENING.length + CONTEXT_CLOSING.length
 
 /** Every id, derived. Nothing downstream may spell one out. */
-export const QUESTION_IDS = [...QUESTIONS, ...SOLO_QUESTIONS].map((q) => q.id)
+export const QUESTION_IDS = QUESTIONS.map((q) => q.id)
 
-/** Every question on either path, for validating an answers payload. */
-export const ALL_QUESTIONS: readonly QuizQuestion[] = [
-  ...(QUESTIONS as readonly QuizQuestion[]),
-  ...(SOLO_QUESTIONS as readonly QuizQuestion[]),
-]
-export type QuestionId = (typeof QUESTIONS)[number]['id']
+/** Every question, for validating an answers payload. */
+export const ALL_QUESTIONS: readonly QuizQuestion[] = QUESTIONS
+
+/* `[number]` would include undefined under noUncheckedIndexedAccess, which
+ * would make the union useless, so infer the element type instead. */
+type ElementOf<T extends readonly unknown[]> = T extends readonly (infer U)[]
+  ? U
+  : never
+export type ContextQuestionId =
+  | NonNullable<ElementOf<typeof CONTEXT_OPENING>>['id']
+  | NonNullable<ElementOf<typeof CONTEXT_CLOSING>>['id']
+export type QuestionId = ContextQuestionId | string
 
 /** Answers in progress. A single-select holds one string, a multi holds many. */
 export type QuizAnswers = Partial<Record<string, string[]>>
@@ -661,71 +825,61 @@ export function secondaryTendency(
 }
 
 /**
- * Plain-language reasons explaining why the visitor received this reflection,
- * tied directly to the options they chose. Never mentions "your partner" on
- * the solo path.
+ * Plain-language reasons explaining why the visitor received this
+ * reflection, tied directly to the options they chose.
+ *
+ * Rewritten for Stage 2, 22 Dec 2026. It used to read `reaction`, `repair`,
+ * `trigger` and `challenge`, which are retired, and on the solo path a
+ * further five solo ids, which are retired too. Left alone it would still
+ * have compiled, because an answers payload is keyed by string, and it would
+ * simply have returned nothing: a result page with no reasons under it and no
+ * test failing.
+ *
+ * The reasons now come from the scenarios themselves. Every scenario option
+ * carries a `reasonSnippet` written for exactly this, so the reasons are the
+ * snippets of the options the person actually chose, which is both more
+ * specific than the old copy and impossible to drift from the instrument.
+ *
+ * Never mentions "your partner": the snippets are written about the person
+ * answering, which is what makes them safe on the solo path as well.
  */
 export function whyYouGotThis(answers: QuizAnswers, primary: PathId): string[] {
+  const has = (id: string, text: string) => (answers[id] ?? []).includes(text)
   const reasons: string[] = []
-  const list = (id: string) => answers[id] ?? []
-  const formatQuoted = (items: string[]) =>
-    items.map((item) => `"${item}"`).join(' and ')
 
-  if (isSolo(answers)) {
-    const reactions = list('soloReaction')
-    const triggers = list('soloTrigger')
-    const looking = list('soloLooking')
-    const repair = list('soloRepair')[0]
-    const pattern = list('soloPattern')[0]
-    if (reactions.length > 0) {
-      reasons.push(
-        `When tension rose, your usual instinct was: ${formatQuoted(reactions)}.`,
-      )
+  /* The two context signals that override the pattern get their own reason,
+   * because otherwise the page explains a recommendation the scenarios did not
+   * actually produce. */
+  if (primary === 'playbook' && has('goal', 'We break the pattern we keep repeating')) {
+    reasons.push('you said the thing you want to change is the pattern that keeps repeating')
+  }
+  if (primary === 'beforeYouSend') {
+    if (has('timing', 'Over text, while we are apart')) {
+      reasons.push('you said it tends to go wrong over text, while you are apart')
     }
-    if (triggers.length > 0) {
-      reasons.push(
-        `Difficult moments most often started around: ${formatQuoted(triggers)}.`,
-      )
-    } else if (looking.length > 0) {
-      reasons.push(`Looking back, what showed up most was: ${formatQuoted(looking)}.`)
-    }
-    if (repair) {
-      reasons.push(`After a disagreement cooled down, it usually ended with: "${repair}".`)
-    } else if (pattern) {
-      reasons.push(`On whether this showed up more than once, you answered: "${pattern}".`)
-    }
-  } else {
-    const reactions = list('reaction')
-    const triggers = list('trigger')
-    const repair = list('repair')[0]
-    const timing = list('timing')[0]
-    const challenge = list('challenge')[0]
-    if (reactions.length > 0) {
-      reasons.push(
-        `In the heat of the moment, you noted that you usually: ${formatQuoted(reactions)}.`,
-      )
-    }
-    if (triggers.length > 0) {
-      reasons.push(
-        `Disagreements most often start around: ${formatQuoted(triggers)}.`,
-      )
-    }
-    if (primary === 'beforeYouSend' && timing) {
-      reasons.push(`You pointed to timing as a key pressure point: "${timing}".`)
-    } else if (repair) {
-      reasons.push(`Afterwards, you shared what tends to happen next: "${repair}".`)
-    } else if (challenge) {
-      reasons.push(`The part you named as hardest right now is: "${challenge}".`)
+    if (has('when', 'Before I send a message I might regret')) {
+      reasons.push('you asked for help before sending a message you might regret')
     }
   }
 
-  if (reasons.length === 0) {
-    reasons.push(
-      'Based on the overall shape of your reflection, this is the most practical starting point to try first.',
-    )
+  /* Then the scenarios, in the order they were asked, limited to the ones
+   * pointing at the pattern that won. Three is enough to be recognisable; more
+   * reads as a list of everything they clicked. */
+  const pattern = patternFromAnswers(answers)
+  if (pattern) {
+    for (const q of PATTERN_QUIZ_QUESTIONS) {
+      if (reasons.length >= 3) break
+      const chosen = answers[q.id] ?? []
+      for (const option of q.options) {
+        if (option.pattern !== pattern) continue
+        if (!chosen.includes(option.label)) continue
+        reasons.push(option.reasonSnippet)
+        break
+      }
+    }
   }
 
-  return reasons.slice(0, 3)
+  return reasons
 }
 
 /**
@@ -739,105 +893,102 @@ export function whyYouGotThis(answers: QuizAnswers, primary: PathId): string[] {
  * It never returns "nothing". Someone who skipped every question still gets a
  * path, because a blank result screen at the end of the quiz is a broken promise.
  */
+/**
+ * Which pattern the twelve scenarios point at.
+ *
+ * A straight tally. Every scenario answer names one pattern, so the pattern
+ * with the most answers wins and ties break by the order the patterns are
+ * declared, which is stable. Returns null when nothing has been answered yet,
+ * rather than a default, because a default pattern would read as a
+ * measurement nobody made.
+ */
+export function patternFromAnswers(answers: QuizAnswers): PatternKey | null {
+  const scores = new Map<PatternKey, number>()
+  for (const id of SCENARIO_IDS) {
+    for (const chosen of answers[id] ?? []) {
+      const pattern = SCENARIO_PATTERNS[id]?.[chosen]
+      if (!pattern) continue
+      scores.set(pattern, (scores.get(pattern) ?? 0) + 1)
+    }
+  }
+  let best: PatternKey | null = null
+  let bestScore = 0
+  for (const [pattern, score] of scores) {
+    if (score > bestScore) {
+      best = pattern
+      bestScore = score
+    }
+  }
+  return best
+}
+
+/*
+ * Which product feature each behaviour pattern points at.
+ *
+ * This is the substitution Stage 2 makes. The old `resultPath` read five
+ * self-report questions: what you usually do in the moment, what it starts
+ * over, how it ends, what is hardest, how often it escalates. All five are
+ * retired, and the scenarios answer the same question better.
+ *
+ * Reacting fast is the gap before speaking, which is the Reaction Interrupt.
+ * Withdrawing or going along with it leaves two people holding different
+ * accounts of the row, which is Two Truths. Pursuit is also a timing problem
+ * rather than an understanding one: the work is the pause, so it joins the
+ * Reaction Interrupt.
+ */
+const PATH_FOR_PATTERN: Record<PatternKey, PathId> = {
+  heat_escalation: 'interrupt',
+  quick_defence: 'interrupt',
+  urgent_pursuit: 'interrupt',
+  protective_withdrawal: 'twoTruths',
+  quiet_appeasement: 'twoTruths',
+}
+
+/**
+ * The recommendation: pattern, channel, recurrence.
+ *
+ * The order of the three is the old function's order kept deliberately,
+ * because it encodes which signal beats which.
+ *
+ * 1. **Recurrence first.** Someone who says the thing they want changed is the
+ *    pattern they keep repeating has told us outright, and nothing beats being
+ *    told. That is the Relationship Playbook.
+ * 2. **Then channel.** Someone whose disagreements happen over text, or who
+ *    asked for help with messages, cannot be helped by anything that assumes
+ *    the other person is in the room. That is Before You Send, and it is the
+ *    only honest basis for recommending it.
+ * 3. **Then behaviour**, from the twelve scenarios.
+ *
+ * The solo case takes the same route. It used to be scored separately from
+ * seven past-tense questions; under the merge the scenarios are the same
+ * scenarios, two of them reworded, so the pattern is measured the same way.
+ * What stays separate is the result COPY, which `SOLO_PATHS` carries, because
+ * "went quiet and walked away" about a relationship that ended is a pattern to
+ * notice while the present-tense version is a conversation to get through
+ * tonight.
+ */
 export function resultPath(answers: QuizAnswers): PathId {
   const has = (id: string, text: string) => (answers[id] ?? []).includes(text)
-  const first = (id: string) => (answers[id] ?? [])[0]
 
-  /*
-   * The solo path first, and separately, because the same words mean different
-   * things in the past tense. "Went quiet, or walked away" about a
-   * relationship that ended is a pattern to notice; the present-tense version
-   * is a conversation to get through tonight.
-   */
-  if (isSolo(answers)) {
-    if (
-      first('soloPattern') === 'Yes, more than once' ||
-      has('soloLooking', 'The same argument, over and over') ||
-      has('soloGoal', 'Notice a pattern before it repeats') ||
-      has('soloTrigger', 'Something small that was not really the thing')
-    ) {
-      return 'playbook'
-    }
-    /*
-     * A row that was never mentioned again is not a row that ended. It is the
-     * clearest past-tense signal for Two Truths, and it is checked before the
-     * reaction rule because what someone did in the moment matters less than
-     * whether anything was ever said afterwards.
-     */
-    if (
-      has('soloRepair', 'It was never mentioned again') ||
-      has('soloRepair', 'It faded out, unresolved')
-    ) {
-      return 'twoTruths'
-    }
-    if (
-      has('soloReaction', 'Answered straight away, sometimes heated') ||
-      has('soloReaction', 'Explained myself, or defended my side')
-    ) {
-      return 'interrupt'
-    }
-    if (
-      has('soloReaction', 'Went quiet, or walked away') ||
-      has('soloLooking', 'Drifting apart without a row')
-    ) {
-      return 'twoTruths'
-    }
+  if (RECURRENCE_GOALS.some((text) => has('goal', text))) {
     return 'playbook'
   }
 
-  // Said outright that the same thing keeps returning. Nothing beats being told.
-  if (
-    has('challenge', 'The same thing happening again and again') ||
-    has('goal', 'We break the pattern we keep repeating')
-  ) {
-    return 'playbook'
-  }
-
-  /*
-   * Asked for help with messages specifically, or said the trouble happens
-   * over text. Someone whose disagreements happen while they are apart cannot
-   * be helped by anything that assumes the other person is in the room.
-   */
-  if (
-    has('when', 'Before I send a message I might regret') ||
-    has('timing', 'Over text, while we are apart')
-  ) {
+  const channelSignal = (
+    Object.entries(CHANNEL_SIGNALS) as [string, readonly string[]][]
+  ).some(([id, texts]) => texts.some((text) => has(id, text)))
+  if (channelSignal) {
     return 'beforeYouSend'
   }
 
+  const pattern = patternFromAnswers(answers)
+  if (pattern) return PATH_FOR_PATTERN[pattern]
+
   /*
-   * How it ENDS, before what happens in the moment. A disagreement that is
-   * never mentioned again, or that sits in the air for days, leaves two people
-   * holding different accounts of it, which is what Two Truths is for. Being
-   * told you feel unheard is the same signal said another way.
+   * Nothing measurable yet. Someone can only reach the result with the
+   * scenarios answered, so this is reachable only from a partial stored row,
+   * and the Reaction Interrupt is the safest thing to show: it is the one
+   * feature that helps whatever the pattern turns out to be.
    */
-  if (
-    has('repair', 'It is never mentioned again') ||
-    has('repair', 'It fades out without being resolved') ||
-    has('repair', 'It stays in the air for days') ||
-    has('trigger', 'Feeling unheard or dismissed')
-  ) {
-    return 'twoTruths'
-  }
-
-  // Reacts fast, or escalation is frequent: the gap before speaking is the work.
-  const escalates = first('escalates')
-  if (
-    has('reaction', 'Answer straight away, sometimes heated') ||
-    has('reaction', 'Explain myself, or defend my side') ||
-    escalates === 'Almost always' ||
-    escalates === 'Often'
-  ) {
-    return 'interrupt'
-  }
-
-  // Withdrawing, or struggling to see their side, is a different problem.
-  if (
-    has('reaction', 'Go quiet, or walk away') ||
-    has('challenge', 'Understanding where they are coming from')
-  ) {
-    return 'twoTruths'
-  }
-
   return 'interrupt'
 }

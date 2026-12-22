@@ -50,6 +50,14 @@ export interface PatternOption {
   pattern: PatternKey;
   /** Short plain-language phrase used when explaining why a user got their result. */
   reasonSnippet: string;
+  /*
+   * The wording for someone who is not with anyone, where the ordinary label
+   * assumes a partner. Added 22 Dec 2026: under the Stage 2 merge everybody
+   * answers all twelve scenarios, so any "we" in a label would be put to
+   * someone who answered `status` as single or separated. Only one option
+   * needed one. `tests/quiz.test.ts` fails the build if another appears.
+   */
+  soloLabel?: string;
 }
 
 export interface PatternQuizQuestion {
@@ -57,6 +65,26 @@ export interface PatternQuizQuestion {
   index: number;
   situation: string;
   prompt: string;
+  /*
+   * Added 22 Dec 2026 by the Stage 2 instrument merge.
+   *
+   * `aftermath` marks the two scenarios that are about what happens AFTER a
+   * disagreement, or over time, rather than during one. Two separate things
+   * need to know which those are, and they turn out to be the same two for the
+   * same underlying reason rather than by coincidence: the safety detector
+   * reads "did it go unresolved" from them, now that `repair` is retired, and
+   * the solo path needs them in the past tense, because they are also the only
+   * two that presuppose a relationship still happening.
+   *
+   * It is declared here because this file is the instrument, and the
+   * hardcoded-id guard in `tests/instrument.test.ts` allows ids to be spelled
+   * out in exactly one place: this one. Everything downstream derives.
+   */
+  aftermath?: boolean;
+  /* The past-tense wording for someone who answered `status` with single or
+   * separated. Only the `aftermath` scenarios have one; the other ten are
+   * framed as "the other person" and read the same either way. */
+  soloPrompt?: string;
   options: [
     PatternOption,
     PatternOption,
@@ -296,6 +324,8 @@ export const PATTERN_QUIZ_QUESTIONS: PatternQuizQuestion[] = [
     situation: 'Unexpected criticism',
     prompt:
       'Your partner or someone close says, “You didn’t really think about how that affected me.” What happens in your head and voice first?',
+    soloPrompt:
+      'Someone close to you says, “You didn’t really think about how that affected me.” What happened in your head and voice first?',
     options: [
       {
         id: 'q2_d',
@@ -534,6 +564,8 @@ export const PATTERN_QUIZ_QUESTIONS: PatternQuizQuestion[] = [
       {
         id: 'q8_p',
         label: 'Anxiety spikes and you want to say, “Just five more minutes so we finish this.”',
+        soloLabel:
+          'Anxiety spikes and you want to say, “Just five more minutes, so this gets finished.”',
         pattern: 'urgent_pursuit',
         reasonSnippet: 'feeling unsettled when a conversation pauses unresolved',
       },
@@ -606,6 +638,9 @@ export const PATTERN_QUIZ_QUESTIONS: PatternQuizQuestion[] = [
     id: 'q10',
     index: 10,
     situation: 'The same argument returning again',
+    aftermath: true,
+    soloPrompt:
+      'When the same argument kept coming back, what did you usually do first?',
     prompt:
       'A familiar topic you have argued about before comes back up on an ordinary evening. What is your most familiar response?',
     options: [
@@ -684,6 +719,9 @@ export const PATTERN_QUIZ_QUESTIONS: PatternQuizQuestion[] = [
     id: 'q12',
     index: 12,
     situation: 'The morning after a tough disagreement',
+    aftermath: true,
+    soloPrompt:
+      'On the morning after a tough disagreement, what did you usually do first?',
     prompt:
       'Things were tense last night and neither of you has mentioned it yet this morning. What feels most like you?',
     options: [

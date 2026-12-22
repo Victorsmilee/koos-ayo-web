@@ -22,9 +22,11 @@ import {
   getQuizDictionary,
   translateQuizOption,
 } from '../src/lib/locales/quiz'
+import { getLocalizedQuizQuestions } from '../src/lib/locales/pattern'
+import { PATTERN_QUIZ_QUESTIONS } from '../src/lib/pattern-quiz'
 import {
   QUIZ,
-  SOLO_QUESTIONS,
+  SCENARIO_IDS,
   resultPath,
   secondaryTendency,
   type QuizAnswers,
@@ -120,8 +122,40 @@ test('all six locale dictionaries are complete, non-empty, and obey voice & bran
       )
     }
 
-    // Every partnered & solo quiz question and every canonical option has a translation.
-    for (const q of [...QUIZ, ...SOLO_QUESTIONS]) {
+    /*
+     * Every question and every canonical option has a translation, which after
+     * the Stage 2 merge lives in two places rather than one.
+     *
+     * The five context questions are in the quiz dictionary, keyed by question
+     * id. The twelve scenarios are in the pattern bundles, keyed by option id,
+     * and were already translated in all six locales before the merge; this is
+     * the check that they are actually reachable, which is the half that a
+     * merge can silently break by looking copy up in the wrong bundle.
+     *
+     * The retired questions' dictionaries are deliberately still here and are
+     * deliberately not asserted. A `quiz-v1` row stored before 22 Dec 2026
+     * still renders from them, so deleting them would break a result someone
+     * already has a link to.
+     */
+    const scenarios = getLocalizedQuizQuestions(loc)
+    assert.equal(scenarios.length, SCENARIO_IDS.length, `${loc}: scenario count moved`)
+    for (const q of scenarios) {
+      assert.ok(q.prompt.trim().length > 0, `${loc}: empty prompt for ${q.id}`)
+      assert.ok(q.situation.trim().length > 0, `${loc}: empty situation for ${q.id}`)
+      for (const option of q.options) {
+        assert.ok(
+          option.label.trim().length > 0,
+          `${loc}: missing option translation for ${q.id} -> ${option.id}`,
+        )
+        assert.ok(
+          option.reasonSnippet.trim().length > 0,
+          `${loc}: missing reason snippet for ${q.id} -> ${option.id}`,
+        )
+      }
+    }
+
+    for (const q of QUIZ) {
+      if (SCENARIO_IDS.includes(q.id)) continue
       const qCopy = quiz.questions[q.id]
       assert.ok(qCopy, `${loc}: missing quiz question copy for ${q.id}`)
       assert.ok(qCopy.text.trim().length > 0, `${loc}: empty question text for ${q.id}`)
@@ -244,17 +278,26 @@ test('Yoruba dictionary preserves UTF-8 NFC diacritics (ẹ, ọ, ṣ, tone mark
 })
 
 test('quiz scoring, distress assessment, and safety-tier routing remain invariant across all 6 locales', () => {
-  const highDistressAnswers: QuizAnswers = {
-    together: ['In a relationship'],
-    state: ['Harder than it has been'],
-    escalates: ['Almost always'],
-    reaction: ['Go quiet, or walk away'],
-    trigger: ['Feeling unheard'],
-    hardest: ['Saying what I need without it starting something'],
-    repair: ['It stays in the air for days'],
-    strength: ['Not sure right now'],
-    when: ['Before I send a message I might regret'],
-  }
+  /*
+   * Rebuilt on 22 Dec 2026 for the Stage 2 inputs. The old payload named
+   * `escalates`, `reaction`, `trigger`, `hardest`, `repair` and `strength`,
+   * none of which the instrument asks any more, and `together`, which it never
+   * asked. It still returned a path, so the locale invariance it checks was
+   * being checked against an answer set no respondent could produce.
+   */
+  const highDistressAnswers: QuizAnswers = (() => {
+    const answers: Record<string, string[]> = {
+      status: ['Married or engaged'],
+      state: ['Harder than it has been'],
+      when: ['Before I send a message I might regret'],
+    }
+    for (const q of PATTERN_QUIZ_QUESTIONS) {
+      const want = q.aftermath ? 'protective_withdrawal' : 'heat_escalation'
+      const option = q.options.find((o) => o.pattern === want) ?? q.options[0]
+      answers[q.id] = [option.label]
+    }
+    return answers as QuizAnswers
+  })()
 
   const basePath = resultPath(highDistressAnswers)
   const baseSecondary = secondaryTendency(highDistressAnswers, basePath)
