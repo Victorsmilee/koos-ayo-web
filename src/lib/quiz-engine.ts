@@ -197,6 +197,17 @@ const SOLO_STRENGTH_REFLECTIONS: Record<string, { title: string; body: string }>
   },
 }
 
+/*
+ * Stage 2, 22 Dec 2026: `guide` became an account setting, so this no longer
+ * has a quiz answer to read for most people. It still reads one when it is
+ * there, because a stored `quiz-v1` row has it and that row should not
+ * suddenly render differently, and otherwise falls back to `questions`, which
+ * was already the default for anyone who skipped it.
+ *
+ * The fallback is deliberate rather than incidental: short questions that make
+ * you think is the least presumptuous of the four, and presuming a coaching
+ * style nobody asked for is worse than presuming the gentlest one.
+ */
 export function coachingStyleFromAnswers(answers: QuizAnswers): CoachingStyleId {
   const chosen = (answers.guide ?? [])[0]
   if (chosen === 'Clear steps to follow') return 'steps'
@@ -355,6 +366,10 @@ export function buildPatternMirror(
       'Because you selected more than one reaction or trigger, this reflection holds those tendencies side by side instead of forcing a single rigid label.'
   }
 
+  /* `strength` and `soloStrength` moved to post-result reflection in Stage 2,
+   * so from `quiz-v2` there is nothing to read here and the lookup falls
+   * through to the default below. A `quiz-v1` row still carries one, and still
+   * renders what it carried. */
   const strengthVal = solo ? (answers.soloStrength ?? [])[0] : (answers.strength ?? [])[0]
   const strengthLookup = solo ? SOLO_STRENGTH_REFLECTIONS : PARTNERED_STRENGTH_REFLECTIONS
   const strength =
