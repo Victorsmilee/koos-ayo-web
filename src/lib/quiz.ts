@@ -109,7 +109,7 @@ const CONTEXT_OPENING = [
       'Single at the moment',
       'Separated or divorced',
     ],
-  },,
+  },
   {
     id: 'state',
     text: 'How does it feel at the moment?',
@@ -120,7 +120,7 @@ const CONTEXT_OPENING = [
       'Harder than it has been',
       'I would rather not say',
     ],
-  },,
+  },
   {
     id: 'timing',
     text: 'When does it tend to go wrong?',
@@ -131,7 +131,7 @@ const CONTEXT_OPENING = [
       'When one of us is already stretched thin',
       'There is no pattern I can see',
     ],
-  },,
+  },
 ] as const
 
 /*
@@ -151,7 +151,7 @@ const CONTEXT_CLOSING = [
       'I understand myself better',
       'We break the pattern we keep repeating',
     ],
-  },,
+  },
   {
     id: 'when',
     text: 'When would you want KooS there?',
@@ -165,7 +165,7 @@ const CONTEXT_CLOSING = [
       'After an argument, to work out what happened',
       'When I notice the same problem returning',
     ],
-  },,
+  },
 ] as const
 
 /*
@@ -216,7 +216,8 @@ export const SCENARIO_IDS: readonly string[] = PATTERN_QUIZ_QUESTIONS.map(
  * now a wording variant on two questions rather than seven separate ones in
  * six languages.
  */
-export const SOLO_REWORDED_SCENARIOS = ['q10', 'q12'] as const
+export const SOLO_REWORDED_SCENARIOS: readonly string[] =
+  PATTERN_QUIZ_QUESTIONS.filter((q) => q.aftermath).map((q) => q.id)
 
 export const QUESTIONS = [
   ...CONTEXT_OPENING,
@@ -381,7 +382,7 @@ export function isSolo(answers: QuizAnswers): boolean {
 export function questionsFor(answers: QuizAnswers): readonly QuizQuestion[] {
   if (!isSolo(answers)) return QUESTIONS
   return QUESTIONS.map((q) =>
-    (SOLO_REWORDED_SCENARIOS as readonly string[]).includes(q.id)
+    SOLO_REWORDED_SCENARIOS.includes(q.id)
       ? { ...q, text: soloWording(q.id) ?? q.text }
       : q,
   )
@@ -397,10 +398,12 @@ export function soloWording(questionId: string): string | undefined {
   return SOLO_SCENARIO_WORDING[questionId]
 }
 
-const SOLO_SCENARIO_WORDING: Record<string, string> = {
-  q10: 'When the same argument kept coming back, what did you usually do?',
-  q12: 'The morning after a tough disagreement, what did you usually do?',
-}
+const SOLO_SCENARIO_WORDING: Record<string, string> = Object.fromEntries(
+  PATTERN_QUIZ_QUESTIONS.filter((q) => q.soloPrompt).map((q) => [
+    q.id,
+    q.soloPrompt as string,
+  ]),
+)
 
 /**
  * The same list, widened.

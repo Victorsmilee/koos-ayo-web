@@ -309,7 +309,9 @@ export function assessDistress(answers: QuizAnswers): DistressAssessment {
  * one: the same argument returning, and the morning after. They are the only
  * honest place to read "unresolved" from once `repair` is retired.
  */
-const AFTERMATH_SCENARIOS = ['q10', 'q12'] as const
+const AFTERMATH_SCENARIOS: readonly string[] = PATTERN_QUIZ_QUESTIONS.filter(
+  (q) => q.aftermath,
+).map((q) => q.id)
 
 export function resolveSafetyTier(
   distress: DistressAssessment,
@@ -385,7 +387,7 @@ export function buildPatternMirror(
   /* Two is enough to be recognisable; more reads as a list of everything they
    * tapped, which is what the old multi-select version used to do. */
   const reactionPhrases = snippetsFor(
-    SCENARIO_IDS.filter((id) => !AFTERMATH_SCENARIOS.includes(id as 'q10')),
+    SCENARIO_IDS.filter((id) => !AFTERMATH_SCENARIOS.includes(id)),
   ).slice(0, 2)
   const triggerPhrases: string[] = []
   const timingPhrase = rawTiming[0] ? TIMING_PHRASES[rawTiming[0]] : undefined
