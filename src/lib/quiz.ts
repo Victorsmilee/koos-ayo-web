@@ -75,6 +75,18 @@ export type QuizQuestion = {
   /** Multi-select questions take up to `maxSelections` answers. */
   multiple?: boolean
   maxSelections?: number
+  /*
+   * The wording for someone who answered `status` as single or separated.
+   *
+   * Three context questions need one: `state` and `timing` are present tense
+   * about a relationship that is happening, and `goal`'s options all begin
+   * with "We", which the alignment document names as the worst thing about the
+   * old quiz. Under the Stage 2 merge everybody answers them, so without this
+   * the merge would have reintroduced exactly the bug the solo path was built
+   * to fix. `tests/quiz.test.ts` caught it, which is why the test is older
+   * than this field.
+   */
+  solo?: { text?: string; options?: readonly string[] }
 }
 
 /*
@@ -120,6 +132,9 @@ const CONTEXT_OPENING = [
       'Harder than it has been',
       'I would rather not say',
     ],
+    solo: {
+      text: 'How did it feel, towards the end?',
+    },
   },
   {
     id: 'timing',
@@ -131,6 +146,16 @@ const CONTEXT_OPENING = [
       'When one of us is already stretched thin',
       'There is no pattern I can see',
     ],
+    solo: {
+      text: 'When did it tend to go wrong?',
+      options: [
+        'Late at night',
+        'Over text, while apart',
+        'In the rush of the morning',
+        'When tiredness or stress was already there',
+        'There was no pattern I could see',
+      ],
+    },
   },
 ] as const
 
@@ -140,18 +165,19 @@ const CONTEXT_OPENING = [
  * a different kind of question, and putting them last keeps the twelve
  * scenarios in one uninterrupted run.
  */
+/*
+ * Asked after the scenarios rather than before them. Both are about what
+ * someone wants from KooS rather than about the relationship, so they read as
+ * a different kind of question, and putting them last keeps the twelve
+ * scenarios in one uninterrupted run.
+ *
+ * `goal` is last on purpose, on both paths. On the solo path its variant ends
+ * on preparing for a healthier future relationship, which is where the Product
+ * Owner's original question 9 ended, and a test asserts the solo path ends
+ * there: finishing on a question about the past would leave someone exactly
+ * where they started.
+ */
 const CONTEXT_CLOSING = [
-  {
-    id: 'goal',
-    text: 'If one thing changed, what would it be?',
-    options: [
-      'We talk more openly',
-      'We argue without it turning into a wound',
-      'We feel close again',
-      'I understand myself better',
-      'We break the pattern we keep repeating',
-    ],
-  },
   {
     id: 'when',
     text: 'When would you want KooS there?',
@@ -165,6 +191,27 @@ const CONTEXT_CLOSING = [
       'After an argument, to work out what happened',
       'When I notice the same problem returning',
     ],
+  },
+  {
+    id: 'goal',
+    text: 'If one thing changed, what would it be?',
+    options: [
+      'We talk more openly',
+      'We argue without it turning into a wound',
+      'We feel close again',
+      'I understand myself better',
+      'We break the pattern we keep repeating',
+    ],
+    solo: {
+      text: 'If one thing were different next time, what would it be?',
+      options: [
+        'Say what I actually mean, sooner',
+        'Handle a disagreement without it turning into a wound',
+        'Understand myself better',
+        'Notice a pattern before it repeats',
+        'Prepare myself for a healthier future relationship',
+      ],
+    },
   },
 ] as const
 
@@ -355,6 +402,33 @@ export const SOLO_STATUSES = [
   'Separated or divorced',
 ] as const
 
+/*
+ * The options that make `resultPath` override the pattern, in BOTH wordings.
+ *
+ * Added 22 Dec 2026, and it is a bug fix rather than tidying. `resultPath`
+ * compared against the partnered wording only, and three of the five context
+ * questions are reworded on the solo path, so neither override could ever fire
+ * for someone single: the recurrence option reads "Notice a pattern before it
+ * repeats" there and the channel option drops the "we". A solo visitor whose
+ * answers said "the same argument keeps coming back" would have been routed on
+ * their pattern instead, and the Relationship Playbook would have been
+ * unreachable for them. `tests/quiz.test.ts` caught it.
+ *
+ * Same arrangement as SOLO_STATUSES above, and guarded the same way: a test
+ * asserts every string here is still a real option on its question, so
+ * rewording one without the other fails the build rather than silently
+ * killing a branch.
+ */
+export const RECURRENCE_GOALS = [
+  'We break the pattern we keep repeating',
+  'Notice a pattern before it repeats',
+] as const
+
+export const CHANNEL_SIGNALS = {
+  when: ['Before I send a message I might regret'],
+  timing: ['Over text, while we are apart', 'Over text, while apart'],
+} as const
+
 /** Whether an answer to the first question means the solo path. */
 export function isSolo(answers: QuizAnswers): boolean {
   const status = (answers[QUESTIONS[0].id] ?? [])[0]
@@ -381,29 +455,47 @@ export function isSolo(answers: QuizAnswers): boolean {
  */
 export function questionsFor(answers: QuizAnswers): readonly QuizQuestion[] {
   if (!isSolo(answers)) return QUESTIONS
-  return QUESTIONS.map((q) =>
-    SOLO_REWORDED_SCENARIOS.includes(q.id)
-      ? { ...q, text: soloWording(q.id) ?? q.text }
-      : q,
-  )
+  return QUESTIONS.map(soloVariant)
 }
 
 /**
- * The past-tense wording for the two scenarios that assume the relationship is
- * still happening. Returns undefined for everything else, so a scenario added
- * to `SOLO_REWORDED_SCENARIOS` without wording keeps its own text rather than
- * rendering empty.
+ * One question, as someone who is not with anyone should read it.
+ *
+ * Four things can need rewording, and all four are declared where the question
+ * itself is declared rather than in a table here:
+ *
+ * - a context question's heading (`state`, `timing`, `goal`)
+ * - a context question's options (`timing`, `goal`, whose options say "we")
+ * - a scenario's prompt (`soloPrompt`: the two about what happens afterwards,
+ *   which need the past tense, and the one that says "your partner")
+ * - a single scenario option's label (`soloLabel`: the one that says "we")
+ *
+ * Anything without a variant is returned untouched, which is the common case:
+ * ten of the twelve scenarios are framed as "the other person" and read the
+ * same whether or not that person is still around.
  */
-export function soloWording(questionId: string): string | undefined {
-  return SOLO_SCENARIO_WORDING[questionId]
+function soloVariant(q: QuizQuestion): QuizQuestion {
+  const scenario = SCENARIO_BY_ID[q.id]
+  if (scenario) {
+    const options = scenario.options.map((o) => o.soloLabel ?? o.label)
+    return {
+      ...q,
+      text: scenario.soloPrompt ?? q.text,
+      options,
+    }
+  }
+  if (!q.solo) return q
+  return {
+    ...q,
+    text: q.solo.text ?? q.text,
+    options: q.solo.options ?? q.options,
+  }
 }
 
-const SOLO_SCENARIO_WORDING: Record<string, string> = Object.fromEntries(
-  PATTERN_QUIZ_QUESTIONS.filter((q) => q.soloPrompt).map((q) => [
-    q.id,
-    q.soloPrompt as string,
-  ]),
-)
+const SCENARIO_BY_ID: Record<string, (typeof PATTERN_QUIZ_QUESTIONS)[number]> =
+  Object.fromEntries(PATTERN_QUIZ_QUESTIONS.map((q) => [q.id, q]))
+
+
 
 /**
  * The same list, widened.
@@ -424,6 +516,10 @@ const SOLO_SCENARIO_WORDING: Record<string, string> = Object.fromEntries(
 export const QUIZ: readonly QuizQuestion[] = QUESTIONS
 
 export const TOTAL_QUESTIONS = QUESTIONS.length
+
+/** The context half: everything that is not one of the twelve scenarios. */
+export const CONTEXT_QUESTION_COUNT =
+  CONTEXT_OPENING.length + CONTEXT_CLOSING.length
 
 /** Every id, derived. Nothing downstream may spell one out. */
 export const QUESTION_IDS = QUESTIONS.map((q) => q.id)
@@ -865,14 +961,14 @@ const PATH_FOR_PATTERN: Record<PatternKey, PathId> = {
 export function resultPath(answers: QuizAnswers): PathId {
   const has = (id: string, text: string) => (answers[id] ?? []).includes(text)
 
-  if (has('goal', 'We break the pattern we keep repeating')) {
+  if (RECURRENCE_GOALS.some((text) => has('goal', text))) {
     return 'playbook'
   }
 
-  if (
-    has('when', 'Before I send a message I might regret') ||
-    has('timing', 'Over text, while we are apart')
-  ) {
+  const channelSignal = (
+    Object.entries(CHANNEL_SIGNALS) as [string, readonly string[]][]
+  ).some(([id, texts]) => texts.some((text) => has(id, text)))
+  if (channelSignal) {
     return 'beforeYouSend'
   }
 

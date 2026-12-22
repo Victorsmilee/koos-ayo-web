@@ -50,6 +50,14 @@ export interface PatternOption {
   pattern: PatternKey;
   /** Short plain-language phrase used when explaining why a user got their result. */
   reasonSnippet: string;
+  /*
+   * The wording for someone who is not with anyone, where the ordinary label
+   * assumes a partner. Added 22 Dec 2026: under the Stage 2 merge everybody
+   * answers all twelve scenarios, so any "we" in a label would be put to
+   * someone who answered `status` as single or separated. Only one option
+   * needed one. `tests/quiz.test.ts` fails the build if another appears.
+   */
+  soloLabel?: string;
 }
 
 export interface PatternQuizQuestion {
@@ -316,6 +324,8 @@ export const PATTERN_QUIZ_QUESTIONS: PatternQuizQuestion[] = [
     situation: 'Unexpected criticism',
     prompt:
       'Your partner or someone close says, “You didn’t really think about how that affected me.” What happens in your head and voice first?',
+    soloPrompt:
+      'Someone close to you says, “You didn’t really think about how that affected me.” What happened in your head and voice first?',
     options: [
       {
         id: 'q2_d',
@@ -554,6 +564,8 @@ export const PATTERN_QUIZ_QUESTIONS: PatternQuizQuestion[] = [
       {
         id: 'q8_p',
         label: 'Anxiety spikes and you want to say, “Just five more minutes so we finish this.”',
+        soloLabel:
+          'Anxiety spikes and you want to say, “Just five more minutes, so this gets finished.”',
         pattern: 'urgent_pursuit',
         reasonSnippet: 'feeling unsettled when a conversation pauses unresolved',
       },

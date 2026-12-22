@@ -12,11 +12,15 @@ import {
   SOLO_QUESTIONS,
   SOLO_STATUSES,
   TOTAL_QUESTIONS,
-  TOTAL_SOLO_QUESTIONS,
+  CONTEXT_QUESTION_COUNT,
+  RECURRENCE_GOALS,
+  CHANNEL_SIGNALS,
+  SCENARIO_IDS,
   questionsFor,
   resultPath,
   type QuizAnswers,
 } from '../src/lib/quiz'
+import { PATTERN_QUIZ_QUESTIONS } from '../src/lib/pattern-quiz'
 
 /**
  * The quiz is a funnel, not the research instrument, so these do NOT freeze
@@ -26,12 +30,27 @@ import {
  * apart.
  */
 
-test('twelve questions, four or five options each', () => {
-  // Twelve on the partnered path from 10 Dec 2026, up from eight. The number is
-  // asserted rather than derived so that growing the funnel is a decision
-  // somebody makes here, not a side effect of appending to an array.
-  assert.equal(TOTAL_QUESTIONS, 12)
-  assert.equal(TOTAL_SOLO_QUESTIONS, 8)
+test('seventeen questions, four or five options each', () => {
+  /*
+   * Seventeen from 22 Dec 2026, the Stage 2 instrument merge: five context
+   * questions and the twelve behavioural scenarios. It was twelve
+   * self-reported ones before.
+   *
+   * The number is asserted rather than derived, as it was before, so that
+   * growing the funnel stays a decision somebody makes here rather than a side
+   * effect of appending to an array. Seventeen is long, and that is the cost
+   * of asking behaviour instead of asking people to describe themselves; it
+   * should not grow again without someone choosing to.
+   */
+  assert.equal(TOTAL_QUESTIONS, 17)
+  assert.equal(CONTEXT_QUESTION_COUNT, 5)
+  assert.equal(SCENARIO_IDS.length, 12)
+
+  /* One list for everyone now. The solo path used to be eight questions
+   * because it replaced the lot; it is the same seventeen, three of them
+   * reworded. */
+  assert.equal(questionsFor({ [QUESTIONS[0].id]: [SOLO_STATUSES[0]] }).length, 17)
+
   for (const q of QUIZ) {
     assert.ok(
       q.options.length >= 4 && q.options.length <= 5,
@@ -76,47 +95,98 @@ test('every combination of answers reaches a result', () => {
 })
 
 test('the stated signals reach the path they promise', () => {
-  // These are the rules a reader of the result would expect to hold. If the
-  // branching is reordered, this says which promise broke.
-  assert.equal(
-    resultPath({ challenge: ['The same thing happening again and again'] }),
-    'playbook',
-  )
+  /*
+   * The rules a reader of the result would expect to hold. If the branching is
+   * reordered, this says which promise broke.
+   *
+   * Rewritten for Stage 2: `challenge` and `reaction` are retired, so
+   * recurrence now comes from `goal` and the pattern from the twelve
+   * scenarios. The two overrides are checked in BOTH wordings, because three
+   * context questions are reworded on the solo path and comparing only the
+   * partnered string is exactly the bug this file found on 22 Dec 2026.
+   */
+  for (const goal of RECURRENCE_GOALS) {
+    assert.equal(resultPath({ goal: [goal] }), 'playbook', `${goal} must reach the Playbook`)
+  }
+
   assert.equal(
     resultPath({ when: ['Before I send a message I might regret'] }),
     'beforeYouSend',
   )
-  assert.equal(
-    resultPath({ reaction: ['Answer straight away, sometimes heated'] }),
-    'interrupt',
-  )
-  assert.equal(resultPath({ reaction: ['Go quiet, or walk away'] }), 'twoTruths')
+  for (const timing of CHANNEL_SIGNALS.timing) {
+    assert.equal(resultPath({ timing: [timing] }), 'beforeYouSend', `${timing} is the channel signal`)
+  }
+
+  /* The pattern routes only when neither override fires. */
+  assert.equal(resultPath(answersForPattern('heat_escalation')), 'interrupt')
+  assert.equal(resultPath(answersForPattern('quick_defence')), 'interrupt')
+  assert.equal(resultPath(answersForPattern('urgent_pursuit')), 'interrupt')
+  assert.equal(resultPath(answersForPattern('protective_withdrawal')), 'twoTruths')
+  assert.equal(resultPath(answersForPattern('quiet_appeasement')), 'twoTruths')
 })
 
+/** Answer all twelve scenarios the same way, so one pattern wins outright. */
+function answersForPattern(pattern: string): QuizAnswers {
+  const answers: Record<string, string[]> = {}
+  for (const q of PATTERN_QUIZ_QUESTIONS) {
+    const option = q.options.find((o) => o.pattern === pattern)
+    assert.ok(option, `${q.id} has no ${pattern} option`)
+    answers[q.id] = [option.label]
+  }
+  return answers
+}
+
 test('every branch references an option that actually exists', () => {
-  // The branching matches on option TEXT, so a reworded option silently stops
-  // matching and the path quietly dies. Same failure mode as the feature
-  // tagging in the private repository, and the same guard.
-  //
-  // Only the strings that are COMPARED against an answer are checked: the
-  // second argument of has(), and the right-hand side of an equality. A naive
-  // sweep for quoted strings also picks up the path ids being returned, which
-  // are not options and never were.
-  // BOTH paths: the solo branches match on solo options.
-  const all = new Set(ALL_QUESTIONS.flatMap((q) => [...q.options]))
-  const body = readFileSync('src/lib/quiz.ts', 'utf8')
-    .slice(readFileSync('src/lib/quiz.ts', 'utf8').indexOf('export function resultPath'))
-    .replace(/\/\*[\s\S]*?\*\//g, '')
-    .replace(/(^|[^:])\/\/.*$/gm, '$1')
+  /*
+   * The branching matches on option TEXT, so a reworded option silently stops
+   * matching and the path quietly dies. Same failure mode as the feature
+   * tagging in the private repository, and the same guard.
+   *
+   * Rewritten on 22 Dec 2026, because the old version stopped reading the
+   * code it was guarding. It scraped `has(id, 'text')` calls out of
+   * `resultPath`; Stage 2 moved those strings into RECURRENCE_GOALS and
+   * CHANNEL_SIGNALS so that both wordings could be matched, and the scrape
+   * found nothing. It said so rather than passing on an empty set, which is
+   * the only reason the gap was visible at all.
+   *
+   * It now checks the constants directly, against the options of BOTH
+   * wordings, which is a stronger check than the one it replaces: the old
+   * sweep only ever knew the partnered path existed.
+   */
+  const everyWording = new Set<string>()
+  for (const status of [...SOLO_STATUSES, 'Dating someone']) {
+    for (const q of questionsFor({ [QUESTIONS[0].id]: [status] })) {
+      for (const option of q.options) everyWording.add(option)
+    }
+  }
 
   const compared = [
-    ...[...body.matchAll(/has\(\s*'[^']+'\s*,\s*'([^'\n]+)'\s*\)/g)].map((m) => m[1]),
-    ...[...body.matchAll(/[=!]==\s*'([^'\n]+)'/g)].map((m) => m[1]),
+    ...RECURRENCE_GOALS,
+    ...Object.values(CHANNEL_SIGNALS).flat(),
   ]
   assert.ok(compared.length > 0, 'found no comparisons; the guard is not reading the code')
   for (const text of compared) {
-    assert.ok(all.has(text), `resultPath matches on "${text}", which is not an option`)
+    assert.ok(
+      everyWording.has(text),
+      `resultPath matches on "${text}", which is not an option on either path`,
+    )
   }
+
+  /* And nothing may go back to comparing a literal inside resultPath, which is
+   * how the partnered-only bug got in. */
+  const body = readFileSync('src/lib/quiz.ts', 'utf8')
+  const fn = body
+    .slice(body.indexOf('export function resultPath'))
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/(^|[^:])\/\/.*$/gm, '$1')
+  const literals = [...fn.matchAll(/has\(\s*'[^']+'\s*,\s*'([^'\n]+)'\s*\)/g)].map(
+    (m) => m[1],
+  )
+  assert.deepEqual(
+    literals,
+    [],
+    'resultPath compares a literal again; put it in RECURRENCE_GOALS or CHANNEL_SIGNALS so both wordings match',
+  )
 })
 
 test('result copy uses the product terms exactly as defined', () => {
@@ -239,14 +309,31 @@ test('the result link carries the token to the app, and survives its absence', (
 
 /* ------------------------------ the solo path ----------------------------- */
 
-test('the solo path is shorter, and starts from the same first question', () => {
+test('the solo path is the same length, reworded, not a different quiz', () => {
+  /*
+   * Inverted on 22 Dec 2026, and the inversion is the point of Stage 2.
+   *
+   * The solo path used to be eight questions where the partnered one was
+   * twelve, because it replaced the instrument wholesale: two sets of
+   * self-report questions, two scoring branches, two things to keep in step.
+   * Now everybody answers the same seventeen and only the WORDING differs,
+   * on three context questions and three scenarios. A single person is still
+   * never asked about a partner, which the test below this one enforces.
+   */
   const solo = questionsFor({ [QUESTIONS[0].id]: [SOLO_STATUSES[0]] })
   const partnered = questionsFor({ [QUESTIONS[0].id]: ['Dating someone'] })
-  assert.equal(solo.length, TOTAL_SOLO_QUESTIONS)
-  assert.equal(partnered.length, TOTAL_QUESTIONS)
-  assert.ok(solo.length < partnered.length, 'the solo path must be the shorter one')
-  // The first question is asked of everybody; it is what chooses the path.
-  assert.equal(solo[0].id, partnered[0].id)
+
+  assert.equal(solo.length, partnered.length, 'one instrument, two wordings')
+  assert.equal(solo.length, TOTAL_QUESTIONS)
+  assert.deepEqual(
+    solo.map((q) => q.id),
+    partnered.map((q) => q.id),
+    'the same questions in the same order, so a stored row means one thing',
+  )
+
+  /* Something must actually be reworded, or the solo variant is decoration. */
+  const reworded = solo.filter((q, i) => q.text !== partnered[i].text)
+  assert.ok(reworded.length >= 3, `only ${reworded.length} questions reworded`)
 })
 
 test('both branching answers are real options on the first question', () => {
@@ -299,13 +386,27 @@ test('every solo answer reaches a result', () => {
 })
 
 test('a pattern across more than one person reaches the Relationship Playbook', () => {
-  // The most useful thing a solo visitor can be told, and the reason the
-  // question is asked at all.
+  /*
+   * The most useful thing a solo visitor can be told, and the reason the
+   * question is asked at all.
+   *
+   * It used to be `soloPattern`, a question of its own. Under Stage 2 the
+   * signal is the solo wording of `goal`, and this test is what proved the
+   * route was broken: `resultPath` compared the partnered string only, so the
+   * Playbook was unreachable for anybody single.
+   */
+  const soloGoal = questionsFor({ [QUESTIONS[0].id]: [SOLO_STATUSES[0]] }).find(
+    (q) => q.id === 'goal',
+  )
+  assert.ok(soloGoal, 'the solo path still asks goal')
+
+  const recurrence = (soloGoal.options as readonly string[]).find((o) =>
+    (RECURRENCE_GOALS as readonly string[]).includes(o),
+  )
+  assert.ok(recurrence, 'the solo goal has no recurrence option, so the Playbook is unreachable')
+
   assert.equal(
-    resultPath({
-      [QUESTIONS[0].id]: [SOLO_STATUSES[0]],
-      soloPattern: ['Yes, more than once'],
-    }),
+    resultPath({ [QUESTIONS[0].id]: [SOLO_STATUSES[0]], goal: [recurrence] }),
     'playbook',
   )
 })
