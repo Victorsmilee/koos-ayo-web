@@ -1,6 +1,10 @@
+import { PATTERN_QUIZ_QUESTIONS } from './pattern-quiz'
 import {
   PATTERN_PROFILES,
+  SCENARIO_IDS,
+  SCENARIO_PATTERNS,
   isSolo,
+  patternFromAnswers,
   type PathId,
   type QuizAnswers,
 } from './quiz'
@@ -232,48 +236,80 @@ export function assessDistress(answers: QuizAnswers): DistressAssessment {
   const reasons: string[] = []
   const has = (id: string, text: string) => (answers[id] ?? []).includes(text)
 
-  if (isSolo(answers)) {
-    const unresolved =
-      has('soloRepair', 'It sat there for days') ||
-      has('soloRepair', 'It was never mentioned again') ||
-      has('soloRepair', 'It faded out, unresolved')
-    const unsureStrength = has('soloStrength', 'I could not say yet')
-    const heavyTheme =
-      has('soloLooking', 'Trust, once it was damaged') ||
-      has('soloLooking', 'Not being able to talk about the hard things') ||
-      has('soloPattern', 'Yes, more than once')
-
-    if (unresolved && unsureStrength && heavyTheme) {
-      reasons.push('Past disagreements often lingered without resolution.')
-      reasons.push('You noted it feels hard to name what worked well yet.')
-      return { highDistress: true, reasons }
-    }
-    return { highDistress: false, reasons }
-  }
-
-  const highEscalation =
-    has('escalates', 'Almost always') || has('escalates', 'Often')
+  /*
+   * Rederived for Stage 2, 22 Dec 2026, and this is the part of the merge
+   * worth being careful about.
+   *
+   * It used to read `escalates`, `repair` and `strength`, plus five solo ids.
+   * All of them are retired. Left alone, this function would still have
+   * compiled, still have returned `highDistress: false` for everyone, and
+   * nothing would have failed: the Wellbeing & Boundaries Check would simply
+   * have stopped appearing, and the page would have gone straight to coaching
+   * someone to soften their messages. That is the worst silent failure in this
+   * merge, which is why it is rederived rather than deleted.
+   *
+   * The three signals now come from where they honestly live:
+   *
+   * - **Strain** is still `state`, which survives the merge untouched.
+   * - **Escalation** is the count of `heat_escalation` answers across the
+   *   twelve scenarios. The threshold is a third of them, four, chosen as the
+   *   point at which it is a tendency rather than one bad situation.
+   * - **Lingering aftermath** is how the two scenarios about what happens
+   *   afterwards were answered. Withdrawing or smoothing over on the morning
+   *   after a disagreement, or when the same argument returns, is what
+   *   "unresolved" looks like when you ask behaviour instead of self-report.
+   *
+   * The conjunction is deliberately LOOSER than the one it replaces. The old
+   * version needed three things at once and could reach the third through a
+   * `strength` answer that no longer exists; keeping "all three" would have
+   * made the check fire less often than before. For a detector whose failure
+   * mode is not showing someone resources, erring towards showing them is the
+   * correct direction, so strain OR escalation, with lingering aftermath, is
+   * enough.
+   *
+   * The solo branch is gone because the solo path now answers the same twelve
+   * scenarios, two of them reworded. `state` is asked of everyone, so one
+   * route serves both.
+   */
   const harderState = has('state', 'Harder than it has been')
-  const lingeringAftermath =
-    has('repair', 'It stays in the air for days') ||
-    has('repair', 'It is never mentioned again') ||
-    has('repair', 'It fades out without being resolved')
-  const unsureStrength = has('strength', 'Not sure right now')
 
-  if (
-    (highEscalation || harderState) &&
-    lingeringAftermath &&
-    (unsureStrength || (harderState && has('escalates', 'Almost always')))
-  ) {
+  let escalationAnswers = 0
+  for (const id of SCENARIO_IDS) {
+    for (const chosen of answers[id] ?? []) {
+      if (SCENARIO_PATTERNS[id]?.[chosen] === 'heat_escalation') escalationAnswers += 1
+    }
+  }
+  const highEscalation = escalationAnswers >= 4
+
+  const afterwardsPatterns = new Set<string>()
+  for (const id of AFTERMATH_SCENARIOS) {
+    for (const chosen of answers[id] ?? []) {
+      const pattern = SCENARIO_PATTERNS[id]?.[chosen]
+      if (pattern) afterwardsPatterns.add(pattern)
+    }
+  }
+  const lingeringAftermath =
+    afterwardsPatterns.has('protective_withdrawal') ||
+    afterwardsPatterns.has('quiet_appeasement')
+
+  if ((harderState || highEscalation) && lingeringAftermath) {
     if (harderState) reasons.push('Things feel harder than they have been right now.')
-    if (highEscalation) reasons.push('Disagreements frequently escalate beyond where they started.')
-    if (lingeringAftermath) reasons.push('Tension tends to linger or go unresolved afterwards.')
-    if (unsureStrength) reasons.push('It feels hard to point to what helps right now.')
+    if (highEscalation) {
+      reasons.push('Disagreements frequently escalate beyond where they started.')
+    }
+    reasons.push('Tension tends to linger or go unresolved afterwards.')
     return { highDistress: true, reasons }
   }
 
   return { highDistress: false, reasons }
 }
+
+/*
+ * The two scenarios about what happens AFTER a disagreement rather than during
+ * one: the same argument returning, and the morning after. They are the only
+ * honest place to read "unresolved" from once `repair` is retired.
+ */
+const AFTERMATH_SCENARIOS = ['q10', 'q12'] as const
 
 export function resolveSafetyTier(
   distress: DistressAssessment,
@@ -311,26 +347,49 @@ export function buildPatternMirror(
   const profile = PATTERN_PROFILES[primary]
   const angle = REFINEMENT_ANGLES.find((a) => a.id === refinement)
 
-  const reactionKey = solo ? 'soloReaction' : 'reaction'
-  const triggerKey = solo ? 'soloTrigger' : 'trigger'
-  const repairKey = solo ? 'soloRepair' : 'repair'
+  /*
+   * Stage 2, 22 Dec 2026. `reaction`, `trigger` and `repair` are retired, and
+   * so are their three solo counterparts, so the prose below has nothing to
+   * read from them any more. Rather than let every summary fall through to
+   * "the pattern that shows up most often is X", which is true but says
+   * nothing a person could recognise, the phrases now come from the scenarios'
+   * own `reasonSnippet`.
+   *
+   * They fit the prose unchanged because they were written as gerunds
+   * ("stepping back when you feel talked over"), which is the same shape the
+   * old reaction phrases had. That is not luck: they were written to be read
+   * back to someone.
+   *
+   * `trigger` has no scenario equivalent and is simply gone. What a
+   * disagreement starts over is not something the twelve scenarios measure,
+   * and inventing it from a pattern would be putting words in someone's mouth.
+   * `timing` survives the merge untouched and still carries the channel.
+   */
+  const pattern = patternFromAnswers(answers)
+  const snippetsFor = (ids: readonly string[]): string[] => {
+    const out: string[] = []
+    for (const q of PATTERN_QUIZ_QUESTIONS) {
+      if (!ids.includes(q.id)) continue
+      for (const option of q.options) {
+        if (pattern && option.pattern !== pattern) continue
+        if (!(answers[q.id] ?? []).includes(option.label)) continue
+        out.push(option.reasonSnippet)
+        break
+      }
+    }
+    return out
+  }
 
-  const rawReactions = answers[reactionKey] ?? []
-  const rawTriggers = answers[triggerKey] ?? []
   const rawTiming = solo ? [] : answers.timing ?? []
-  const rawRepair = answers[repairKey] ?? []
 
-  const reactionMap = solo ? SOLO_REACTION_PHRASES : PARTNERED_REACTION_PHRASES
-  const repairMap = solo ? SOLO_REPAIR_PHRASES : PARTNERED_REPAIR_PHRASES
-
-  const reactionPhrases = rawReactions
-    .map((r) => reactionMap[r])
-    .filter((v): v is string => Boolean(v))
-  const triggerPhrases = rawTriggers
-    .map((t) => TRIGGER_PHRASES[t])
-    .filter((v): v is string => Boolean(v))
+  /* Two is enough to be recognisable; more reads as a list of everything they
+   * tapped, which is what the old multi-select version used to do. */
+  const reactionPhrases = snippetsFor(
+    SCENARIO_IDS.filter((id) => !AFTERMATH_SCENARIOS.includes(id as 'q10')),
+  ).slice(0, 2)
+  const triggerPhrases: string[] = []
   const timingPhrase = rawTiming[0] ? TIMING_PHRASES[rawTiming[0]] : undefined
-  const repairPhrase = rawRepair[0] ? repairMap[rawRepair[0]] : undefined
+  const repairPhrase = snippetsFor(AFTERMATH_SCENARIOS)[0]
 
   let summary: string
   if (solo) {
@@ -360,10 +419,30 @@ export function buildPatternMirror(
     summary = `${firstSentence}${secondSentence}`
   }
 
+  /*
+   * The note used to fire when someone multi-selected more than one reaction
+   * or trigger. Neither question exists now, and neither do multi-selects in
+   * the behavioural half: a scenario takes one answer.
+   *
+   * The honest equivalent is a blended result, which is a real thing the
+   * scenarios can show and the old questions could not: the top two patterns
+   * being close means the twelve answers genuinely did not settle on one, as
+   * opposed to someone having ticked two boxes.
+   */
   let coOccurringNote: string | null = null
-  if (rawReactions.length > 1 || rawTriggers.length > 1) {
+  const tally = new Map<string, number>()
+  for (const id of SCENARIO_IDS) {
+    for (const chosen of answers[id] ?? []) {
+      const p = SCENARIO_PATTERNS[id]?.[chosen]
+      if (p) tally.set(p, (tally.get(p) ?? 0) + 1)
+    }
+  }
+  const ranked = [...tally.values()].sort((a, b) => b - a)
+  const blended =
+    ranked.length > 1 && (ranked[0] ?? 0) - (ranked[1] ?? 0) <= 1
+  if (blended) {
     coOccurringNote =
-      'Because you selected more than one reaction or trigger, this reflection holds those tendencies side by side instead of forcing a single rigid label.'
+      'Your answers point at more than one tendency about equally, so this reflection holds them side by side instead of forcing a single rigid label.'
   }
 
   /* `strength` and `soloStrength` moved to post-result reflection in Stage 2,
