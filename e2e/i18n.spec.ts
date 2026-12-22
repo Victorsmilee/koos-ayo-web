@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { TOTAL_QUESTIONS } from '../src/lib/quiz'
 import { openWhatHelps } from './result-lens'
 
 const LOCALE_CHECKS = [
@@ -95,28 +96,28 @@ test.describe('Multilingual marketing site (6 languages)', () => {
     await page.getByRole('button', { name: /Start|Begin/i }).click()
     // Q1: In a committed relationship
     await page.locator('label', { hasText: 'In a committed relationship' }).click()
-    // Q2: Wait for step 2 of 12, answer Q2
-    await expect(page.getByText('2 of 12')).toBeVisible()
+    // Q2: wait for the second screen, then answer it
+    await expect(page.getByText(`2 of ${TOTAL_QUESTIONS}`)).toBeVisible()
     await page.locator('label', { hasText: 'Good, with some hard patches' }).click()
-    await expect(page.getByText('3 of 12')).toBeVisible()
+    await expect(page.getByText(`3 of ${TOTAL_QUESTIONS}`)).toBeVisible()
 
     // Switch mid-quiz to Yoruba
     await page.getByTestId('quiz-language-selector').click()
     await page.locator('a[hreflang="yo"]').first().click()
     await expect(page).toHaveURL(/\/yo\/your-pattern/)
     await expect(page.locator('html')).toHaveAttribute('lang', 'yo')
-    await expect(page.getByText(/3 nínú 12/)).toBeVisible()
+    await expect(page.getByText(new RegExp(`3 nínú ${TOTAL_QUESTIONS}`))).toBeVisible()
 
     // Switch mid-quiz to Spanish
     await page.getByTestId('quiz-language-selector').click()
     await page.locator('a[hreflang="es"]').first().click()
     await expect(page).toHaveURL(/\/es\/your-pattern/)
     await expect(page.locator('html')).toHaveAttribute('lang', 'es')
-    await expect(page.getByText(/3 de 12/)).toBeVisible()
+    await expect(page.getByText(new RegExp(`3 de ${TOTAL_QUESTIONS}`))).toBeVisible()
 
     // Go back one step and confirm Q2 answer is still checked
     await page.getByRole('button', { name: /Atrás|Volver/i }).click()
-    await expect(page.getByText(/2 de 12/)).toBeVisible()
+    await expect(page.getByText(new RegExp(`2 de ${TOTAL_QUESTIONS}`))).toBeVisible()
     const checked = page.locator('main input:checked')
     await expect(checked).toHaveCount(1)
   })
@@ -127,9 +128,11 @@ test.describe('Multilingual marketing site (6 languages)', () => {
     await page.goto('/es/your-pattern', { waitUntil: 'domcontentloaded' })
     await page.getByRole('button', { name: /Empezar|Comenzar/i }).click()
 
-    // Complete the shorter solo branch (4th option is "Single at the moment" -> 8 questions)
+    /* Walk the whole quiz. It used to stop at fourteen attempts for a path of
+     * eight; Stage 2 made every path the same seventeen, so the bound comes
+     * from the instrument with a little room for the result screens. */
     const optionRows = page.locator('main label:has(input[type="radio"], input[type="checkbox"])')
-    for (let step = 0; step < 14; step++) {
+    for (let step = 0; step < TOTAL_QUESTIONS + 4; step++) {
       // The result is reached when its first lens is on screen. The Tier 1
       // disclosure used to be the signal, but it sits in the second lens now
       // and is hidden until that tab is opened.

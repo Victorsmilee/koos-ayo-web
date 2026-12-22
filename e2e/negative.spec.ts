@@ -2,10 +2,9 @@ import { expect, test } from '@playwright/test'
 import { indexableRoutes } from '../src/lib/nav'
 import {
   QUIZ,
-  SOLO_QUESTIONS,
+  questionsFor,
   SOLO_STATUSES,
   TOTAL_QUESTIONS,
-  TOTAL_SOLO_QUESTIONS,
 } from '../src/lib/quiz'
 import { getQuizDictionary } from '../src/lib/locales/quiz'
 import { openWhatHelps } from './result-lens'
@@ -99,7 +98,7 @@ test('repeated branch switching between solo and partnered ends consistently', a
 
   // Solo -> Back -> Partnered -> Back -> Solo -> Finish.
   await page.getByText(SOLO_STATUSES[0], { exact: true }).click()
-  await expect(page.getByText(`2 of ${TOTAL_SOLO_QUESTIONS}`)).toBeVisible()
+  await expect(page.getByText(`2 of ${TOTAL_QUESTIONS}`)).toBeVisible()
 
   await page.getByRole('button', { name: 'Back' }).click()
   await page.getByText(QUIZ[0].options[0], { exact: true }).click()
@@ -107,10 +106,13 @@ test('repeated branch switching between solo and partnered ends consistently', a
 
   await page.getByRole('button', { name: 'Back' }).click()
   await page.getByText(SOLO_STATUSES[1], { exact: true }).click()
-  await expect(page.getByText(`2 of ${TOTAL_SOLO_QUESTIONS}`)).toBeVisible()
+  await expect(page.getByText(`2 of ${TOTAL_QUESTIONS}`)).toBeVisible()
 
-  for (let i = 1; i < TOTAL_SOLO_QUESTIONS; i++) {
-    await pick(page, SOLO_QUESTIONS[i - 1])
+  /* The solo path is the same seventeen questions, three of them reworded, so
+   * it is walked from the same list rather than a second one. */
+  const soloPath = questionsFor({ [QUIZ[0].id]: [SOLO_STATUSES[1]] })
+  for (let i = 1; i < TOTAL_QUESTIONS; i++) {
+    await pick(page, soloPath[i])
   }
 
   await openWhatHelps(page)

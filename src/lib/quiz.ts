@@ -250,6 +250,15 @@ export const SCENARIO_PATTERNS: Record<string, Record<string, PatternKey>> =
   )
 
 /** Every scenario id, derived. Nothing downstream may spell one out. */
+/*
+ * The instrument's own labels, before any solo rewording, so a consumer can
+ * tell a solo variant from an ordinary option without knowing which is which.
+ */
+export const SCENARIO_BASE_LABELS: Record<string, readonly string[]> =
+  Object.fromEntries(
+    PATTERN_QUIZ_QUESTIONS.map((q) => [q.id, q.options.map((o) => o.label)]),
+  )
+
 export const SCENARIO_IDS: readonly string[] = PATTERN_QUIZ_QUESTIONS.map(
   (q) => q.id,
 )
