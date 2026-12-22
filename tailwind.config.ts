@@ -25,6 +25,13 @@ export default {
         // Display decoration only — never body text, never a control.
         rose: 'var(--koos-rose)',
         'rose-deep': 'var(--koos-rose-deep)',
+
+        // Destructive actions only. The single exception to "if it is
+        // interactive, it is accent"; see globals.css.
+        danger: 'var(--koos-danger)',
+        'danger-hover': 'var(--koos-danger-hover)',
+        'danger-soft': 'var(--koos-danger-soft)',
+        'on-danger': 'var(--koos-on-danger)',
       },
       fontFamily: {
         serif: ['var(--font-fraunces)', 'Georgia', 'serif'],
