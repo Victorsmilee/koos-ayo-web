@@ -86,7 +86,27 @@ function shouldBypass(pathname: string): boolean {
   return false
 }
 
+/**
+ * Only a page being opened is a visitor arriving. The survey page renders the
+ * site header, whose links prefetch marketing routes in the background, and
+ * each prefetch passed through here and assigned the experiment cookie to a
+ * respondent who never left /whatdoyouthink (23 Dec 2026 audit, reproduced
+ * live and in a local production build).
+ *
+ * NOT the router's prefetch headers: Next.js deletes `next-router-prefetch`,
+ * `rsc` and `_rsc` before middleware runs (FLIGHT_HEADERS in
+ * next/dist/server/web/adapter.js), so a check on them passes a unit test and
+ * never fires in production. `Sec-Fetch-Dest` is set by the browser, cannot
+ * be set by page script, and survives: `document` for a navigation, `empty`
+ * for a fetch. A client without it (no browser) is treated as before.
+ */
+function isPageLoad(request: NextRequest): boolean {
+  const dest = request.headers.get('sec-fetch-dest')
+  return dest === null || dest === 'document'
+}
+
 function attachExperimentCookie(request: NextRequest, response: NextResponse) {
+  if (!isPageLoad(request)) return
   const current = parseAssignments(request.cookies.get(EXPERIMENT_COOKIE)?.value)
   let changed = false
 
@@ -116,6 +136,19 @@ export function middleware(request: NextRequest) {
   }
 
   const { locale, path } = stripLocalePrefix(pathname)
+
+  // The survey has no localised URL. '/en/whatdoyouthink' used to be
+  // rewritten to it, which served the instrument with analytics and the
+  // experiment cookie. It now goes to the bare path, and nothing is attached.
+  if (
+    locale &&
+    UNPREFIXED_ROUTES.some((route) => path === route || path.startsWith(`${route}/`))
+  ) {
+    const url = request.nextUrl.clone()
+    url.pathname = path
+    return NextResponse.redirect(url, 308)
+  }
+
   const cookieLocale = request.cookies.get(LOCALE_COOKIE)?.value
   const preferredLocale = isLocale(cookieLocale) ? cookieLocale : DEFAULT_LOCALE
 
