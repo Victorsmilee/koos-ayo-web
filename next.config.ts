@@ -25,6 +25,14 @@ const nextConfig: NextConfig = {
           { key: 'X-Content-Type-Options', value: 'nosniff' },
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
           { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+          // 23 Dec 2026 audit. Features this site never uses are switched off,
+          // so an injected script cannot ask for them either. The app's copy
+          // differs in one deliberate place: it allows the microphone for its
+          // own origin, for voice input. Nothing here records audio.
+          {
+            key: 'Permissions-Policy',
+            value: 'camera=(), microphone=(), geolocation=(), usb=(), browsing-topics=()',
+          },
         ],
       },
       {
