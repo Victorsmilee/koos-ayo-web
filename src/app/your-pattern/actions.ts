@@ -12,6 +12,7 @@ import {
 } from '@/lib/quiz'
 import { logSaveFailure } from '@/lib/save-failure'
 import { TABLES, getSupabase } from '@/lib/supabase-server'
+import { QUIZ_COOKIE, QUIZ_COOKIE_MAX_AGE_SECONDS, QUIZ_COOKIE_PATH } from '@/lib/quiz-cookie'
 
 /**
  * Saving the onboarding quiz.
@@ -53,9 +54,9 @@ export interface QuizResult {
 
 const GENERIC_ERROR = 'We could not save that. Your answers are still here.'
 
-const COOKIE = 'koos-quiz'
-const QUIZ_PATH = '/your-pattern'
-const COOKIE_MAX_AGE_SECONDS = 60 * 60 * 24 * 30
+const COOKIE = QUIZ_COOKIE
+const QUIZ_PATH = QUIZ_COOKIE_PATH
+const COOKIE_MAX_AGE_SECONDS = QUIZ_COOKIE_MAX_AGE_SECONDS
 
 /**
  * Answers are validated against the instrument rather than accepted as typed.
