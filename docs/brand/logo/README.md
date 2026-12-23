@@ -107,3 +107,30 @@ through two wordmark changes and nothing noticed.
 ## Colour
 Every mark uses `currentColor` and the theme's CSS custom properties, so it
 inherits light and dark automatically and needs no separate variants.
+
+## The app icon
+
+The icon is the two O's alone: the interlocking rings and the lens they
+share. KOOS-AYO is too wide to survive a 16px favicon, and the rings are the
+part of the mark that carries the meaning, so the icon drops everything else
+rather than shrinking the lockup until it is a smudge.
+
+It is drawn from the wordmark's own geometry: radius 14.8 with centres 20
+apart and a 5.2 stroke, scaled to a 64 box. `tests/wordmark.test.ts` compares
+the ratios, so moving the rings in the component without rescaling the icon
+fails the build.
+
+Rings are `--koos-accent` (#6b4ea8, #b49be4 in dark). The lens is
+`--koos-rose` (#a05468, #e0a0af in dark) and sits under the strokes, as it
+does in the lockup, so the rings stay crisp. The hexes are literal in the
+file because an SVG served as a file cannot read the CSS variables, which is
+exactly why a test pins them.
+
+**One icon, both deployments.** `apps/app` in the private repository carries a
+byte-identical copy, named in its header like the other shared files. It had
+drifted to teal (#2f6f6b) while this one stayed purple, so the two halves of
+one product showed two different favicons.
+
+`apple-icon.png` is the same mark at 180px on `--koos-bg`, in light colours
+only: iOS masks the touch icon to a rounded square, ignores transparency, and
+does not switch it by colour scheme.

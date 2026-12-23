@@ -1,14 +1,36 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="KooS">
+  <!--
+    The two O's of KooS, overlapping. koos: together, and the lens is the space
+    they share. Same geometry as the wordmark (r 14.8, centres 20 apart, stroke
+    5.2 in its units), scaled to this box, so the icon and the logo cannot
+    drift apart.
+
+    The previous icon masked a slot out of the middle, which erased the very
+    overlap the mark exists to show, and the two repositories had drifted to
+    two different colours: purple here, teal in the app.
+
+    Rings are --koos-accent, the one interactive colour. The lens is
+    --koos-rose, drawn under the strokes so the rings stay crisp. Hexes are
+    literal because an SVG served as a file cannot read the CSS variables.
+  -->
   <style>
-    .m { stroke: #6B4EA8; }
-    @media (prefers-color-scheme: dark) { .m { stroke: #B49BE4; } }
+    .ring { stroke: #6b4ea8; }
+    .lens { fill: #a05468; }
+    @media (prefers-color-scheme: dark) {
+      .ring { stroke: #b49be4; }
+      .lens { fill: #e0a0af; }
+    }
   </style>
-  <mask id="cut">
-    <rect width="64" height="64" fill="#fff"/>
-    <rect x="27.5" y="10" width="9" height="44" rx="4.5" fill="#000"/>
-  </mask>
-  <g class="m" fill="none" stroke-width="6" mask="url(#cut)">
-    <circle cx="20" cy="32" r="14"/>
-    <circle cx="44" cy="32" r="14"/>
+  <defs>
+    <clipPath id="koos-lens">
+      <circle cx="21.86" cy="32.0" r="15.0"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#koos-lens)">
+    <circle class="lens" cx="42.14" cy="32.0" r="15.0"/>
+  </g>
+  <g class="ring" fill="none" stroke-width="5.27">
+    <circle cx="21.86" cy="32.0" r="15.0"/>
+    <circle cx="42.14" cy="32.0" r="15.0"/>
   </g>
 </svg>
