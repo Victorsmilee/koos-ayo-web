@@ -29,6 +29,8 @@ LIGHT = {
     "accent-soft": "#F1ECFB", "on-accent": "#FFFFFF",
     "ink": "#2A2320", "muted": "#655952",
     "rose": "#A05468", "rose-deep": "#8A3F52",
+    "danger": "#A02B2B", "danger-hover": "#8A2323",
+    "danger-soft": "#FBECEB", "on-danger": "#FFFFFF",
     "white": "#FFFFFF",
     # One per section, eyebrow only. These carry TEXT, so 4.5:1 and not 3.0.
     "sec-1": "#4C6B94", "sec-2": "#A8573A", "sec-3": "#536B4A", "sec-4": "#6E5BA6",
@@ -41,6 +43,8 @@ DARK = {
     "accent-soft": "#2A2140", "on-accent": "#17120F",
     "ink": "#F3ECE5", "muted": "#AD9E92",
     "rose": "#E0A0AF", "rose-deep": "#8A3F52",
+    "danger": "#F0ADA6", "danger-hover": "#F7C2BC",
+    "danger-soft": "#3A1E1C", "on-danger": "#17120F",
     "white": "#FFFFFF",
     "sec-1": "#9FBBDD", "sec-2": "#E2A184", "sec-3": "#A6C39A", "sec-4": "#B6A5E6",
     "sec-5": "#D9B183", "sec-6": "#8FC0BB", "sec-7": "#E0A0AF", "sec-8": "#D5B570",
@@ -64,6 +68,15 @@ PAIRS = [
     ("primary button label",           "on-accent",   "accent",      4.5),
     ("button label, hovered",          "on-accent",   "accent-hover",4.5),
     ("staging banner label",           "white",       "rose-deep",   4.5),
+
+    # Destructive controls. danger carries a label and an outline, so it is
+    # held to text contrast on every surface it sits on, not to 3:1.
+    ("danger text on the page",        "danger",      "bg",          4.5),
+    ("danger text on a card",          "danger",      "surface",     4.5),
+    ("destructive button label",       "on-danger",   "danger",      4.5),
+    ("destructive label, hovered",     "on-danger",   "danger-hover",4.5),
+    ("danger text on its own panel",   "danger",      "danger-soft", 4.5),
+    ("destructive panel outline",      "danger",      "surface",     3.0),
 
     # --- UI that conveys STATE (WCAG 1.4.11) ---
     ("selected option border vs page",   "accent",    "bg",          3.0),

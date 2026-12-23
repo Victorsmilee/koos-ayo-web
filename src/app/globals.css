@@ -48,6 +48,19 @@
   --koos-rose: #a05468;
   --koos-rose-deep: #8a3f52;
 
+  /* THE ONE EXCEPTION TO "IF IT IS INTERACTIVE, IT IS ACCENT".
+     Destructive and only destructive: the control that erases an account or
+     its contents, and the text that warns about it. Rose cannot do this job,
+     because rose is decoration and the design-system test stops it being a
+     control at all. Added 22 Dec 2026, when the account deletion button was
+     drawn in the same purple as "Save", which is the one place a person must
+     not misread what they are pressing. Never use danger to draw attention,
+     only to mark an action that cannot be undone. */
+  --koos-danger: #a02b2b;
+  --koos-danger-hover: #8a2323;
+  --koos-danger-soft: #fbeceb;
+  --koos-on-danger: #ffffff;
+
   /* One per section, used for the eyebrow only. Each clears 4.5:1 on --koos-bg,
      so they carry text rather than being decorative fills. */
   --koos-sec-1: #4c6b94;
@@ -86,6 +99,10 @@
     --koos-muted: #ad9e92;
     --koos-rose: #e0a0af;
     --koos-rose-deep: #8a3f52;
+    --koos-danger: #f0ada6;
+    --koos-danger-hover: #f7c2bc;
+    --koos-danger-soft: #3a1e1c;
+    --koos-on-danger: #17120f;
     --koos-sec-1: #9fbbdd;
     --koos-sec-2: #e2a184;
     --koos-sec-3: #a6c39a;
@@ -119,6 +136,10 @@
   --koos-muted: #ad9e92;
   --koos-rose: #e0a0af;
   --koos-rose-deep: #8a3f52;
+  --koos-danger: #f0ada6;
+  --koos-danger-hover: #f7c2bc;
+  --koos-danger-soft: #3a1e1c;
+  --koos-on-danger: #17120f;
   --koos-sec-1: #9fbbdd;
   --koos-sec-2: #e2a184;
   --koos-sec-3: #a6c39a;

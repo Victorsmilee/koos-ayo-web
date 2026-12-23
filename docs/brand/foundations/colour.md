@@ -33,6 +33,28 @@ That layering is what reads as sharp; the palette itself is quiet on purpose.
 | `muted` | `#655952` | `#AD9E92` | helper text |
 | `rose` | `#A05468` | `#E0A0AF` | display decoration only |
 | `rose-deep` | `#8A3F52` | `#8A3F52` | STAGING banner, white text |
+| `danger` | `#A02B2B` | `#F0ADA6` | destructive controls only |
+| `danger-hover` | `#8A2323` | `#F7C2BC` | destructive control, hovered |
+| `danger-soft` | `#FBECEB` | `#3A1E1C` | the panel a destructive control sits in |
+| `on-danger` | `#FFFFFF` | `#17120F` | label on a destructive fill |
+
+## Danger is the one exception to the single accent
+
+Added 22 Dec 2026. Everything interactive is `accent`, with exactly one
+exception: an action that destroys something. Deleting an account, or erasing
+every reflection in it, is the one place where reading the button wrong is
+unrecoverable, and until this token existed that button was drawn in the same
+purple as **Save**.
+
+`danger` is for destructive controls and the text that warns about them. It is
+not an attention colour and not an error colour for form validation, which
+stays `ink` with the field outlined. `rose` cannot do this job: rose is
+decoration, and `tests/design-system.test.ts` fails the build if rose is used
+as a control at all. That rule is unchanged.
+
+All four values clear WCAG AA in both themes, and `scripts/contrast.py` holds
+`danger` to **text** contrast on every surface it meets, not to the 3:1 a
+non-text control would need, because it always carries a label.
 
 ## Three rules that are not style preferences
 
