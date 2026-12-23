@@ -117,3 +117,58 @@ test('the halo is a class on the ray group, never baked into the geometry', () =
     'rotate in CSS, not with an SVG transform attribute',
   )
 })
+
+/**
+ * The app icon is the two connected O's, and it is the same mark in both
+ * repositories.
+ *
+ * It had drifted twice over. The icon masked a vertical slot out of the
+ * middle of the two circles, which erased the overlap, and the overlap is the
+ * whole idea of the mark: koos, together, and the lens is the space they
+ * share. And the copy in `koos-ayo` had become teal (#2f6f6b) while this one
+ * stayed purple, so the two halves of one product showed two different
+ * favicons.
+ */
+test('the icon shows the overlap, in the accent, not a slot cut out of it', () => {
+  const icon = readFileSync('src/app/icon.svg', 'utf8')
+
+  // The lens is drawn, and nothing is masked away.
+  assert.match(icon, /clipPath/, 'the shared lens is gone from the icon')
+  assert.ok(
+    !/<mask\b/.test(icon),
+    'the icon masks its middle again, which erases the overlap it exists to show',
+  )
+
+  // Accent purple, and the rose lens, matching the wordmark.
+  assert.match(icon, /#6b4ea8/, 'the icon rings are not the light accent')
+  assert.match(icon, /#b49be4/, 'the icon rings have no dark-mode accent')
+  assert.match(icon, /#a05468/, 'the lens is not the light rose')
+  assert.ok(!/#2f6f6b|#5fa8a2/i.test(icon), 'the icon has drifted back to teal')
+})
+
+test('the icon carries the wordmark geometry, not an approximation', () => {
+  /*
+   * wordmark.tsx draws r=14.8 with centres 20 apart and a 5.2 stroke. The
+   * icon is that shape scaled to a 64 box, so the logo and the icon cannot
+   * come apart. Ratios, because the scale differs.
+   */
+  const mark = readFileSync('src/components/wordmark.tsx', 'utf8')
+  assert.match(mark, /r="14\.8"/, 'the wordmark radius moved; rescale the icon')
+
+  const icon = readFileSync('src/app/icon.svg', 'utf8')
+  const circles = [...icon.matchAll(/<circle cx="([\d.]+)" cy="[\d.]+" r="([\d.]+)"/g)]
+  assert.ok(circles.length >= 3, 'the icon no longer draws a lens and two rings')
+  const r = Number(circles[0]![2])
+  const xs = circles.map((c) => Number(c[1]!))
+  const gap = Math.max(...xs) - Math.min(...xs)
+  const stroke = Number(icon.match(/stroke-width="([\d.]+)"/)![1]!)
+
+  assert.ok(
+    Math.abs(gap / r - 20 / 14.8) < 0.02,
+    `rings sit ${(gap / r).toFixed(3)} radii apart, the wordmark uses ${(20 / 14.8).toFixed(3)}`,
+  )
+  assert.ok(
+    Math.abs(stroke / r - 5.2 / 14.8) < 0.02,
+    `stroke is ${(stroke / r).toFixed(3)} of the radius, the wordmark uses ${(5.2 / 14.8).toFixed(3)}`,
+  )
+})
