@@ -99,8 +99,8 @@ export default async function PrivacyPage() {
             <em>Changes</em> is about the survey, and nothing else.
           </p>
           <p className="mt-3 text-ink">
-            <strong className="font-semibold">Your pattern</strong>, the eight
-            question quiz. That has its own section at the end of this page.
+            <strong className="font-semibold">Your pattern</strong>, the quiz.
+            That has its own section at the end of this page.
           </p>
           <p className="mt-3 text-muted">
             Survey answers and quiz answers are stored in separate tables with
@@ -269,11 +269,23 @@ export default async function PrivacyPage() {
 
         <Block title="Cookies">
           <p>
-            The survey sets one cookie. It holds a random identifier so that your answers
-            are saved as you move between sections, and it expires after four hours. It
-            is strictly necessary for the survey to work, it contains nothing about you,
-            and it is not used for tracking or advertising. There are no other cookies on
-            this site.
+            The survey sets one cookie, and no other. It holds a random identifier so
+            that your answers are saved as you move between sections, and it expires
+            after four hours. It is strictly necessary for the survey to work, it
+            contains nothing about you, and it is not used for tracking or advertising.
+          </p>
+          <p className="mt-3">
+            Elsewhere on this site there are three more, and until 23 December 2026 this
+            paragraph wrongly said there were none.{' '}
+            <strong className="font-semibold">koos-quiz</strong> keeps your quiz answers
+            together across a refresh, for 30 days.{' '}
+            <strong className="font-semibold">koos-lang</strong> remembers a language you
+            chose, for a year, and is only set if you choose one.{' '}
+            <strong className="font-semibold">koos-exp</strong> remembers which of two
+            versions of the home page you were shown, for about six months, so you see
+            the same one each time; it is described under{' '}
+            <em>Measuring how the site is used</em>. None of them is used for
+            advertising or shared with anyone, and the survey never sets the last two.
           </p>
         </Block>
 
@@ -358,9 +370,12 @@ export default async function PrivacyPage() {
             <strong className="font-semibold text-ink">Cookies.</strong> One
             cookie, holding a random identifier, so that a refresh does not lose
             your answers. It contains nothing about you and is not used for
-            tracking or advertising. There are no analytics and no advertising
-            pixels on the quiz page, in the same way there are none on the
-            survey.
+            tracking or advertising. There are no advertising pixels on the quiz
+            page. We do count that the quiz was started, finished or left, and
+            the question number reached, as described under{' '}
+            <em>Measuring how the site is used</em>; never an answer. Until 23
+            December 2026 this paragraph said the quiz page had no analytics,
+            which was not true.
           </p>
 
           <p className="mt-4">
@@ -396,7 +411,7 @@ export default async function PrivacyPage() {
           </p>
           <p className="mt-3">
             <strong className="font-semibold text-ink">
-              No cookie, and no new company.
+              No cookie for the counting, and no new company.
             </strong>{' '}
             It is provided by Vercel, who already run this site and are already
             named below. There is no advertising network, no tracking pixel and
@@ -412,8 +427,11 @@ export default async function PrivacyPage() {
           <p className="mt-3">
             We also show some visitors a different version of the home page, to
             learn which wording helps people more. The only thing recorded is
-            which version you saw, one of two letters. The questions, the
-            result and this notice are never varied.
+            which version you saw, one of two letters, kept in the{' '}
+            <strong className="font-semibold">koos-exp</strong> cookie described
+            under <em>Cookies</em>. It is set only when you open a page of the
+            site, never on the survey. The questions, the result and this notice
+            are never varied.
           </p>
         </Block>
 

@@ -2,6 +2,7 @@
 
 import { Analytics } from '@vercel/analytics/next'
 import { usePathname } from 'next/navigation'
+import { analyticsAllowed } from '@/lib/analytics-scope'
 
 /**
  * Vercel Analytics, everywhere except the research survey.
@@ -28,7 +29,7 @@ import { usePathname } from 'next/navigation'
 export const NO_ANALYTICS = '/whatdoyouthink'
 
 export default function SiteAnalytics() {
-  const pathname = usePathname()
-  if (pathname?.startsWith(NO_ANALYTICS)) return null
+  // Locale-aware: '/en/whatdoyouthink' is the survey too (23 Dec 2026).
+  if (!analyticsAllowed(usePathname())) return null
   return <Analytics />
 }
