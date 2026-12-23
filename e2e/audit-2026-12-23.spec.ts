@@ -54,3 +54,14 @@ test('at 320px the header fits and the menu button is on screen', async ({ page 
     expect(box!.x + box!.width, `${path}: menu button off-screen`).toBeLessThanOrEqual(320)
   }
 })
+
+test('at 320px the language picker is still reachable, from the menu', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 720 })
+  await page.goto('/en')
+  await page.getByRole('button', { name: 'Open menu' }).click()
+  const sheet = page.getByRole('dialog')
+  await expect(sheet).toBeVisible()
+  // The bar hides its picker below sm; the sheet must still offer every language.
+  await sheet.getByRole('button', { name: /Language/ }).click()
+  await expect(sheet.getByRole('link', { name: /Español/ })).toBeVisible()
+})

@@ -405,7 +405,14 @@ export default function SiteHeader({
 
         {/* Zone 3: Language selector + Theme control + single primary action */}
         <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
-          <LanguageSelector variant="desktop" />
+          {/* Below sm the bar has no room for the language picker as well as
+              the menu button: at 320px it pushed the menu off-screen, which
+              left a small phone with no navigation at all (FE-5, 23 Dec
+              2026). The menu sheet carries the same picker, so nothing is
+              lost; the theme toggle stays because the sheet has none. */}
+          <div className="hidden sm:block">
+            <LanguageSelector variant="desktop" />
+          </div>
           <ThemeToggle />
 
           <Link
