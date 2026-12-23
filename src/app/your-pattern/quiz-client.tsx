@@ -137,7 +137,7 @@ const CONSENT_COPY: Record<
       'We keep your answers so KooS can be useful to you from the first day, and so we can ask you the hard one again later and show you what changed.',
     bullets: [
       'No name, no email, unless you give one at the end.',
-      'No advertising, no tracking, nothing sold.',
+      'No advertising, nothing sold.',
       'You can ask us to delete it at any time at hello@koos-ayo.com.',
     ],
     privacyLink: 'How we handle your answers',
@@ -162,7 +162,7 @@ const CONSENT_COPY: Record<
       'Guardamos tus respuestas para que KooS pueda serte útil desde el primer día y mostrarte qué cambia con el tiempo.',
     bullets: [
       'Sin nombre ni correo, salvo que decidas crear una cuenta al final.',
-      'Sin publicidad, sin rastreo y sin venta de datos.',
+      'Sin publicidad y sin venta de datos.',
       'Puedes pedir su eliminación en cualquier momento escribiendo a hello@koos-ayo.com.',
     ],
     privacyLink: 'Cómo tratamos tus respuestas',
@@ -187,7 +187,7 @@ const CONSENT_COPY: Record<
       'Guardamos as suas respostas para que o KooS seja útil desde o primeiro dia e possa mostrar o que muda com o tempo.',
     bullets: [
       'Sem nome e sem e-mail, a menos que você escolha informar no final.',
-      'Sem anúncios, sem rastreamento e sem venda de dados.',
+      'Sem anúncios e sem venda de dados.',
       'Você pode pedir a exclusão a qualquer momento em hello@koos-ayo.com.',
     ],
     privacyLink: 'Como tratamos as suas respostas',
@@ -212,7 +212,7 @@ const CONSENT_COPY: Record<
       'Hoiame sinu vastused alles selleks, et KooS saaks sulle esimesest päevast abiks olla ja näidata, mis ajaga muutub.',
     bullets: [
       'Nime ega e-posti ei küsita, kui sa ise lõpus kontot ei loo.',
-      'Ei mingit reklaami, jälgimist ega andmete müüki.',
+      'Ei mingit reklaami ega andmete müüki.',
       'Võid igal ajal paluda andmete kustutamist aadressil hello@koos-ayo.com.',
     ],
     privacyLink: 'Kuidas me sinu vastuseid käsitleme',
@@ -237,7 +237,7 @@ const CONSENT_COPY: Record<
       'Conserviamo le tue risposte affinché KooS ti sia utile fin dal primo giorno e possa mostrarti cosa cambia nel tempo.',
     bullets: [
       'Nessun nome né email, a meno che tu non scelga di inserirli alla fine.',
-      'Nessuna pubblicità, nessun tracciamento, nessuna vendita di dati.',
+      'Nessuna pubblicità, nessuna vendita di dati.',
       'Puoi chiedere la cancellazione in qualsiasi momento scrivendo a hello@koos-ayo.com.',
     ],
     privacyLink: 'Come trattiamo le tue risposte',
@@ -262,7 +262,7 @@ const CONSENT_COPY: Record<
       'A tọ́jú àwọn ìdáhùn rẹ kí KooS lè wúlò fún ọ láti ọjọ́ àkọ́kọ́, kí ó sì fi ohun tó yí padà hàn ọ́.',
     bullets: [
       'Kò sí orúkọ tàbí ìméèlì, àyàfi bí o bá fúnni ní ìparí.',
-      'Kò sí ìpolówó, kò sí ìtọpinpin, kò sí títà dátà.',
+      'Kò sí ìpolówó, kò sí títà dátà.',
       'O lè béèrè fún píparẹ́ rẹ̀ nígbàkígbà ní hello@koos-ayo.com.',
     ],
     privacyLink: 'Bí a ṣe ń tọ́jú àwọn ìdáhùn rẹ',

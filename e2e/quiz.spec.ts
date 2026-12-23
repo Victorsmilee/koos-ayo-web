@@ -58,7 +58,9 @@ test('nothing is stored before someone agrees', async ({ page, context }) => {
 
 test('the consent screen says what is kept and links the notice', async ({ page }) => {
   await page.goto('/your-pattern')
-  await expect(page.getByText(/No advertising, no tracking, nothing sold/i)).toBeVisible()
+  await expect(page.getByText(/No advertising, nothing sold/i)).toBeVisible()
+  // The quiz counts starts and finishes, so it must not promise no tracking.
+  await expect(page.getByText(/no tracking/i)).toHaveCount(0)
   await expect(page.getByRole('link', { name: /How we handle your answers/i })).toHaveAttribute(
     'href',
     '/en/privacy',
