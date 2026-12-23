@@ -23,4 +23,9 @@ quiz page had no analytics, while it sends start and finish events. The quiz
 promised "no tracking" in six languages; that clause is removed. The theme
 toggle no longer throws where browser storage is blocked.
 
+**A 320px phone can reach the menu again.** The language picker pushed the
+menu button off the right edge, clipped rather than scrolled, so there was
+no way to navigate. Below the small breakpoint the bar's picker is hidden;
+the menu sheet already offers every language.
+
 The research instrument did not move.
