@@ -25,8 +25,14 @@ export default function ThemeToggle() {
   const [mode, setMode] = useState<Mode>('system')
 
   useEffect(() => {
-    const stored = localStorage.getItem(THEME_KEY) as Mode | null
-    if (stored && ORDER.includes(stored)) setMode(stored)
+    try {
+      const stored = localStorage.getItem(THEME_KEY) as Mode | null
+      if (stored && ORDER.includes(stored)) setMode(stored)
+    } catch {
+      // Private browsing or a sandboxed iframe can block localStorage reads.
+      // Unguarded, this threw on mount (23 Dec 2026 audit); the app's copy
+      // already had the guard, so the two copies match again.
+    }
   }, [])
 
   useEffect(() => {
