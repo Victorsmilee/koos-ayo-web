@@ -5,7 +5,7 @@ import { NextRequest } from 'next/server'
 import { middleware } from '../middleware'
 import { analyticsAllowed } from '../src/lib/analytics-scope'
 import { LOCALES } from '../src/lib/i18n'
-import { EXPERIMENT_COOKIE } from '../src/lib/experiments'
+import { RETIRED_EXPERIMENT_COOKIE } from '../src/lib/experiments'
 
 /**
  * The survey carries no analytics and no experiment cookie, at ANY URL.
@@ -19,8 +19,10 @@ import { EXPERIMENT_COOKIE } from '../src/lib/experiments'
 const req = (path: string, headers: Record<string, string> = {}) =>
   new NextRequest(`https://koos-ayo.com${path}`, { headers })
 
+// Setting the retired split-test cookie to a VALUE is what must never come
+// back. Expiring it (empty value, Max-Age=0) is the opposite, and is wanted.
 const setsExperiment = (res: Response) =>
-  (res.headers.get('set-cookie') ?? '').includes(`${EXPERIMENT_COOKIE}=`)
+  new RegExp(`${RETIRED_EXPERIMENT_COOKIE}=[^;\\s]`).test(res.headers.get('set-cookie') ?? '')
 
 test('every locale-prefixed survey URL 308s to the bare survey and sets nothing', () => {
   for (const locale of LOCALES) {
@@ -36,13 +38,29 @@ test('every locale-prefixed survey URL 308s to the bare survey and sets nothing'
   }
 })
 
-test('only a page being opened assigns the experiment; a background fetch never does', () => {
-  // What a router prefetch looks like by the time middleware sees it: Next
-  // strips its own prefetch headers first, so only the browser's remain.
-  const prefetch = middleware(req('/en', { 'sec-fetch-dest': 'empty', 'sec-fetch-mode': 'cors' }))
-  assert.ok(!setsExperiment(prefetch), 'a background fetch set koos-exp')
-  const visit = middleware(req('/en', { 'sec-fetch-dest': 'document', 'sec-fetch-mode': 'navigate' }))
-  assert.ok(setsExperiment(visit), 'opening a page must still assign a variant (control)')
+test('no request ever stores an experiment on the device, 24 Dec 2026', () => {
+  // Product Owner decision: the split test runs without a cookie. A page
+  // being opened, a background fetch and an unprefixed redirect all set none.
+  for (const [path, headers] of [
+    ['/en', { 'sec-fetch-dest': 'document', 'sec-fetch-mode': 'navigate' }],
+    ['/en', { 'sec-fetch-dest': 'empty', 'sec-fetch-mode': 'cors' }],
+    ['/', {}],
+    ['/your-pattern?v=b', {}],
+  ] as const) {
+    const res = middleware(req(path, headers))
+    assert.ok(!setsExperiment(res), `${path} set ${RETIRED_EXPERIMENT_COOKIE}`)
+  }
+})
+
+test('a browser still holding the retired cookie has it expired, as the notice promises', () => {
+  for (const path of ['/en', '/']) {
+    const res = middleware(req(path, { cookie: `${RETIRED_EXPERIMENT_COOKIE}=hero-headline:b` }))
+    const header = res.headers.get('set-cookie') ?? ''
+    assert.match(header, new RegExp(`${RETIRED_EXPERIMENT_COOKIE}=;`), `${path} did not clear it`)
+    assert.match(header, /Max-Age=0/i, `${path} did not expire it`)
+  }
+  // And a visitor without it gets no Set-Cookie for it at all.
+  assert.ok(!(middleware(req('/en')).headers.get('set-cookie') ?? '').includes(RETIRED_EXPERIMENT_COOKIE))
 })
 
 test('the prefetch check does not rely on headers Next.js removes before middleware', () => {

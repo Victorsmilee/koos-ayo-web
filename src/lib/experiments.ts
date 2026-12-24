@@ -1,17 +1,27 @@
 /**
  * Split testing, defined in one place.
  *
- * HOW A VARIANT IS CHOSEN AND WHY IT STICKS
- * Assignment happens once, in middleware, and is written to a cookie. A person
- * who sees one headline, leaves, and comes back must see the same headline:
- * otherwise the test measures confusion rather than preference, and a single
- * visitor can be counted on both sides.
+ * HOW A VARIANT IS CHOSEN, AND WHY IT NO LONGER STICKS
+ * Product Owner decision, 24 Dec 2026. The variant is drawn afresh on every
+ * home page view and nothing is stored on the visitor's device. It used to
+ * be written to a six-month cookie, `koos-exp`, which is not strictly
+ * necessary and so, under the ePrivacy rule on storing things in a browser,
+ * would have needed consent and a banner.
+ *
+ * The cost, taken knowingly: a returning visitor can see the other headline,
+ * so the test compares page views rather than people. For a headline that
+ * decides whether someone clicks through on this visit, that is the unit
+ * that matters.
+ *
+ * The letter travels with the click instead, as `?v=` on the quiz link, so the
+ * quiz can record which headline sent someone, in memory, on that visit only.
  *
  * HOW A RESULT IS READ
  * Two ways, deliberately.
  *
  * 1. A Vercel Analytics custom event, which gives a dashboard.
- * 2. The variant is written onto the visitor's `quiz_responses` row, so the
+ * 2. The variant from the quiz link is written onto the visitor's
+ *    `quiz_responses` row, so the
  *    conversion that actually matters (started the quiz, finished it) is
  *    answerable in SQL from data we already hold.
  *
@@ -59,17 +69,20 @@ export const EXPERIMENTS = {
 
 export type ExperimentKey = keyof typeof EXPERIMENTS
 
-/** The cookie holding every assignment, as `exp-id:variant` pairs. */
-export const EXPERIMENT_COOKIE = 'koos-exp'
+/**
+ * The split-test cookie's name until 24 Dec 2026. Kept only so middleware can
+ * expire it in browsers that still hold it; nothing sets it any more.
+ */
+export const RETIRED_EXPERIMENT_COOKIE = 'koos-exp'
 
-/** Six months. Long enough that a returning visitor is not re-rolled. */
-export const EXPERIMENT_MAX_AGE_SECONDS = 60 * 60 * 24 * 182
+/** The quiz link carries the headline's letter in this query parameter. */
+export const VARIANT_PARAM = 'v'
 
 /**
  * Pick a variant.
  *
- * `crypto.getRandomValues` rather than `Math.random`: this runs in middleware
- * on the edge, and an even split is the one property the whole test rests on.
+ * `crypto.getRandomValues` rather than `Math.random`: this runs on every home page
+ * render, and an even split is the one property the whole test rests on.
  */
 export function assignVariant(): VariantId {
   const buf = new Uint8Array(1)
@@ -77,35 +90,10 @@ export function assignVariant(): VariantId {
   return VARIANTS[buf[0] % VARIANTS.length]
 }
 
-/** Parse the cookie. Unknown ids and bad variants are dropped, not trusted. */
-export function parseAssignments(raw: string | undefined): Map<string, VariantId> {
-  const out = new Map<string, VariantId>()
-  if (!raw) return out
-  for (const pair of raw.split(',')) {
-    const [id, variant] = pair.split(':')
-    if (!id || !variant) continue
-    if (!(VARIANTS as readonly string[]).includes(variant)) continue
-    if (!Object.values(EXPERIMENTS).some((e) => e.id === id)) continue
-    out.set(id, variant as VariantId)
-  }
-  return out
-}
-
-export function serialiseAssignments(map: Map<string, VariantId>): string {
-  return [...map.entries()].map(([id, v]) => `${id}:${v}`).join(',')
-}
-
 /**
- * The variant for one experiment, for a page to read.
- *
- * Falls back to 'a' when nothing is assigned, so a crawler, a person with
- * cookies disabled, or a prerendered page all see the control rather than a
- * blank. A test that silently shows nothing is worse than a test with a
- * slightly under-counted B.
+ * The letter from a quiz link, for the quiz to record. Anything other than one
+ * of the two letters is dropped, never stored: a URL is visitor-controlled.
  */
-export function variantFor(
-  key: ExperimentKey,
-  raw: string | undefined,
-): VariantId {
-  return parseAssignments(raw).get(EXPERIMENTS[key].id) ?? 'a'
+export function variantFromParam(raw: string | null | undefined): VariantId | undefined {
+  return raw && (VARIANTS as readonly string[]).includes(raw) ? (raw as VariantId) : undefined
 }

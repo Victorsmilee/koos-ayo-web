@@ -5,10 +5,9 @@ import { test } from 'node:test'
 import {
   EXPERIMENTS,
   VARIANTS,
+  VARIANT_PARAM,
   assignVariant,
-  parseAssignments,
-  serialiseAssignments,
-  variantFor,
+  variantFromParam,
 } from '../src/lib/experiments'
 
 function walk(dir: string): string[] {
@@ -33,26 +32,46 @@ test('assignment is close to even', () => {
   assert.ok(skew < 0.06, `split skewed by ${(skew * 100).toFixed(1)}%`)
 })
 
-test('an assignment survives a round trip, and rubbish does not', () => {
-  const map = new Map([[EXPERIMENTS.heroHeadline.id, 'b' as const]])
-  assert.equal(parseAssignments(serialiseAssignments(map)).get(EXPERIMENTS.heroHeadline.id), 'b')
-
-  // A cookie is attacker-controlled. An unknown experiment or an invented
-  // variant is dropped rather than carried into a database column.
-  for (const bad of ['', 'nonsense', 'hero-headline:z', 'made-up:a', 'hero-headline']) {
-    const parsed = parseAssignments(bad)
-    for (const [, v] of parsed) {
-      assert.ok((VARIANTS as readonly string[]).includes(v))
-    }
-    assert.ok(!parsed.has('made-up'))
+test('a letter from the quiz link is kept, and rubbish is dropped', () => {
+  // A URL is visitor-controlled. Only one of the two letters reaches a
+  // database column; anything else is dropped, not stored.
+  for (const v of VARIANTS) assert.equal(variantFromParam(v), v)
+  for (const bad of [null, undefined, '', 'z', 'A', 'a,b', 'hero-headline:a']) {
+    assert.equal(variantFromParam(bad), undefined, String(bad))
   }
+  assert.equal(typeof EXPERIMENTS.heroHeadline.id, 'string')
 })
 
-test('no cookie means the control, never a blank', () => {
-  // Crawlers, cookies disabled, prerendered pages. A test that silently shows
-  // nothing is worse than one with a slightly under-counted B.
-  assert.equal(variantFor('heroHeadline', undefined), 'a')
-  assert.equal(variantFor('heroHeadline', 'garbage'), 'a')
+test('the home page draws a variant per view and puts it on the quiz link', () => {
+  // Product Owner decision, 24 Dec 2026: nothing stored on the device. So
+  // the page must render per request (or every visitor sees one frozen
+  // draw) and hand the letter on through the link rather than a cookie.
+  const page = code(readFileSync('src/app/page.tsx', 'utf8'))
+  assert.ok(page.includes('await connection()'), 'the page could be prerendered with one variant')
+  assert.ok(page.includes('assignVariant()'))
+  assert.ok(page.includes('VARIANT_PARAM'), 'the quiz link does not carry the letter')
+  assert.ok(!page.includes('cookies()'), 'the page reads a cookie again')
+  assert.equal(VARIANT_PARAM, 'v')
+})
+
+test('nothing in the site writes an experiment cookie', () => {
+  // The literal lives in one constant, and the only write is the expiry.
+  // The notice names it in prose to tell visitors it is gone; that is text,
+  // not a write, and is checked against the record in notice-matches-site.
+  const literal = [...walk('src'), 'middleware.ts']
+    .filter((f) => f !== join('src', 'app', 'privacy', 'page.tsx'))
+    .filter((f) => code(readFileSync(f, 'utf8')).includes("'koos-exp'"))
+  assert.deepEqual(literal, [join('src', 'lib', 'experiments.ts')])
+  const mw = code(readFileSync('middleware.ts', 'utf8'))
+  const writes = mw.match(/cookies\.set\([^)]*\)/g) ?? []
+  assert.deepEqual(writes, ["cookies.set(RETIRED_EXPERIMENT_COOKIE, '', { path: '/', maxAge: 0 })"])
+})
+
+test('the quiz records the headline that sent someone, not always "a"', () => {
+  const quiz = code(readFileSync('src/app/your-pattern/quiz-client.tsx', 'utf8'))
+  assert.ok(!quiz.includes("quizStarted('a')"), 'the quiz start is reported as "a" for everyone')
+  assert.match(quiz, /saveProgress\(\{[^}]*variant/, 'the save does not carry the letter')
+  assert.match(quiz, /complete\(\{[^}]*variant/, 'the completion does not carry the letter')
 })
 
 test('the survey is excluded from variant assignment', () => {
