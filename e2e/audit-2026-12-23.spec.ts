@@ -30,9 +30,35 @@ test.describe('the survey carries no analytics and no experiment cookie, at any 
     expect((await context.cookies()).map((c) => c.name)).not.toContain('koos-exp')
   })
 
-  test('a real marketing visit is still assigned a variant (control)', async ({ page, context }) => {
+})
+
+test.describe('the split test stores nothing on the device, 24 Dec 2026', () => {
+  test('a home page visit sets no experiment cookie, and the quiz link carries the letter', async ({ page, context }) => {
     await page.goto('/en')
-    expect((await context.cookies()).map((c) => c.name)).toContain('koos-exp')
+    expect((await context.cookies()).map((c) => c.name)).not.toContain('koos-exp')
+    const hrefs = await page.locator('main a[href*="/your-pattern?v="]').evaluateAll((as) =>
+      as.map((a) => a.getAttribute('href')),
+    )
+    expect(hrefs.length).toBeGreaterThan(0)
+    for (const h of hrefs) expect(h).toMatch(/\/your-pattern\?v=[ab]$/)
+  })
+
+  test('both headlines are actually served', async ({ page }) => {
+    // Rendered per request. A prerendered home page would freeze one draw
+    // for every visitor, and the test would silently compare nothing.
+    const seen = new Set<string>()
+    for (let i = 0; i < 24 && seen.size < 2; i++) {
+      await page.goto('/en')
+      const href = await page.locator('main a[href*="/your-pattern?v="]').first().getAttribute('href')
+      seen.add(href ?? '')
+    }
+    expect([...seen].sort()).toEqual(['/en/your-pattern?v=a', '/en/your-pattern?v=b'])
+  })
+
+  test('a browser holding the old cookie has it removed', async ({ page, context, baseURL }) => {
+    await context.addCookies([{ name: 'koos-exp', value: 'hero-headline:b', url: baseURL ?? 'http://localhost:3000' }])
+    await page.goto('/en')
+    expect((await context.cookies()).map((c) => c.name)).not.toContain('koos-exp')
   })
 })
 

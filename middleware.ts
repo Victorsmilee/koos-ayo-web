@@ -1,12 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server'
-import {
-  EXPERIMENTS,
-  EXPERIMENT_COOKIE,
-  EXPERIMENT_MAX_AGE_SECONDS,
-  assignVariant,
-  parseAssignments,
-  serialiseAssignments,
-} from '@/lib/experiments'
+import { RETIRED_EXPERIMENT_COOKIE } from '@/lib/experiments'
 import {
   DEFAULT_LOCALE,
   LOCALE_COOKIE,
@@ -43,18 +36,10 @@ import {
  *    - System files, static assets, and the immutable research survey
  *      (`/whatdoyouthink`) bypass locale prefixing cleanly.
  *
- * 2. Split-test variant assignment (`koos-exp`), once per visitor on marketing
- *    routes only (never on `/whatdoyouthink`).
- *
- *    MIDDLEWARE, NOT THE PAGE. A Server Component cannot set a cookie in
- *    Next.js: only a Server Action, a Route Handler or middleware can. That is
- *    not a style preference, it is a thing that already cost an hour on this
- *    codebase, where a cookie set from a page was silently never written while
- *    the page that read the query parameter still looked like it worked.
- *
- *    Only assigns what is missing, so an existing visitor keeps the variant
- *    they were shown. Re-rolling on each visit measures confusion, not
- *    preference.
+ * 2. No split-test cookie. Until 24 Dec 2026 this file assigned a variant
+ *    and wrote it to `koos-exp`; the Product Owner decided the experiment runs
+ *    without storing anything on the visitor's device, so the home page draws
+ *    a variant per view and the quiz link carries it (src/lib/experiments.ts).
  */
 
 const BYPASS_EXACT = new Set([
@@ -86,47 +71,6 @@ function shouldBypass(pathname: string): boolean {
   return false
 }
 
-/**
- * Only a page being opened is a visitor arriving. The survey page renders the
- * site header, whose links prefetch marketing routes in the background, and
- * each prefetch passed through here and assigned the experiment cookie to a
- * respondent who never left /whatdoyouthink (23 Dec 2026 audit, reproduced
- * live and in a local production build).
- *
- * NOT the router's prefetch headers: Next.js deletes `next-router-prefetch`,
- * `rsc` and `_rsc` before middleware runs (FLIGHT_HEADERS in
- * next/dist/server/web/adapter.js), so a check on them passes a unit test and
- * never fires in production. `Sec-Fetch-Dest` is set by the browser, cannot
- * be set by page script, and survives: `document` for a navigation, `empty`
- * for a fetch. A client without it (no browser) is treated as before.
- */
-function isPageLoad(request: NextRequest): boolean {
-  const dest = request.headers.get('sec-fetch-dest')
-  return dest === null || dest === 'document'
-}
-
-function attachExperimentCookie(request: NextRequest, response: NextResponse) {
-  if (!isPageLoad(request)) return
-  const current = parseAssignments(request.cookies.get(EXPERIMENT_COOKIE)?.value)
-  let changed = false
-
-  for (const experiment of Object.values(EXPERIMENTS)) {
-    if (!current.has(experiment.id)) {
-      current.set(experiment.id, assignVariant())
-      changed = true
-    }
-  }
-
-  if (changed) {
-    response.cookies.set(EXPERIMENT_COOKIE, serialiseAssignments(current), {
-      httpOnly: false, // the client needs it to report which variant it saw
-      sameSite: 'lax',
-      secure: process.env.NODE_ENV === 'production',
-      path: '/',
-      maxAge: EXPERIMENT_MAX_AGE_SECONDS,
-    })
-  }
-}
 
 export function middleware(request: NextRequest) {
   const { pathname, search } = request.nextUrl
@@ -174,8 +118,7 @@ export function middleware(request: NextRequest) {
     const response = NextResponse.rewrite(rewriteUrl, {
       request: { headers: requestHeaders },
     })
-    attachExperimentCookie(request, response)
-    return response
+    return expireRetiredCookie(request, response)
   }
 
   // Unprefixed public route -> redirect cleanly to the saved preference or `/en`
@@ -183,8 +126,18 @@ export function middleware(request: NextRequest) {
   const target = request.nextUrl.clone()
   target.pathname = path === '/' ? `/${preferredLocale}` : `/${preferredLocale}${path}`
   target.search = search
-  const response = NextResponse.redirect(target, 307)
-  attachExperimentCookie(request, response)
+  return expireRetiredCookie(request, NextResponse.redirect(target, 307))
+}
+
+/**
+ * Removes the retired split-test cookie from a browser that still holds one.
+ * The notice promises this (24 Dec 2026): stopping setting it is not enough
+ * while six-month copies remain. Only touches a request that carries it.
+ */
+function expireRetiredCookie(request: NextRequest, response: NextResponse): NextResponse {
+  if (request.cookies.has(RETIRED_EXPERIMENT_COOKIE)) {
+    response.cookies.set(RETIRED_EXPERIMENT_COOKIE, '', { path: '/', maxAge: 0 })
+  }
   return response
 }
 

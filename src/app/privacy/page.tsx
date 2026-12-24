@@ -275,17 +275,20 @@ export default async function PrivacyPage() {
             contains nothing about you, and it is not used for tracking or advertising.
           </p>
           <p className="mt-3">
-            Elsewhere on this site there are three more, and until 23 December 2026 this
+            Elsewhere on this site there are two more, and until 23 December 2026 this
             paragraph wrongly said there were none.{' '}
             <strong className="font-semibold">koos-quiz</strong> keeps your quiz answers
             together across a refresh, for 30 days.{' '}
             <strong className="font-semibold">koos-lang</strong> remembers a language you
-            chose, for a year, and is only set if you choose one.{' '}
-            <strong className="font-semibold">koos-exp</strong> remembers which of two
-            versions of the home page you were shown, for about six months, so you see
-            the same one each time; it is described under{' '}
-            <em>Measuring how the site is used</em>. None of them is used for
-            advertising or shared with anyone, and the survey never sets the last two.
+            chose, for a year, and is only set if you choose one. Neither is used for
+            advertising or shared with anyone, and the survey never sets either.
+          </p>
+          <p className="mt-3">
+            Until 24 December 2026 there was a third,{' '}
+            <strong className="font-semibold">koos-exp</strong>, which remembered which
+            of two versions of the home page you were shown. It is no longer set. If
+            your browser still holds it, the site removes it the next time you open a
+            page here other than the survey.
           </p>
         </Block>
 
@@ -426,12 +429,13 @@ export default async function PrivacyPage() {
           </p>
           <p className="mt-3">
             We also show some visitors a different version of the home page, to
-            learn which wording helps people more. The only thing recorded is
-            which version you saw, one of two letters, kept in the{' '}
-            <strong className="font-semibold">koos-exp</strong> cookie described
-            under <em>Cookies</em>. It is set only when you open a page of the
-            site, never on the survey. The questions, the result and this notice
-            are never varied.
+            learn which wording helps people more. Nothing is stored on your
+            device for this: each time the home page opens it picks one of the
+            two, so you may see either. The only thing recorded is which version
+            you saw, one of two letters. It travels with the link into the quiz,
+            and if you take the quiz it is saved with your answers so we can tell
+            which wording led to more people finishing. The questions, the result
+            and this notice are never varied.
           </p>
         </Block>
 

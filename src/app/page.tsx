@@ -1,4 +1,4 @@
-import { cookies } from 'next/headers'
+import { connection } from 'next/server'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import SiteHeader from '@/components/site-header'
@@ -16,7 +16,7 @@ import {
   SectionTitle,
   Split,
 } from '@/components/ui/section'
-import { EXPERIMENT_COOKIE, variantFor } from '@/lib/experiments'
+import { VARIANT_PARAM, assignVariant } from '@/lib/experiments'
 import { LOCALE_CONFIG, localeAlternates, localePath } from '@/lib/i18n'
 import { getServerLocale, getServerPseudo } from '@/lib/i18n-server'
 import { getHomeDictionary } from '@/lib/locales/home'
@@ -89,12 +89,13 @@ const HERO = {
 } as const
 
 export default async function HomePage() {
-  const [jar, locale, pseudo] = await Promise.all([
-    cookies(),
-    getServerLocale(),
-    getServerPseudo(),
-  ])
-  const variant = variantFor('heroHeadline', jar.get(EXPERIMENT_COOKIE)?.value)
+  // Rendered per request, so each view draws its own variant. Nothing about
+  // the draw is stored on the device (Product Owner decision, 24 Dec 2026);
+  // the letter travels with the click, on the quiz link. See experiments.ts.
+  await connection()
+  const [locale, pseudo] = await Promise.all([getServerLocale(), getServerPseudo()])
+  const variant = assignVariant()
+  const quizHref = `${QUIZ_HREF}?${VARIANT_PARAM}=${variant}`
   const home = getHomeDictionary(locale, pseudo)
   const heroTitle =
     locale === 'en' && !pseudo
@@ -140,7 +141,7 @@ export default async function HomePage() {
               </p>
             </Prose>
             <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center">
-              <TrackedCTA href={QUIZ_HREF} variant={variant} placement="hero">
+              <TrackedCTA href={quizHref} variant={variant} placement="hero">
                 {home.heroCta}
               </TrackedCTA>
               <CTA href="#how-it-works" tone="secondary">
@@ -367,7 +368,7 @@ export default async function HomePage() {
               {home.closingBody}
             </p>
             <div className="mt-9 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
-              <TrackedCTA href={QUIZ_HREF} variant={variant} placement="footer-cta">
+              <TrackedCTA href={quizHref} variant={variant} placement="footer-cta">
                 {home.closingCta}
               </TrackedCTA>
             </div>

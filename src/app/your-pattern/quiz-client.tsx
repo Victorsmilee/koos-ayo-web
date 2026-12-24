@@ -20,6 +20,7 @@ import {
   signInCtaClicked,
   type QuizFeedbackRating,
 } from '@/lib/events'
+import { VARIANT_PARAM, variantFromParam, type VariantId } from '@/lib/experiments'
 import {
   QUIZ_DRAFT_STORAGE_KEY,
   localePath,
@@ -302,6 +303,15 @@ export default function QuizClient() {
   const [busy, setBusy] = useState(false)
   const [revealed, setRevealed] = useState(false)
   const [fromApp, setFromApp] = useState(false)
+  // The home page headline that sent this visitor, if any. State for render,
+  // a ref for the save callbacks, which are memoised and would read a stale
+  // value otherwise.
+  const [variant, setVariantState] = useState<VariantId | undefined>(undefined)
+  const variantRef = useRef<VariantId | undefined>(undefined)
+  const setVariant = (v: VariantId | undefined) => {
+    variantRef.current = v
+    setVariantState(v)
+  }
   const [feedback, setFeedback] = useState<QuizFeedbackRating | null>(null)
   const [refinement, setRefinement] = useState<RefinementAngleId>('default')
   const [safetyChoice, setSafetyChoice] = useState<SafetyCheckChoice>('unset')
@@ -395,8 +405,11 @@ export default function QuizClient() {
    * they saw before. The hint can only soften the ask, never add one.
    */
   useEffect(() => {
-    const hint = new URLSearchParams(window.location.search).get(APP_HINT_PARAM)
-    setFromApp(hint === APP_HINT_VALUE)
+    const params = new URLSearchParams(window.location.search)
+    setFromApp(params.get(APP_HINT_PARAM) === APP_HINT_VALUE)
+    // Which home page headline sent them, from the quiz link. Held in memory
+    // for this visit only, never stored on the device (24 Dec 2026).
+    setVariant(variantFromParam(params.get(VARIANT_PARAM)))
   }, [])
 
   /*
@@ -432,7 +445,7 @@ export default function QuizClient() {
         if (done) {
           setBusy(true)
           quizCompleted(length)
-          complete({ answers: next, questionIndex: length })
+          complete({ answers: next, questionIndex: length, variant: variantRef.current })
             .then((r) => {
               setPath((r.path as PathId) ?? resultPath(next))
               setClaimToken(r.claimToken ?? null)
@@ -450,7 +463,7 @@ export default function QuizClient() {
           setStep(from + 1)
           // Fire and forget: the answer is already in React, and a save that
           // fails must not stop anyone finishing.
-          void saveProgress({ answers: next, questionIndex: from + 1 }).catch(() => {})
+          void saveProgress({ answers: next, questionIndex: from + 1, variant: variantRef.current }).catch(() => {})
         }
       }
       if (reduced) go()
@@ -536,7 +549,9 @@ export default function QuizClient() {
         <button
           type="button"
           onClick={() => {
-            quizStarted('a')
+            // Until 24 Dec 2026 this reported 'a' for everyone, so the
+            // dashboard could not compare the two headlines at all.
+            quizStarted(variant ?? 'a')
             setStep(0)
           }}
           className={ctaClass('primary', 'mt-8 w-full')}
