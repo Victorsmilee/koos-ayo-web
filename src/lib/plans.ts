@@ -86,13 +86,18 @@ export const PLANS: Record<PlanId, Plan> = {
 }
 
 /**
- * The founding offer, Product Owner decision of 28 Dec 2026: the first 100
- * members to join within the first months after launch pay the founding
- * price for their first 90 days, then the plan's normal monthly price.
+ * The founding offer, Product Owner decisions of 28 Dec 2026: the first 100
+ * members to join within 6 months of launch pay the founding price for their
+ * first 90 days, then the plan's normal monthly price. The 90 days run from
+ * the day each member joins, so someone who joins in month 6 still gets all
+ * 90 of them, past the end of the window.
  *
- * Two values are not decided yet and are left empty rather than invented:
- * the launch date, and how long after it the offer stays open (the decision
- * named "2 to 6 months"). While either is empty the offer cannot be claimed.
+ * Before the 90 days end, a founding member gets two reminders. They are
+ * planned for the payment provider (Stripe) to send, with their timing set
+ * there, when billing is built.
+ *
+ * The launch date is not decided and is left empty rather than invented.
+ * While it is empty the offer cannot be claimed.
  */
 export const FOUNDING_OFFER = {
   planId: 'plus' as PlanId,
@@ -102,8 +107,8 @@ export const FOUNDING_OFFER = {
   seats: 100,
   /** [TEAM TO CONFIRM] ISO date of the paid launch. */
   launchDate: null as string | null,
-  /** [TEAM TO CONFIRM] Months after launch the offer stays open, 2 to 6. */
-  windowMonths: null as number | null,
+  /** Months after launch the offer stays open to new members. */
+  windowMonths: 6 as number | null,
 }
 
 export function planRank(id: PlanId): number {
@@ -149,7 +154,10 @@ export function foundingOfferLine(locale = 'en'): string {
     `Founding offer: ${formatPrice(FOUNDING_OFFER.priceCents, locale)} a month ` +
     `for your first ${FOUNDING_OFFER.days} days, then ` +
     `${formatPrice(after, locale)} a month. For the first ` +
-    `${FOUNDING_OFFER.seats} members after launch.`
+    `${FOUNDING_OFFER.seats} members` +
+    (FOUNDING_OFFER.windowMonths
+      ? ` who join within ${FOUNDING_OFFER.windowMonths} months of launch.`
+      : ' after launch.')
   )
 }
 

@@ -63,10 +63,27 @@ test('the founding offer: 100 seats, 90 days, then the Plus monthly price', () =
   assert.equal(foundingOfferEnds(joined).toISOString().slice(0, 10), '2027-05-30')
 })
 
-test('the founding offer stays closed until its launch date and window are decided', () => {
-  // Both are [TEAM TO CONFIRM]. Inventing them would open the offer.
-  if (FOUNDING_OFFER.launchDate === null || FOUNDING_OFFER.windowMonths === null) {
+test('the founding offer is open for 6 months after launch', () => {
+  assert.equal(FOUNDING_OFFER.windowMonths, 6)
+})
+
+test('the founding offer stays closed until the launch date is decided', () => {
+  // [TEAM TO CONFIRM]. Inventing it would open the offer.
+  if (FOUNDING_OFFER.launchDate === null) {
     assert.equal(foundingOfferOpen(new Date(), 0), false)
+  }
+})
+
+test('someone who joins in the last days of the window still gets all 90 days', () => {
+  const saved = FOUNDING_OFFER.launchDate
+  try {
+    FOUNDING_OFFER.launchDate = '2027-02-01'
+    const joined = new Date('2027-07-31T09:00:00Z')
+    assert.equal(foundingOfferOpen(joined, 50), true, 'still inside 6 months')
+    assert.equal(foundingOfferOpen(new Date('2027-08-01T00:00:00Z'), 50), false, 'window over')
+    assert.equal(foundingOfferEnds(joined).toISOString().slice(0, 10), '2027-10-29')
+  } finally {
+    FOUNDING_OFFER.launchDate = saved
   }
 })
 
