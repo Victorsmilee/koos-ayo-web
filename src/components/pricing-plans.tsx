@@ -1,0 +1,168 @@
+'use client'
+
+import { useState } from 'react'
+import { CTA } from '@/components/ui/button'
+import {
+  BILLING_PERIODS,
+  FOUNDING_OFFER,
+  PLAN_ORDER,
+  PLANS,
+  bestYearlySavingPercent,
+  formatPrice,
+  foundingOfferLine,
+  type BillingPeriod,
+  type PlanId,
+} from '@/lib/plans'
+
+/**
+ * The three plans, Free, Plus, Soul, in that order, with a Monthly/Yearly
+ * toggle (Product Owner decision, 28 Dec 2026). Every price and every
+ * "includes" line comes from `src/lib/plans.ts`, which the signed-in app
+ * copies, so the two cannot quote different numbers.
+ *
+ * The toggle is two real radio buttons, `sr-only`, behind drawn labels: the
+ * house pattern for a choice, so a keyboard and a screen reader get a real
+ * radio group rather than two buttons pretending to be one.
+ */
+
+const STATUS: Record<PlanId, string> = {
+  free: 'Pattern check available today',
+  plus: 'Planned · free to test during early access',
+  soul: 'Planned · free to test during early access',
+}
+
+const PERIOD_LABEL: Record<BillingPeriod, string> = {
+  monthly: 'Monthly',
+  yearly: 'Yearly',
+}
+
+export default function PricingPlans({
+  ctaHref,
+  ctaLabel,
+}: {
+  ctaHref: string
+  ctaLabel: string
+}) {
+  const [period, setPeriod] = useState<BillingPeriod>('monthly')
+  const saving = bestYearlySavingPercent()
+
+  return (
+    <div>
+      <div className="flex justify-center">
+        <div
+          role="radiogroup"
+          aria-label="Billing period"
+          className="inline-flex rounded-full border border-line bg-surface p-1"
+        >
+          {BILLING_PERIODS.map((p) => {
+            const checked = period === p
+            return (
+              <label
+                key={p}
+                className={[
+                  'relative inline-flex min-h-[52px] cursor-pointer items-center gap-2 whitespace-nowrap rounded-full px-5 text-sm font-semibold transition-colors',
+                  'has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent',
+                  checked ? 'bg-accent text-on-accent' : 'text-ink hover:text-accent',
+                ].join(' ')}
+              >
+                <input
+                  type="radio"
+                  name="billing-period"
+                  value={p}
+                  checked={checked}
+                  onChange={() => setPeriod(p)}
+                  className="sr-only"
+                />
+                {PERIOD_LABEL[p]}
+                {p === 'yearly' && saving > 0 ? (
+                  <span className="text-xs font-medium opacity-90">
+                    Save up to {saving}%
+                  </span>
+                ) : null}
+              </label>
+            )
+          })}
+        </div>
+      </div>
+
+      <div className="mt-8 grid gap-6 lg:grid-cols-3">
+        {PLAN_ORDER.map((id) => {
+          const plan = PLANS[id]
+          const cents = plan.priceCents[period]
+          const highlight = id === FOUNDING_OFFER.planId
+          return (
+            <div
+              key={id}
+              data-plan={id}
+              className={[
+                'flex flex-col justify-between rounded-koos-lg border p-7 shadow-koos-card sm:p-8',
+                highlight ? 'border-accent/60 bg-accent-soft' : 'border-line bg-surface',
+              ].join(' ')}
+            >
+              <div>
+                <p
+                  className={[
+                    'text-xs font-semibold uppercase tracking-eyebrow',
+                    highlight ? 'text-accent' : 'text-muted',
+                  ].join(' ')}
+                >
+                  {STATUS[id]}
+                </p>
+                <h2 className="mt-2 font-serif text-2xl font-medium text-ink">
+                  {plan.name}
+                </h2>
+                <p className="mt-4 font-serif text-3xl font-medium text-ink tabular-nums">
+                  {formatPrice(cents)}
+                  {cents > 0 ? (
+                    <span className="ml-1 font-sans text-sm font-normal text-muted">
+                      / {period === 'monthly' ? 'month' : 'year'}
+                    </span>
+                  ) : null}
+                </p>
+                <p className="mt-1 text-sm text-muted">
+                  {cents === 0
+                    ? 'No card required, no time limit'
+                    : period === 'yearly'
+                      ? `${formatPrice(Math.round(cents / 12))} a month, billed yearly`
+                      : 'Billed monthly, cancel any time'}
+                </p>
+                <p className="mt-4 text-sm leading-relaxed text-ink">
+                  {plan.summary}
+                </p>
+                {id === FOUNDING_OFFER.planId ? (
+                  <p className="mt-4 rounded-koos border border-accent/40 bg-surface px-4 py-3 text-xs leading-relaxed text-ink">
+                    {foundingOfferLine()}
+                  </p>
+                ) : null}
+                <ul className="mt-6 space-y-2.5 border-t border-line pt-5 text-sm leading-relaxed text-ink">
+                  {plan.includes.map((line) => (
+                    <li key={line} className="flex gap-2.5">
+                      <span aria-hidden="true" className="text-accent">
+                        &middot;
+                      </span>
+                      <span>{line}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div className="mt-8">
+                <CTA
+                  href={ctaHref}
+                  tone={highlight ? 'primary' : 'secondary'}
+                  className="w-full"
+                >
+                  {ctaLabel}
+                </CTA>
+              </div>
+            </div>
+          )
+        })}
+      </div>
+
+      <p className="mt-6 text-center text-xs text-muted">
+        Prices include VAT. Fair use applies to the paid plans. Nothing is
+        charged during early access.
+      </p>
+    </div>
+  )
+}

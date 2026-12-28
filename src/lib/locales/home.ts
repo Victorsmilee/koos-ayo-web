@@ -1,3 +1,4 @@
+import type { PlanId } from '@/lib/plans'
 import { DEFAULT_LOCALE, maybePseudo, type Locale } from '@/lib/i18n'
 
 /**
@@ -65,7 +66,10 @@ export interface HomeDictionary {
   pricingTitle: string
   pricingLead: string
   pricingLink: string
-  pricingTiers: readonly { name: string; price: string; note: string }[]
+  /** One line per plan; names and prices come from `src/lib/plans.ts`. */
+  pricingTierNotes: Record<PlanId, string>
+  /** Words around a price: "€7.99/mo or €59.99/yr". */
+  pricingPer: { month: string; year: string; or: string }
   trustEyebrow: string
   trustTitle: string
   trustPoints: readonly string[]
@@ -192,23 +196,12 @@ export const HOME_DICTIONARIES: Record<Locale, HomeDictionary> = {
     pricingLead:
       'Review the planned membership structure upfront before you ever create an account.',
     pricingLink: 'See full pricing preview',
-    pricingTiers: [
-      {
-        name: 'Free tier',
-        price: '€0',
-        note: 'Pattern check, core reflection tools, and private early-access testing.',
-      },
-      {
-        name: 'KooS Plus',
-        price: '€59/yr or €7.99/mo',
-        note: 'Planned full reflection suite, unlimited checks, and editable playbook.',
-      },
-      {
-        name: 'Founding Member',
-        price: '€4.99/mo',
-        note: 'Planned locked early-supporter rate once paid tiers launch.',
-      },
-    ],
+    pricingTierNotes: {
+      free: 'Pattern check, 5 AI uses a month and one Soul conversation to try.',
+      plus: 'Planned full reflection loop and an editable Relationship Playbook.',
+      soul: 'Everything in Plus, with planned Speak with Soul voice reflection.',
+    },
+    pricingPer: { month: 'mo', year: 'yr', or: 'or' },
     trustEyebrow: 'Privacy and trust by design',
     trustTitle:
       'Your relationship journey starts with you. Your reflections remain yours.',
@@ -359,23 +352,12 @@ export const HOME_DICTIONARIES: Record<Locale, HomeDictionary> = {
     pricingLead:
       'Conoce la estructura de planes prevista antes de decidir si quieres crear una cuenta.',
     pricingLink: 'Ver vista previa de precios',
-    pricingTiers: [
-      {
-        name: 'Plan gratuito',
-        price: '0 €',
-        note: 'Test de patrón, reflexión inicial y pruebas privadas de acceso anticipado.',
-      },
-      {
-        name: 'KooS Plus',
-        price: '59 €/año o 7,99 €/mes',
-        note: 'Conjunto completo previsto de reflexión y cuaderno editable.',
-      },
-      {
-        name: 'Miembro Fundador',
-        price: '4,99 €/mes',
-        note: 'Tarifa prevista para primeros apoyos cuando se lancen los planes de pago.',
-      },
-    ],
+    pricingTierNotes: {
+      free: 'Test de patrón, 5 usos de IA al mes y una conversación con Soul para probar.',
+      plus: 'Ciclo completo de reflexión previsto y un Relationship Playbook editable.',
+      soul: 'Todo lo de Plus, con la reflexión por voz Speak with Soul prevista.',
+    },
+    pricingPer: { month: 'mes', year: 'año', or: 'o' },
     trustEyebrow: 'Privacidad y confianza por diseño',
     trustTitle: 'Privado por defecto, construido en la Unión Europea',
     trustPoints: [
@@ -521,23 +503,12 @@ export const HOME_DICTIONARIES: Record<Locale, HomeDictionary> = {
     pricingLead:
       'Conhece a estrutura planeada antes de decidires criar conta.',
     pricingLink: 'Ver pré-visualização de preços',
-    pricingTiers: [
-      {
-        name: 'Plano gratuito',
-        price: '0 €',
-        note: 'Teste de padrão, ferramentas essenciais de reflexão e acesso antecipado.',
-      },
-      {
-        name: 'KooS Plus',
-        price: '59 €/ano ou 7,99 €/mês',
-        note: 'Conjunto completo planeado de reflexão e guia editável.',
-      },
-      {
-        name: 'Membro Fundador',
-        price: '4,99 €/mês',
-        note: 'Tarifa planeada para os primeiros apoiantes quando os planos pagos lançarem.',
-      },
-    ],
+    pricingTierNotes: {
+      free: 'Teste de padrão, 5 usos de IA por mês e uma conversa com Soul para experimentar.',
+      plus: 'Ciclo completo de reflexão planeado e um Relationship Playbook editável.',
+      soul: 'Tudo o que o Plus inclui, com a reflexão por voz Speak with Soul planeada.',
+    },
+    pricingPer: { month: 'mês', year: 'ano', or: 'ou' },
     trustEyebrow: 'Privacidade e confiança desde a base',
     trustTitle: 'Privado por definição, construído na União Europeia',
     trustPoints: [
@@ -683,23 +654,12 @@ export const HOME_DICTIONARIES: Record<Locale, HomeDictionary> = {
     pricingLead:
       'Tutvu kavandatud pakettidega enne, kui otsustad konto luua.',
     pricingLink: 'Vaata kogu hinnakirja eelvaadet',
-    pricingTiers: [
-      {
-        name: 'Tasuta tase',
-        price: '0 €',
-        note: 'Mustritest, põhireflektsioon ja privaatne varajane testimine.',
-      },
-      {
-        name: 'KooS Plus',
-        price: '59 €/aasta või 7,99 €/kuu',
-        note: 'Kavandatud täielik refleksioonikomplekt ja muudetav tegevusjuhend.',
-      },
-      {
-        name: 'Asutajaliige',
-        price: '4,99 €/kuu',
-        note: 'Kavandatud soodushind varajastele toetajatele tasuliste pakettide avamisel.',
-      },
-    ],
+    pricingTierNotes: {
+      free: 'Mustritest, 5 AI-kasutust kuus ja üks proovivestlus Souliga.',
+      plus: 'Kavandatud täielik refleksioonitsükkel ja muudetav Relationship Playbook.',
+      soul: 'Kõik, mis Plusis, lisaks kavandatud häälrefleksioon Speak with Soul.',
+    },
+    pricingPer: { month: 'kuu', year: 'aasta', or: 'või' },
     trustEyebrow: 'Privaatsus ja usaldus algusest peale',
     trustTitle: 'Vaikimisi privaatne, loodud Euroopa Liidus',
     trustPoints: [
@@ -845,23 +805,12 @@ export const HOME_DICTIONARIES: Record<Locale, HomeDictionary> = {
     pricingLead:
       'Esplora la struttura prevista prima di decidere se creare un account.',
     pricingLink: 'Vedi l’anteprima completa dei prezzi',
-    pricingTiers: [
-      {
-        name: 'Piano gratuito',
-        price: '0 €',
-        note: 'Test dello schema, riflessione di base e accesso anticipato privato.',
-      },
-      {
-        name: 'KooS Plus',
-        price: '59 €/anno o 7,99 €/mese',
-        note: 'Suite completa prevista di riflessione e manuale modificabile.',
-      },
-      {
-        name: 'Membro Fondatore',
-        price: '4,99 €/mese',
-        note: 'Tariffa prevista per i primi sostenitori al lancio dei piani a pagamento.',
-      },
-    ],
+    pricingTierNotes: {
+      free: 'Test dello schema, 5 usi di IA al mese e una conversazione con Soul da provare.',
+      plus: 'Ciclo completo di riflessione previsto e un Relationship Playbook modificabile.',
+      soul: 'Tutto ciò che include Plus, con la riflessione vocale Speak with Soul prevista.',
+    },
+    pricingPer: { month: 'mese', year: 'anno', or: 'o' },
     trustEyebrow: 'Privacy e fiducia fin dal design',
     trustTitle: 'Privato per impostazione predefinita, costruito nell’Unione Europea',
     trustPoints: [
@@ -1007,23 +956,12 @@ export const HOME_DICTIONARIES: Record<Locale, HomeDictionary> = {
     pricingLead:
       'Wo ètò ìdíyelé tí a ń pèsè ṣáájú kí o tó pinnu láti ṣí àkọọ́lẹ̀.',
     pricingLink: 'Wo gbogbo àwòkọ́ṣe ìdíyelé',
-    pricingTiers: [
-      {
-        name: 'Ìpele Ọ̀fẹ́',
-        price: '€0',
-        note: 'Ìdánwò ìṣesí, àwọn irinṣẹ́ ìṣàròyé àkọ́kọ́ àti ìdánwò àdáni.',
-      },
-      {
-        name: 'KooS Plus',
-        price: '€59/ọdún tàbí €7.99/oṣù',
-        note: 'Àkójọ ìṣàròyé kíkún tí a ń kọ́ àti ìwé ìlànà tí o lè ṣàtúnṣe.',
-      },
-      {
-        name: 'Ọmọ Ẹgbẹ́ Ìpilẹ̀',
-        price: '€4.99/oṣù',
-        note: 'Ìdíyelé ìdúróṣinṣin fún àwọn olùtìlẹ́yìn àkọ́kọ́ nígbà tí ìpele owó bá ṣí.',
-      },
-    ],
+    pricingTierNotes: {
+      free: 'Ìdánwò ìṣesí, ìlò AI márùn-ún lóṣù àti ìjíròrò kan pẹ̀lú Soul láti dán wò.',
+      plus: 'Àkójọ ìṣàròyé kíkún tí a ń gbèrò àti Relationship Playbook tí o lè ṣàtúnṣe.',
+      soul: 'Gbogbo ohun tó wà nínú Plus, pẹ̀lú ìṣàròyé ohùn Speak with Soul tí a ń gbèrò.',
+    },
+    pricingPer: { month: 'oṣù', year: 'ọdún', or: 'tàbí' },
     trustEyebrow: 'Àṣírí àti ìgbẹ́kẹ̀lé láti ìpìlẹ̀',
     trustTitle: 'Àdáni láti ìbẹ̀rẹ̀, tí a kọ́ ní European Union',
     trustPoints: [

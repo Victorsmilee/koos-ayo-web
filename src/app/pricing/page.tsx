@@ -4,6 +4,7 @@ import SiteHeader from '@/components/site-header'
 import SiteFooter from '@/components/site-footer'
 import JsonLd from '@/components/json-ld'
 import { CTA } from '@/components/ui/button'
+import PricingPlans from '@/components/pricing-plans'
 import {
   PageIntro,
   Prose,
@@ -23,8 +24,10 @@ import { getUiDictionary } from '@/lib/locales/ui'
  * Transparent Early-Access Pricing Preview.
  *
  * Clearly labelled free to test during early access with no payment card
- * required. Every planned capability stays in the conditional for
- * scripts/check-claims.py.
+ * required. The plans, their prices and what each includes come from
+ * `src/lib/plans.ts` through `<PricingPlans>`; nothing about a plan is
+ * written here. Every planned capability stays in the conditional for
+ * scripts/check-claims.py, which reads that file too.
  */
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -50,53 +53,6 @@ export async function generateMetadata(): Promise<Metadata> {
     },
   }
 }
-
-const TIERS = [
-  {
-    name: 'Free tier',
-    price: '0 EUR',
-    cadence: 'Always free to start',
-    status: 'Available today (pattern check)',
-    summary: 'Start privately without a payment card or partner invitation.',
-    points: [
-      'Full two-minute pattern reflection check with no account required',
-      'Primary pattern, secondary tendency, and weekly practical adjustment',
-      'Planned access to core reflection check-ins during early access',
-      'Private by default with export and deletion controls',
-    ],
-    highlight: false,
-  },
-  {
-    name: 'KooS Plus',
-    price: '59 EUR / year',
-    cadence: 'or 7.99 EUR / month (planned)',
-    status: 'Free to test during early access',
-    summary:
-      'Planned full reflection loop designed for recurring everyday moments.',
-    points: [
-      'Planned Reaction Interrupt and Before You Send tone previews',
-      'Planned Challenge Me and Two Truths perspective tools',
-      'Planned Outcome Feedback and editable Relationship Playbook',
-      'Planned Speak with Soul voice reflection companion',
-    ],
-    highlight: true,
-  },
-  {
-    name: 'Founding Member',
-    price: '4.99 EUR / month',
-    cadence: 'Planned early-supporter rate',
-    status: 'Opening after early access',
-    summary:
-      'A lower locked-in rate planned for early testers who help shape the product.',
-    points: [
-      'Includes everything planned for KooS Plus once paid plans launch',
-      'Priority invitations to test planned reflection workflows first',
-      'Cancel, export, or erase your account whenever you choose',
-      'No payment details collected during early access',
-    ],
-    highlight: false,
-  },
-] as const
 
 export default async function PricingPage() {
   const locale = await getServerLocale()
@@ -124,59 +80,10 @@ export default async function PricingPage() {
               {pages.common.languageNoteEnglishOriginal}
             </p>
           )}
-          <div className="grid gap-6 lg:grid-cols-3">
-            {TIERS.map((tier) => (
-              <div
-                key={tier.name}
-                className={[
-                  'flex flex-col justify-between rounded-koos-lg border p-7 shadow-koos-card sm:p-8',
-                  tier.highlight
-                    ? 'border-accent/60 bg-accent-soft'
-                    : 'border-line bg-surface',
-                ].join(' ')}
-              >
-                <div>
-                  <p
-                    className={[
-                      'text-xs font-semibold uppercase tracking-eyebrow',
-                      tier.highlight ? 'text-accent' : 'text-muted',
-                    ].join(' ')}
-                  >
-                    {tier.status}
-                  </p>
-                  <h2 className="mt-2 font-serif text-2xl font-medium text-ink">
-                    {tier.name}
-                  </h2>
-                  <p className="mt-4 font-serif text-3xl font-medium text-ink tabular-nums">
-                    {tier.price}
-                  </p>
-                  <p className="mt-1 text-sm text-muted">{tier.cadence}</p>
-                  <p className="mt-4 text-sm leading-relaxed text-ink">
-                    {tier.summary}
-                  </p>
-                  <ul className="mt-6 space-y-2.5 border-t border-line pt-5 text-sm leading-relaxed text-ink">
-                    {tier.points.map((point) => (
-                      <li key={point} className="flex gap-2.5">
-                        <span aria-hidden="true" className="text-accent">
-                          &middot;
-                        </span>
-                        <span>{point}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-                <div className="mt-8">
-                  <CTA
-                    href={localePath(locale, QUIZ_HREF)}
-                    tone={tier.highlight ? 'primary' : 'secondary'}
-                    className="w-full"
-                  >
-                    {pages.common.takePatternCheck}
-                  </CTA>
-                </div>
-              </div>
-            ))}
-          </div>
+          <PricingPlans
+            ctaHref={localePath(locale, QUIZ_HREF)}
+            ctaLabel={pages.common.takePatternCheck}
+          />
 
           {/* Future Certified Therapist Directory */}
           <div className="mt-8 rounded-koos-lg border border-line bg-raised p-7 shadow-koos-card sm:p-9">

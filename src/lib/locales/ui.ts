@@ -223,7 +223,7 @@ export const UI_DICTIONARIES: Record<Locale, UiDictionary> = {
       pricing: {
         title: 'Early-access pricing preview',
         description:
-          'Free to test during early access with no payment card required. Preview the planned Free tier, KooS Plus, Founding Member rate, and future Certified Therapist Directory.',
+          'Free to test during early access with no payment card required. Preview the planned KooS Free, KooS Plus and KooS Soul plans, monthly or yearly, and the founding offer.',
       },
       therapists: {
         title: 'Certified Therapist Directory',

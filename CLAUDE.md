@@ -226,8 +226,9 @@ export stale.
 
 It is the pair and not this repository alone because several files are
 deliberately duplicated between here and the private repository `koos-ayo`,
-each copy naming the other: `src/lib/operator.ts`, the brand tokens,
-`scripts/contrast.py`, the three shared components and `docs/engineering-standards.md`.
+each copy naming the other: `src/lib/operator.ts`, `src/lib/plans.ts`, the
+brand tokens, `scripts/contrast.py`, the three shared components and
+`docs/engineering-standards.md`.
 A duplicated file with two writers is the one shape a single serialised branch
 cannot fix, because a branch is per repository. The private repository's
 `CLAUDE.md` carries the same rule and the cross-repository merge order it
@@ -329,6 +330,11 @@ approval first.** Derive it instead, from the one place it is defined:
   entities. A regulator compares the published notice against the ROPA.
 - Selection limits and option lists are already derived from the instrument in
   `validation.ts`. Keep it that way.
+- Plans, prices and the founding offer come from `src/lib/plans.ts`, in the
+  order Free, Plus, Soul. The pricing page and the home page both read it, and
+  the app's Plan & Billing reads its copy in the private repository. A price
+  typed anywhere else is a second price list (Product Owner decision,
+  28 Dec 2026).
 
 `tests/instrument.test.ts` fails the build on a hardcoded question id, table or
 schema. This was a real bug, not a style preference: `q35` was spelled out in

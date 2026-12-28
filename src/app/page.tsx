@@ -29,6 +29,7 @@ import {
   SAFETY_HREF,
 } from '@/lib/nav'
 import { homePageSchema } from '@/lib/schema'
+import { PLAN_ORDER, PLANS, formatPrice } from '@/lib/plans'
 
 /**
  * The KooS home page.
@@ -278,22 +279,28 @@ export default async function HomePage() {
             </div>
 
             <div className="mt-8 grid gap-4 border-t border-line pt-6 sm:grid-cols-3">
-              {home.pricingTiers.map((tier) => (
-                <div
-                  key={tier.name}
-                  className="rounded-koos border border-line bg-raised p-4"
-                >
-                  <p className="text-xs font-semibold uppercase tracking-eyebrow text-accent">
-                    {tier.name}
-                  </p>
-                  <p className="mt-1.5 font-serif text-xl font-medium text-ink">
-                    {tier.price}
-                  </p>
-                  <p className="mt-1 text-xs leading-relaxed text-muted">
-                    {tier.note}
-                  </p>
-                </div>
-              ))}
+              {PLAN_ORDER.map((id) => {
+                const { monthly, yearly } = PLANS[id].priceCents
+                const per = home.pricingPer
+                return (
+                  <div
+                    key={id}
+                    className="rounded-koos border border-line bg-raised p-4"
+                  >
+                    <p className="text-xs font-semibold uppercase tracking-eyebrow text-accent">
+                      {PLANS[id].name}
+                    </p>
+                    <p className="mt-1.5 font-serif text-xl font-medium text-ink">
+                      {monthly === 0
+                        ? formatPrice(0, locale)
+                        : `${formatPrice(monthly, locale)}/${per.month} ${per.or} ${formatPrice(yearly, locale)}/${per.year}`}
+                    </p>
+                    <p className="mt-1 text-xs leading-relaxed text-muted">
+                      {home.pricingTierNotes[id]}
+                    </p>
+                  </div>
+                )
+              })}
             </div>
           </div>
         </Section>
