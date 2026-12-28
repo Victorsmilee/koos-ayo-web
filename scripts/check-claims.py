@@ -28,6 +28,11 @@ ROOT = Path(__file__).resolve().parent.parent
 # Only user-facing copy. Tests and docs discuss the features by name.
 SEARCH = [ROOT / "src" / "app", ROOT / "src" / "components"]
 
+# Single files of user-facing copy that live outside those folders. The price
+# list holds every plan's "includes" lines, which the pricing page renders
+# word for word (added 28 Dec 2026).
+EXTRA_FILES = [ROOT / "src" / "lib" / "plans.ts"]
+
 # The six product experiences, exactly as Brief v2 spells them.
 FEATURES = [
     "Reaction Interrupt",
@@ -146,42 +151,42 @@ def main() -> int:
     problems: list[str] = []
     checked = 0
 
-    for root in SEARCH:
-        for path in sorted(root.rglob("*.tsx")):
-            code = strip_comments(path.read_text(encoding="utf-8"))
-            checked += 1
-            rel = path.relative_to(ROOT)
+    paths = [p for root in SEARCH for p in sorted(root.rglob("*.tsx"))]
+    for path in paths + EXTRA_FILES:
+        code = strip_comments(path.read_text(encoding="utf-8"))
+        checked += 1
+        rel = path.relative_to(ROOT)
 
-            for sentence in sentences(code):
-                for pattern, why in FORBIDDEN:
-                    for m in re.finditer(pattern, sentence, re.I):
-                        if not negated_near(sentence, m.start()):
-                            problems.append(f"{rel}: {why}\n      {sentence[:110]}")
-                            break
+        for sentence in sentences(code):
+            for pattern, why in FORBIDDEN:
+                for m in re.finditer(pattern, sentence, re.I):
+                    if not negated_near(sentence, m.start()):
+                        problems.append(f"{rel}: {why}\n      {sentence[:110]}")
+                        break
 
-                for m in re.finditer(SUBJECT_CLAIM, sentence):
-                    if negated_near(sentence, m.start()) or re.search(
-                        HEDGES, m.group(0), re.I
-                    ):
-                        continue
-                    problems.append(
-                        f"{rel}: KooS is the subject of a present-tense capability"
-                        f"\n      {m.group(0)}"
-                    )
-                    break
-
-                if not any(f in sentence for f in FEATURES):
+            for m in re.finditer(SUBJECT_CLAIM, sentence):
+                if negated_near(sentence, m.start()) or re.search(
+                    HEDGES, m.group(0), re.I
+                ):
                     continue
-                if re.search(HEDGES, sentence, re.I):
+                problems.append(
+                    f"{rel}: KooS is the subject of a present-tense capability"
+                    f"\n      {m.group(0)}"
+                )
+                break
+
+            if not any(f in sentence for f in FEATURES):
+                continue
+            if re.search(HEDGES, sentence, re.I):
+                continue
+            for m in re.finditer(CLAIMS, sentence, re.I):
+                if negated_near(sentence, m.start()):
                     continue
-                for m in re.finditer(CLAIMS, sentence, re.I):
-                    if negated_near(sentence, m.start()):
-                        continue
-                    problems.append(
-                        f"{rel}: present-tense capability claim for an unbuilt feature"
-                        f"\n      {sentence[:110]}"
-                    )
-                    break
+                problems.append(
+                    f"{rel}: present-tense capability claim for an unbuilt feature"
+                    f"\n      {sentence[:110]}"
+                )
+                break
 
     if problems:
         print(f"check-claims: {len(problems)} problem(s) in {checked} files\n")

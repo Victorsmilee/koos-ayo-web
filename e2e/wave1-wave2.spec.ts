@@ -88,7 +88,7 @@ test('safety, pricing, and therapists pages work and validate interest forms', a
     page.getByRole('heading', { name: 'Free to test during early access, no card required' }),
   ).toBeVisible()
   await expect(page.getByRole('heading', { name: 'KooS Plus' })).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'Founding Member' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'KooS Soul' })).toBeVisible()
 
   await page.goto('/therapists')
   await page.getByLabel('Country or city').fill('Estonia')

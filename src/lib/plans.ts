@@ -1,0 +1,184 @@
+/**
+ * KooS plans and prices: the one place they are written down.
+ *
+ * Product Owner decision, 28 Dec 2026: three plans, shown in this order on
+ * every surface, Free, then Plus, then Soul. Each paid plan is sold monthly
+ * or yearly, chosen with a toggle. Prices are euros, VAT included, because
+ * the buyers are consumers and an EU consumer price must include VAT.
+ *
+ * This is the CANONICAL copy. `apps/app/src/lib/plans.ts` in the private
+ * repository `koos-ayo` is a deliberate copy for the signed-in app, the same
+ * arrangement as `operator.ts`: two deployed apps, one price list. Change
+ * both in the same pass, or the website and the app quote two prices.
+ *
+ * What a plan includes is written as nouns, never as "KooS does X": the
+ * website may not claim in the present tense what is not live, and
+ * `scripts/check-claims.py` reads this file for that reason.
+ */
+
+export type PlanId = 'free' | 'plus' | 'soul'
+export type BillingPeriod = 'monthly' | 'yearly'
+
+export const PLAN_ORDER: readonly PlanId[] = ['free', 'plus', 'soul']
+export const BILLING_PERIODS: readonly BillingPeriod[] = ['monthly', 'yearly']
+export const PLAN_CURRENCY = 'EUR'
+
+export interface Plan {
+  id: PlanId
+  name: string
+  /** Price in euro cents, VAT included. Free is 0 in both periods. */
+  priceCents: Record<BillingPeriod, number>
+  summary: string
+  includes: readonly string[]
+  /** AI uses a month; null means fair use rather than a count. */
+  aiUsesPerMonth: number | null
+  /** Soul conversations to try, for a plan without Soul's voice. */
+  soulTrialConversations: number
+  soulVoice: boolean
+}
+
+export const PLANS: Record<PlanId, Plan> = {
+  free: {
+    id: 'free',
+    name: 'KooS Free',
+    priceCents: { monthly: 0, yearly: 0 },
+    summary: 'Something real every month, with no card and no deadline.',
+    includes: [
+      'The pattern check, always free',
+      '5 AI uses a month: a Reaction Interrupt, a Before You Send or an assistant conversation',
+      'One Soul conversation to try',
+      'Journal, check-ins and safety resources',
+      'Export or delete your data at any time',
+    ],
+    aiUsesPerMonth: 5,
+    soulTrialConversations: 1,
+    soulVoice: false,
+  },
+  plus: {
+    id: 'plus',
+    name: 'KooS Plus',
+    priceCents: { monthly: 799, yearly: 5999 },
+    summary: 'The full reflection loop for the moments that keep coming back.',
+    includes: [
+      'Everything in Free, with fair use in place of 5 AI uses a month',
+      'Reaction Interrupt, Before You Send, Challenge Me and Two Truths',
+      'Outcome Feedback and an editable Relationship Playbook',
+      'One Soul conversation to try',
+    ],
+    aiUsesPerMonth: null,
+    soulTrialConversations: 1,
+    soulVoice: false,
+  },
+  soul: {
+    id: 'soul',
+    name: 'KooS Soul',
+    priceCents: { monthly: 1299, yearly: 9999 },
+    summary: 'Everything in Plus, with Soul to talk to out loud.',
+    includes: [
+      'Everything in Plus',
+      'Speak with Soul: voice reflection with a calm spoken reply',
+      'A choice of three voices for Soul',
+    ],
+    aiUsesPerMonth: null,
+    soulTrialConversations: 0,
+    soulVoice: true,
+  },
+}
+
+/**
+ * The founding offer, Product Owner decisions of 28 Dec 2026: the first 100
+ * members to join within 6 months of launch pay the founding price for their
+ * first 90 days, then the plan's normal monthly price. The 90 days run from
+ * the day each member joins, so someone who joins in month 6 still gets all
+ * 90 of them, past the end of the window.
+ *
+ * Before the 90 days end, a founding member gets two reminders. They are
+ * planned for the payment provider (Stripe) to send, with their timing set
+ * there, when billing is built.
+ *
+ * The launch date is not decided and is left empty rather than invented.
+ * While it is empty the offer cannot be claimed.
+ */
+export const FOUNDING_OFFER = {
+  planId: 'plus' as PlanId,
+  period: 'monthly' as BillingPeriod,
+  priceCents: 499,
+  days: 90,
+  seats: 100,
+  /** [TEAM TO CONFIRM] ISO date of the paid launch. */
+  launchDate: null as string | null,
+  /** Months after launch the offer stays open to new members. */
+  windowMonths: 6 as number | null,
+}
+
+export function planRank(id: PlanId): number {
+  return PLAN_ORDER.indexOf(id)
+}
+
+/** Whether moving from one plan to another is an upgrade or a downgrade. */
+export function planChange(
+  from: PlanId,
+  to: PlanId,
+): 'upgrade' | 'downgrade' | 'same' {
+  const d = planRank(to) - planRank(from)
+  return d > 0 ? 'upgrade' : d < 0 ? 'downgrade' : 'same'
+}
+
+/** What a year costs against twelve months, as a whole percentage. */
+export function yearlySavingPercent(id: PlanId): number {
+  const { monthly, yearly } = PLANS[id].priceCents
+  if (monthly === 0) return 0
+  return Math.round((1 - yearly / (monthly * 12)) * 100)
+}
+
+/** The largest yearly saving across the paid plans, for the toggle. */
+export function bestYearlySavingPercent(): number {
+  return Math.max(...PLAN_ORDER.map(yearlySavingPercent))
+}
+
+/** A price in the reader's number format: "€7.99", "7,99 €", "€0". */
+export function formatPrice(cents: number, locale = 'en'): string {
+  const whole = cents % 100 === 0
+  return new Intl.NumberFormat(locale, {
+    style: 'currency',
+    currency: PLAN_CURRENCY,
+    minimumFractionDigits: whole ? 0 : 2,
+    maximumFractionDigits: whole ? 0 : 2,
+  }).format(cents / 100)
+}
+
+/** The founding offer in one sentence, with every number from above. */
+export function foundingOfferLine(locale = 'en'): string {
+  const after = PLANS[FOUNDING_OFFER.planId].priceCents[FOUNDING_OFFER.period]
+  return (
+    `Founding offer: ${formatPrice(FOUNDING_OFFER.priceCents, locale)} a month ` +
+    `for your first ${FOUNDING_OFFER.days} days, then ` +
+    `${formatPrice(after, locale)} a month. For the first ` +
+    `${FOUNDING_OFFER.seats} members` +
+    (FOUNDING_OFFER.windowMonths
+      ? ` who join within ${FOUNDING_OFFER.windowMonths} months of launch.`
+      : ' after launch.')
+  )
+}
+
+/**
+ * Whether the founding offer can be claimed now. Closed until the launch
+ * date and window are decided, then open until the window ends or the
+ * seats are gone, whichever comes first.
+ */
+export function foundingOfferOpen(now: Date, seatsTaken: number): boolean {
+  const { launchDate, windowMonths, seats } = FOUNDING_OFFER
+  if (!launchDate || windowMonths === null) return false
+  const start = new Date(launchDate)
+  if (Number.isNaN(start.getTime()) || now < start) return false
+  const end = new Date(start)
+  end.setUTCMonth(end.getUTCMonth() + windowMonths)
+  return now < end && seatsTaken < seats
+}
+
+/** The last day of a founding member's 90 days, from the day they joined. */
+export function foundingOfferEnds(joined: Date): Date {
+  const end = new Date(joined)
+  end.setUTCDate(end.getUTCDate() + FOUNDING_OFFER.days)
+  return end
+}
