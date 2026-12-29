@@ -5,6 +5,8 @@ import { CTA } from '@/components/ui/button'
 import {
   BILLING_PERIODS,
   FOUNDING_OFFER,
+  MOST_POPULAR_PLAN,
+  foundingPriceCents,
   PLAN_ORDER,
   PLANS,
   bestYearlySavingPercent,
@@ -89,16 +91,28 @@ export default function PricingPlans({
         {PLAN_ORDER.map((id) => {
           const plan = PLANS[id]
           const cents = plan.priceCents[period]
-          const highlight = id === FOUNDING_OFFER.planId
+          // The badge and the highlight follow MOST_POPULAR_PLAN; the founding
+          // price shows on every plan that has one, monthly only.
+          const highlight = id === MOST_POPULAR_PLAN
+          const founding =
+            period === FOUNDING_OFFER.period ? foundingPriceCents(id) : null
           return (
             <div
               key={id}
               data-plan={id}
               className={[
-                'flex flex-col justify-between rounded-koos-lg border p-7 shadow-koos-card sm:p-8',
+                'relative flex flex-col justify-between rounded-koos-lg border p-7 shadow-koos-card sm:p-8',
                 highlight ? 'border-accent/60 bg-accent-soft' : 'border-line bg-surface',
               ].join(' ')}
             >
+              {highlight ? (
+                <span
+                  data-testid="most-popular"
+                  className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-accent px-3 py-1 text-xs font-semibold text-on-accent"
+                >
+                  Most popular
+                </span>
+              ) : null}
               <div>
                 <p
                   className={[
@@ -111,8 +125,21 @@ export default function PricingPlans({
                 <h2 className="mt-2 font-serif text-2xl font-medium text-ink">
                   {plan.name}
                 </h2>
-                <p className="mt-4 font-serif text-3xl font-medium text-ink tabular-nums">
-                  {formatPrice(cents)}
+                <p
+                  className="mt-4 flex flex-wrap items-baseline gap-x-2 font-serif text-3xl font-medium text-ink tabular-nums"
+                  data-testid="plan-price"
+                >
+                  {founding !== null ? (
+                    <>
+                      <span>{formatPrice(founding)}</span>
+                      <s className="font-sans text-lg font-normal text-muted">
+                        <span className="sr-only">normally </span>
+                        {formatPrice(cents)}
+                      </s>
+                    </>
+                  ) : (
+                    formatPrice(cents)
+                  )}
                   {cents > 0 ? (
                     <span className="ml-1 font-sans text-sm font-normal text-muted">
                       / {period === 'monthly' ? 'month' : 'year'}
@@ -129,9 +156,12 @@ export default function PricingPlans({
                 <p className="mt-4 text-sm leading-relaxed text-ink">
                   {plan.summary}
                 </p>
-                {id === FOUNDING_OFFER.planId ? (
-                  <p className="mt-4 rounded-koos border border-accent/40 bg-surface px-4 py-3 text-xs leading-relaxed text-ink">
-                    {foundingOfferLine()}
+                {foundingPriceCents(id) !== null ? (
+                  <p
+                    data-testid="founding-line"
+                    className="mt-4 rounded-koos border border-accent/40 bg-surface px-4 py-3 text-xs leading-relaxed text-ink"
+                  >
+                    {foundingOfferLine(id)}
                   </p>
                 ) : null}
                 <ul className="mt-6 space-y-2.5 border-t border-line pt-5 text-sm leading-relaxed text-ink">

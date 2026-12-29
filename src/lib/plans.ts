@@ -130,30 +130,48 @@ export const PLANS: Record<PlanId, Plan> = {
 }
 
 /**
- * The founding offer, Product Owner decisions of 28 Dec 2026: the first 100
- * members to join within 6 months of launch pay the founding price for their
- * first 90 days, then the plan's normal monthly price. The 90 days run from
- * the day each member joins, so someone who joins in month 6 still gets all
- * 90 of them, past the end of the window.
+ * The founding offer, Product Owner decisions of 28 and 29 Dec 2026: the
+ * first 100 members to join within 6 months of launch pay the founding price
+ * of the plan they choose for their first 90 days, then that plan's normal
+ * monthly price. The 90 days run from the day each member joins, so someone
+ * who joins in month 6 still gets all 90 of them, past the end of the window.
  *
- * Before the 90 days end, a founding member gets two reminders. They are
- * planned for the payment provider (Stripe) to send, with their timing set
- * there, when billing is built.
+ * From 29 Dec 2026 it covers Soul as well as Plus: Plus €4.99 instead of
+ * €7.99, Soul €8.99 instead of €12.99. The 100 seats are ONE pool shared by
+ * both plans, not 100 each. Monthly billing only.
+ *
+ * Before the 90 days end, a founding member gets two reminders, sent through
+ * the payment provider (Stripe) and the app's own founding email.
  *
  * The launch date is not decided and is left empty rather than invented.
- * While it is empty the offer cannot be claimed.
+ * While it is empty the offer cannot be claimed. The app reads the launch
+ * date from `FOUNDING_LAUNCH_DATE` so that it can move without a code change.
  */
 export const FOUNDING_OFFER = {
-  planId: 'plus' as PlanId,
   period: 'monthly' as BillingPeriod,
-  priceCents: 499,
+  /** The founding price a month, per plan that has one. */
+  priceCents: { plus: 499, soul: 899 } as Partial<Record<PlanId, number>>,
   days: 90,
+  /** One pool across every plan with a founding price. */
   seats: 100,
   /** [TEAM TO CONFIRM] ISO date of the paid launch. */
   launchDate: null as string | null,
   /** Months after launch the offer stays open to new members. */
   windowMonths: 6 as number | null,
 }
+
+/** The plans that have a founding price, in plan order. */
+export function foundingPlans(): PlanId[] {
+  return PLAN_ORDER.filter((id) => FOUNDING_OFFER.priceCents[id] !== undefined)
+}
+
+/** A plan's founding price a month, or null if it has none. */
+export function foundingPriceCents(id: PlanId): number | null {
+  return FOUNDING_OFFER.priceCents[id] ?? null
+}
+
+/** The plan that carries the "Most popular" badge. Product Owner, 29 Dec 2026. */
+export const MOST_POPULAR_PLAN: PlanId = 'soul'
 
 export function planRank(id: PlanId): number {
   return PLAN_ORDER.indexOf(id)
@@ -191,11 +209,13 @@ export function formatPrice(cents: number, locale = 'en'): string {
   }).format(cents / 100)
 }
 
-/** The founding offer in one sentence, with every number from above. */
-export function foundingOfferLine(locale = 'en'): string {
-  const after = PLANS[FOUNDING_OFFER.planId].priceCents[FOUNDING_OFFER.period]
+/** A plan's founding offer in one sentence, with every number from above. */
+export function foundingOfferLine(id: PlanId = 'plus', locale = 'en'): string {
+  const founding = foundingPriceCents(id)
+  if (founding === null) return ''
+  const after = PLANS[id].priceCents[FOUNDING_OFFER.period]
   return (
-    `Founding offer: ${formatPrice(FOUNDING_OFFER.priceCents, locale)} a month ` +
+    `Founding offer: ${formatPrice(founding, locale)} a month ` +
     `for your first ${FOUNDING_OFFER.days} days, then ` +
     `${formatPrice(after, locale)} a month. For the first ` +
     `${FOUNDING_OFFER.seats} members` +

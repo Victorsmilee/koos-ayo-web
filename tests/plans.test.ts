@@ -4,6 +4,9 @@ import {
   AI_FEATURES,
   ALLOWANCES,
   FOUNDING_OFFER,
+  MOST_POPULAR_PLAN,
+  foundingPlans,
+  foundingPriceCents,
   PLAN_ORDER,
   PLANS,
   allowanceLine,
@@ -80,11 +83,24 @@ test('moving up the list is an upgrade, down is a downgrade', () => {
   assert.equal(planChange('plus', 'plus'), 'same')
 })
 
-test('the founding offer: 100 seats, 90 days, then the Plus monthly price', () => {
+test('the founding offer: Plus and Soul, one pool of 100 seats, 90 days, then the monthly price', () => {
+  // Product Owner, 29 Dec 2026: Plus 4.99 instead of 7.99, Soul 8.99
+  // instead of 12.99, the 100 seats shared, Soul carries "Most popular".
   assert.equal(FOUNDING_OFFER.seats, 100)
   assert.equal(FOUNDING_OFFER.days, 90)
-  assert.equal(FOUNDING_OFFER.priceCents, 499)
+  assert.equal(FOUNDING_OFFER.period, 'monthly')
+  assert.deepEqual(foundingPlans(), ['plus', 'soul'])
+  assert.equal(foundingPriceCents('plus'), 499)
+  assert.equal(foundingPriceCents('soul'), 899)
+  assert.equal(foundingPriceCents('free'), null)
+  assert.equal(MOST_POPULAR_PLAN, 'soul')
+  for (const id of foundingPlans()) {
+    assert.ok(foundingPriceCents(id)! < PLANS[id].priceCents.monthly, `${id} founding is a discount`)
+  }
   assert.match(foundingOfferLine(), /€4\.99 a month for your first 90 days, then €7\.99 a month/)
+  assert.match(foundingOfferLine('plus'), /€4\.99 a month for your first 90 days, then €7\.99 a month/)
+  assert.match(foundingOfferLine('soul'), /€8\.99 a month for your first 90 days, then €12\.99 a month/)
+  assert.equal(foundingOfferLine('free'), '')
   const joined = new Date('2027-03-01T00:00:00Z')
   assert.equal(foundingOfferEnds(joined).toISOString().slice(0, 10), '2027-05-30')
 })
