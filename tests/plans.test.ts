@@ -1,9 +1,12 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
+  AI_FEATURES,
+  ALLOWANCES,
   FOUNDING_OFFER,
   PLAN_ORDER,
   PLANS,
+  allowanceLine,
   foundingOfferEnds,
   foundingOfferLine,
   foundingOfferOpen,
@@ -46,6 +49,29 @@ test('Free and Plus both get a Soul conversation to try; only Soul has the voice
   assert.equal(PLANS.free.soulTrialConversations, 1)
   assert.equal(PLANS.plus.soulTrialConversations, 1)
   assert.deepEqual(PLAN_ORDER.filter((id) => PLANS[id].soulVoice), ['soul'])
+})
+
+test('the monthly AI allowances, Product Owner decision of 29 Dec 2026', () => {
+  assert.deepEqual(ALLOWANCES.free, { reaction_interrupt: 2, before_you_send: 2, assistant: 5, soul: 10 })
+  assert.deepEqual(ALLOWANCES.plus, { reaction_interrupt: 10, before_you_send: 20, assistant: 100, soul: 10 })
+  assert.deepEqual(ALLOWANCES.soul, { reaction_interrupt: 15, before_you_send: 25, assistant: 100, soul: 120 })
+})
+
+test('a higher plan never includes less of anything than a lower one', () => {
+  for (let i = 1; i < PLAN_ORDER.length; i++) {
+    for (const f of AI_FEATURES) {
+      assert.ok(ALLOWANCES[PLAN_ORDER[i]][f] >= ALLOWANCES[PLAN_ORDER[i - 1]][f], `${PLAN_ORDER[i]} ${f}`)
+    }
+  }
+})
+
+test('what each plan says it includes is the allowance it carries', () => {
+  for (const id of PLAN_ORDER) {
+    assert.equal(PLANS[id].allowances, ALLOWANCES[id])
+    assert.ok(PLANS[id].includes.includes(allowanceLine(id)), id)
+  }
+  assert.equal(allowanceLine('free'), '2 Reaction Interrupts, 2 Before You Sends and 5 assistant messages a month')
+  assert.ok(!PLAN_ORDER.some((id) => PLANS[id].includes.some((l) => /fair use/i.test(l))), 'a plan still says fair use')
 })
 
 test('moving up the list is an upgrade, down is a downgrade', () => {

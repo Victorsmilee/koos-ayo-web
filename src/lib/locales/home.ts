@@ -197,7 +197,7 @@ export const HOME_DICTIONARIES: Record<Locale, HomeDictionary> = {
       'Review the planned membership structure upfront before you ever create an account.',
     pricingLink: 'See full pricing preview',
     pricingTierNotes: {
-      free: 'Pattern check, 5 AI uses a month and one Soul conversation to try.',
+      free: 'Pattern check, a few AI uses each month and one Soul conversation to try.',
       plus: 'Planned full reflection loop and an editable Relationship Playbook.',
       soul: 'Everything in Plus, with planned Speak with Soul voice reflection.',
     },
@@ -353,7 +353,7 @@ export const HOME_DICTIONARIES: Record<Locale, HomeDictionary> = {
       'Conoce la estructura de planes prevista antes de decidir si quieres crear una cuenta.',
     pricingLink: 'Ver vista previa de precios',
     pricingTierNotes: {
-      free: 'Test de patrón, 5 usos de IA al mes y una conversación con Soul para probar.',
+      free: 'Test de patrón, algunos usos de IA al mes y una conversación con Soul para probar.',
       plus: 'Ciclo completo de reflexión previsto y un Relationship Playbook editable.',
       soul: 'Todo lo de Plus, con la reflexión por voz Speak with Soul prevista.',
     },
@@ -504,7 +504,7 @@ export const HOME_DICTIONARIES: Record<Locale, HomeDictionary> = {
       'Conhece a estrutura planeada antes de decidires criar conta.',
     pricingLink: 'Ver pré-visualização de preços',
     pricingTierNotes: {
-      free: 'Teste de padrão, 5 usos de IA por mês e uma conversa com Soul para experimentar.',
+      free: 'Teste de padrão, alguns usos de IA por mês e uma conversa com Soul para experimentar.',
       plus: 'Ciclo completo de reflexão planeado e um Relationship Playbook editável.',
       soul: 'Tudo o que o Plus inclui, com a reflexão por voz Speak with Soul planeada.',
     },
@@ -655,7 +655,7 @@ export const HOME_DICTIONARIES: Record<Locale, HomeDictionary> = {
       'Tutvu kavandatud pakettidega enne, kui otsustad konto luua.',
     pricingLink: 'Vaata kogu hinnakirja eelvaadet',
     pricingTierNotes: {
-      free: 'Mustritest, 5 AI-kasutust kuus ja üks proovivestlus Souliga.',
+      free: 'Mustritest, mõned AI-kasutused kuus ja üks proovivestlus Souliga.',
       plus: 'Kavandatud täielik refleksioonitsükkel ja muudetav Relationship Playbook.',
       soul: 'Kõik, mis Plusis, lisaks kavandatud häälrefleksioon Speak with Soul.',
     },
@@ -806,7 +806,7 @@ export const HOME_DICTIONARIES: Record<Locale, HomeDictionary> = {
       'Esplora la struttura prevista prima di decidere se creare un account.',
     pricingLink: 'Vedi l’anteprima completa dei prezzi',
     pricingTierNotes: {
-      free: 'Test dello schema, 5 usi di IA al mese e una conversazione con Soul da provare.',
+      free: 'Test dello schema, alcuni usi di IA al mese e una conversazione con Soul da provare.',
       plus: 'Ciclo completo di riflessione previsto e un Relationship Playbook modificabile.',
       soul: 'Tutto ciò che include Plus, con la riflessione vocale Speak with Soul prevista.',
     },
@@ -957,7 +957,7 @@ export const HOME_DICTIONARIES: Record<Locale, HomeDictionary> = {
       'Wo ètò ìdíyelé tí a ń pèsè ṣáájú kí o tó pinnu láti ṣí àkọọ́lẹ̀.',
     pricingLink: 'Wo gbogbo àwòkọ́ṣe ìdíyelé',
     pricingTierNotes: {
-      free: 'Ìdánwò ìṣesí, ìlò AI márùn-ún lóṣù àti ìjíròrò kan pẹ̀lú Soul láti dán wò.',
+      free: 'Ìdánwò ìṣesí, ìlò AI díẹ̀ lóṣù àti ìjíròrò kan pẹ̀lú Soul láti dán wò.',
       plus: 'Àkójọ ìṣàròyé kíkún tí a ń gbèrò àti Relationship Playbook tí o lè ṣàtúnṣe.',
       soul: 'Gbogbo ohun tó wà nínú Plus, pẹ̀lú ìṣàròyé ohùn Speak with Soul tí a ń gbèrò.',
     },
