@@ -1,5 +1,12 @@
 import { expect, test } from '@playwright/test'
-import { PLAN_ORDER, PLANS, formatPrice } from '../src/lib/plans'
+import {
+  MOST_POPULAR_PLAN,
+  PLAN_ORDER,
+  PLANS,
+  formatPrice,
+  foundingPlans,
+  foundingPriceCents,
+} from '../src/lib/plans'
 
 /**
  * The pricing page, Product Owner decision of 28 Dec 2026: Free, Plus, Soul
@@ -31,14 +38,29 @@ test('the toggle switches every paid plan between monthly and yearly', async ({ 
   }
 })
 
-test('the founding offer sits on the Plus card with its 90 days and its price after', async ({
+test('Plus and Soul show the founding price with the normal price struck out, and Soul is most popular', async ({
   page,
 }) => {
+  // Product Owner, 29 Dec 2026: Plus 4.99 instead of 7.99, Soul 8.99 instead
+  // of 12.99, the founding line under both, "Most popular" on Soul only.
   await page.goto('/pricing')
-  const plus = page.locator('[data-plan="plus"]')
-  await expect(plus).toContainText('Founding offer')
-  await expect(plus).toContainText('first 90 days')
-  await expect(plus).toContainText(`then ${formatPrice(PLANS.plus.priceCents.monthly)} a month`)
+  for (const id of foundingPlans()) {
+    const card = page.locator(`[data-plan="${id}"]`)
+    const price = card.getByTestId('plan-price')
+    await expect(price).toContainText(formatPrice(foundingPriceCents(id)!))
+    await expect(price.locator('s')).toHaveText(`normally ${formatPrice(PLANS[id].priceCents.monthly)}`)
+    await expect(card.getByTestId('founding-line')).toContainText('first 90 days')
+    await expect(card.getByTestId('founding-line')).toContainText(
+      `then ${formatPrice(PLANS[id].priceCents.monthly)} a month`,
+    )
+  }
+  await expect(page.getByTestId('most-popular')).toHaveCount(1)
+  await expect(page.locator(`[data-plan="${MOST_POPULAR_PLAN}"]`).getByTestId('most-popular')).toHaveText('Most popular')
+  await expect(page.locator('[data-plan="free"] s')).toHaveCount(0)
+
+  // The founding price is monthly only: the yearly view strikes nothing out.
+  await page.getByRole('radiogroup', { name: 'Billing period' }).getByText('Yearly').click()
+  await expect(page.locator('[data-plan] s')).toHaveCount(0)
 })
 
 test('the home page quotes the same prices as the price list', async ({ page }) => {
