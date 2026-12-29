@@ -160,8 +160,8 @@ export default function PricingPlans({
       </div>
 
       <p className="mt-6 text-center text-xs text-muted">
-        Prices include VAT. Fair use applies to the paid plans. Nothing is
-        charged during early access.
+        Prices include VAT. Each plan includes a monthly AI allowance, listed
+        on its card. Nothing is charged during early access.
       </p>
     </div>
   )

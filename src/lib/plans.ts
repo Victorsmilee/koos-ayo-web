@@ -23,6 +23,47 @@ export const PLAN_ORDER: readonly PlanId[] = ['free', 'plus', 'soul']
 export const BILLING_PERIODS: readonly BillingPeriod[] = ['monthly', 'yearly']
 export const PLAN_CURRENCY = 'EUR'
 
+/**
+ * THE MONTHLY AI ALLOWANCES. Product Owner decision, 29 Dec 2026.
+ *
+ * Every AI feature is a paid model call, so every plan carries a count of
+ * each, reset on the first of each calendar month (UTC). The numbers are set
+ * so that a member who uses everything to the cap still costs less in AI than
+ * the plan brings in after VAT and card fees, yearly plans included. "Fair
+ * use" with no number could not promise that.
+ *
+ * Soul on Free and Plus is the one conversation to try, counted in replies so
+ * a conversation cannot run without end. The app enforces these on the
+ * server (`apps/app/src/lib/usage/`); the website only states them.
+ */
+export type AiFeature = 'reaction_interrupt' | 'before_you_send' | 'assistant' | 'soul'
+export const AI_FEATURES: readonly AiFeature[] = [
+  'reaction_interrupt',
+  'before_you_send',
+  'assistant',
+  'soul',
+]
+
+export const ALLOWANCES: Record<PlanId, Record<AiFeature, number>> = {
+  free: { reaction_interrupt: 2, before_you_send: 2, assistant: 5, soul: 10 },
+  plus: { reaction_interrupt: 10, before_you_send: 20, assistant: 100, soul: 10 },
+  soul: { reaction_interrupt: 15, before_you_send: 25, assistant: 100, soul: 120 },
+}
+
+function plural(n: number, one: string, many: string): string {
+  return `${n} ${n === 1 ? one : many}`
+}
+
+/** "2 Reaction Interrupts, 2 Before You Sends and 5 assistant messages a month". */
+export function allowanceLine(id: PlanId): string {
+  const a = ALLOWANCES[id]
+  return (
+    `${plural(a.reaction_interrupt, 'Reaction Interrupt', 'Reaction Interrupts')}, ` +
+    `${plural(a.before_you_send, 'Before You Send', 'Before You Sends')} and ` +
+    `${plural(a.assistant, 'assistant message', 'assistant messages')} a month`
+  )
+}
+
 export interface Plan {
   id: PlanId
   name: string
@@ -30,8 +71,8 @@ export interface Plan {
   priceCents: Record<BillingPeriod, number>
   summary: string
   includes: readonly string[]
-  /** AI uses a month; null means fair use rather than a count. */
-  aiUsesPerMonth: number | null
+  /** What the plan includes of each AI feature in a calendar month. */
+  allowances: Record<AiFeature, number>
   /** Soul conversations to try, for a plan without Soul's voice. */
   soulTrialConversations: number
   soulVoice: boolean
@@ -45,12 +86,12 @@ export const PLANS: Record<PlanId, Plan> = {
     summary: 'Something real every month, with no card and no deadline.',
     includes: [
       'The pattern check, always free',
-      '5 AI uses a month: a Reaction Interrupt, a Before You Send or an assistant conversation',
-      'One Soul conversation to try',
+      allowanceLine('free'),
+      `One Soul conversation to try, up to ${ALLOWANCES.free.soul} replies`,
       'Journal, check-ins and safety resources',
       'Export or delete your data at any time',
     ],
-    aiUsesPerMonth: 5,
+    allowances: ALLOWANCES.free,
     soulTrialConversations: 1,
     soulVoice: false,
   },
@@ -60,12 +101,13 @@ export const PLANS: Record<PlanId, Plan> = {
     priceCents: { monthly: 799, yearly: 5999 },
     summary: 'The full reflection loop for the moments that keep coming back.',
     includes: [
-      'Everything in Free, with fair use in place of 5 AI uses a month',
+      'Everything in Free, with more of it every month',
       'Reaction Interrupt, Before You Send, Challenge Me and Two Truths',
+      allowanceLine('plus'),
       'Outcome Feedback and an editable Relationship Playbook',
-      'One Soul conversation to try',
+      `One Soul conversation to try, up to ${ALLOWANCES.plus.soul} replies`,
     ],
-    aiUsesPerMonth: null,
+    allowances: ALLOWANCES.plus,
     soulTrialConversations: 1,
     soulVoice: false,
   },
@@ -75,11 +117,13 @@ export const PLANS: Record<PlanId, Plan> = {
     priceCents: { monthly: 1299, yearly: 9999 },
     summary: 'Everything in Plus, with Soul to talk to out loud.',
     includes: [
-      'Everything in Plus',
+      'Everything in Plus, with more of it every month',
+      allowanceLine('soul'),
       'Speak with Soul: voice reflection with a calm spoken reply',
+      `${ALLOWANCES.soul.soul} Soul replies a month`,
       'A choice of three voices for Soul',
     ],
-    aiUsesPerMonth: null,
+    allowances: ALLOWANCES.soul,
     soulTrialConversations: 0,
     soulVoice: true,
   },
