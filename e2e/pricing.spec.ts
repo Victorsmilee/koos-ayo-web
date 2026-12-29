@@ -70,3 +70,36 @@ test('the home page quotes the same prices as the price list', async ({ page }) 
   }
   await expect(page.getByText(formatPrice(PLANS.plus.priceCents.yearly), { exact: false }).first()).toBeVisible()
 })
+
+test('each card sends its own plan and period to the pattern check', async ({ page }) => {
+  // Product Owner request, 29 Dec 2026: the plan someone clicks is held all
+  // the way to sign-up. Every card used to send the same bare link.
+  await page.goto('/pricing')
+  for (const period of ['monthly', 'yearly'] as const) {
+    if (period === 'yearly') await page.getByRole('radiogroup', { name: 'Billing period' }).getByText('Yearly').click()
+    for (const id of PLAN_ORDER) {
+      const href = await page.locator(`[data-plan="${id}"] a`).last().getAttribute('href')
+      expect(href, `${id} ${period}`).toMatch(new RegExp(`/your-pattern\\?plan=${id}&period=${period}$`))
+    }
+  }
+})
+
+test('clicking Soul lands on the pattern check holding Soul', async ({ page }) => {
+  await page.goto('/pricing')
+  await page.locator('[data-plan="soul"] a').last().click()
+  await expect(page).toHaveURL(/\/your-pattern\?plan=soul&period=monthly$/)
+  await expect(page.getByRole('button', { name: 'I agree, start' })).toBeVisible()
+})
+
+test('every included line has a visible check mark', async ({ page }) => {
+  // The middle dot was too faint to read as a bullet (29 Dec 2026).
+  await page.goto('/pricing')
+  for (const id of PLAN_ORDER) {
+    const card = page.locator(`[data-plan="${id}"]`)
+    const marks = card.getByTestId('included-mark')
+    await expect(marks).toHaveCount(PLANS[id].includes.length)
+    const box = await marks.first().boundingBox()
+    expect(box && box.width >= 16 && box.height >= 16, 'the mark is large enough to see').toBe(true)
+  }
+})
+

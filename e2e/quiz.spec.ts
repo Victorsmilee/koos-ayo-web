@@ -546,3 +546,29 @@ test('guided interactive reflection adapts to Q12 style and accuracy refinement 
     page.getByText(/Viewed through that lens, the core strain/i),
   ).toBeVisible()
 })
+
+/** The sign-up link on the result, decoded. */
+async function signUpLink(page: import('@playwright/test').Page) {
+  for (let i = 0; i < TOTAL_QUESTIONS; i++) await answer(page, i)
+  await openWhatHelps(page)
+  const href = await page.getByRole('link', { name: /Save my pattern/i }).first().getAttribute('href')
+  return new URL(href ?? '')
+}
+
+test('a plan picked on /pricing is carried to sign-up and opens Plan & Billing', async ({ page }) => {
+  // Product Owner request, 29 Dec 2026. `next` is the page the app opens
+  // after sign-in; every sign-in route already keeps it.
+  await start(page, '?plan=soul&period=yearly')
+  const link = await signUpLink(page)
+  expect(link.origin + link.pathname).toBe('https://app.koos-ayo.com/signin')
+  expect(link.searchParams.get('next')).toBe('/account?section=billing&plan=soul&period=yearly')
+})
+
+test('Free, a made-up plan and no plan all sign up exactly as before', async ({ page }) => {
+  for (const query of ['?plan=free', '?plan=gold&period=yearly', '']) {
+    await start(page, query)
+    const link = await signUpLink(page)
+    expect(link.searchParams.get('next'), query || 'no plan').toBeNull()
+  }
+})
+

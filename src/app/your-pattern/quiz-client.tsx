@@ -41,6 +41,7 @@ import {
   APP_SIGNIN,
   SAFETY_HREF,
 } from '@/lib/nav'
+import { appNextForPlan, readPlanLink, type PlanLink } from '@/lib/plan-link'
 import {
   PATHS,
   isSolo,
@@ -103,6 +104,8 @@ type QuizLanguageDraft = {
   feedback: QuizFeedbackRating | null
   refinement: RefinementAngleId
   focusBoundaries: boolean
+  /** The plan card that sent them here, so a language switch keeps it. */
+  planLink?: PlanLink | null
   savedAt: number
 }
 
@@ -303,6 +306,8 @@ export default function QuizClient() {
   const [busy, setBusy] = useState(false)
   const [revealed, setRevealed] = useState(false)
   const [fromApp, setFromApp] = useState(false)
+  // The plan card on /pricing that sent them here, if any. See lib/plan-link.
+  const [planLink, setPlanLink] = useState<PlanLink | null>(null)
   // The home page headline that sent this visitor, if any. State for render,
   // a ref for the save callbacks, which are memoised and would read a stale
   // value otherwise.
@@ -353,6 +358,7 @@ export default function QuizClient() {
       if (typeof parsed.focusBoundaries === 'boolean') {
         setFocusBoundaries(parsed.focusBoundaries)
       }
+      if (parsed.planLink) setPlanLink(readPlanLink(`plan=${parsed.planLink.plan}&period=${parsed.planLink.period}`))
       if (
         parsed.step === 'consent' ||
         parsed.step === 'result' ||
@@ -375,13 +381,14 @@ export default function QuizClient() {
         feedback,
         refinement,
         focusBoundaries,
+        planLink,
         savedAt: Date.now(),
       }
       window.sessionStorage.setItem(QUIZ_DRAFT_STORAGE_KEY, JSON.stringify(draft))
     } catch {
       // ignore storage errors
     }
-  }, [step, answers, path, claimToken, feedback, refinement, focusBoundaries])
+  }, [step, answers, path, claimToken, feedback, refinement, focusBoundaries, planLink])
 
   // Move focus to the new question. Without this a screen reader stays where
   // the old option was and never announces that the question changed.
@@ -410,6 +417,10 @@ export default function QuizClient() {
     // Which home page headline sent them, from the quiz link. Held in memory
     // for this visit only, never stored on the device (24 Dec 2026).
     setVariant(variantFromParam(params.get(VARIANT_PARAM)))
+    // The plan card that sent them, if any. Only replaces a restored one when
+    // the link itself names a plan.
+    const fromCard = readPlanLink(params)
+    if (fromCard) setPlanLink(fromCard)
   }, [])
 
   /*
@@ -596,7 +607,10 @@ export default function QuizClient() {
     const tokenSignInHref = claimToken
       ? `${APP_SIGNIN}?quiz=${encodeURIComponent(claimToken)}`
       : APP_SIGNIN
-    const signInHref = `${tokenSignInHref}${tokenSignInHref.includes('?') ? '&' : '?'}lang=${encodeURIComponent(locale)}`
+    const planNext = appNextForPlan(planLink)
+    const signInHref = `${tokenSignInHref}${tokenSignInHref.includes('?') ? '&' : '?'}lang=${encodeURIComponent(locale)}${
+      planNext ? `&next=${encodeURIComponent(planNext)}` : ''
+    }`
 
     const englishPrimaryCta = fromApp
       ? 'Connect this to your account'

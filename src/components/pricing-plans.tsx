@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { CTA } from '@/components/ui/button'
+import { hrefWithPlan } from '@/lib/plan-link'
 import {
   BILLING_PERIODS,
   FOUNDING_OFFER,
@@ -167,9 +168,7 @@ export default function PricingPlans({
                 <ul className="mt-6 space-y-2.5 border-t border-line pt-5 text-sm leading-relaxed text-ink">
                   {plan.includes.map((line) => (
                     <li key={line} className="flex gap-2.5">
-                      <span aria-hidden="true" className="text-accent">
-                        &middot;
-                      </span>
+                      <IncludedMark />
                       <span>{line}</span>
                     </li>
                   ))}
@@ -177,7 +176,7 @@ export default function PricingPlans({
               </div>
               <div className="mt-8">
                 <CTA
-                  href={ctaHref}
+                  href={hrefWithPlan(ctaHref, { plan: id, period })}
                   tone={highlight ? 'primary' : 'secondary'}
                   className="w-full"
                 >
@@ -194,5 +193,26 @@ export default function PricingPlans({
         on its card. Nothing is charged during early access.
       </p>
     </div>
+  )
+}
+
+/**
+ * A check in a filled accent circle, in place of the middle dot the list
+ * had. Product Owner request, 29 Dec 2026: the dot was too faint to read as
+ * a bullet at all. The circle is `accent` behind an `on-accent` tick, the
+ * pair the brand already uses for filled controls, so it holds its contrast
+ * in dark mode too. The same mark is in the app's Plan & Billing.
+ */
+function IncludedMark() {
+  return (
+    <span
+      aria-hidden="true"
+      data-testid="included-mark"
+      className="mt-0.5 flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full bg-accent text-on-accent"
+    >
+      <svg viewBox="0 0 12 12" width="10" height="10" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M2.5 6.2 5 8.5 9.5 3.5" />
+      </svg>
+    </span>
   )
 }
