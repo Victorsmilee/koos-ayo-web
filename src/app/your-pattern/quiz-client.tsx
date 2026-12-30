@@ -38,9 +38,13 @@ import {
   APP_HINT_VALUE,
   APP_LOGIN_CTA,
   APP_LOGIN_PROMPT,
+  APP_MODE_CREATE,
+  APP_MODE_LOGIN,
+  APP_MODE_PARAM,
   APP_SIGNIN,
   SAFETY_HREF,
 } from '@/lib/nav'
+import { appNextForPlan, readPlanLink, type PlanLink } from '@/lib/plan-link'
 import {
   PATHS,
   isSolo,
@@ -103,6 +107,8 @@ type QuizLanguageDraft = {
   feedback: QuizFeedbackRating | null
   refinement: RefinementAngleId
   focusBoundaries: boolean
+  /** The plan card that sent them here, so a language switch keeps it. */
+  planLink?: PlanLink | null
   savedAt: number
 }
 
@@ -303,6 +309,8 @@ export default function QuizClient() {
   const [busy, setBusy] = useState(false)
   const [revealed, setRevealed] = useState(false)
   const [fromApp, setFromApp] = useState(false)
+  // The plan card on /pricing that sent them here, if any. See lib/plan-link.
+  const [planLink, setPlanLink] = useState<PlanLink | null>(null)
   // The home page headline that sent this visitor, if any. State for render,
   // a ref for the save callbacks, which are memoised and would read a stale
   // value otherwise.
@@ -353,6 +361,7 @@ export default function QuizClient() {
       if (typeof parsed.focusBoundaries === 'boolean') {
         setFocusBoundaries(parsed.focusBoundaries)
       }
+      if (parsed.planLink) setPlanLink(readPlanLink(`plan=${parsed.planLink.plan}&period=${parsed.planLink.period}`))
       if (
         parsed.step === 'consent' ||
         parsed.step === 'result' ||
@@ -375,13 +384,14 @@ export default function QuizClient() {
         feedback,
         refinement,
         focusBoundaries,
+        planLink,
         savedAt: Date.now(),
       }
       window.sessionStorage.setItem(QUIZ_DRAFT_STORAGE_KEY, JSON.stringify(draft))
     } catch {
       // ignore storage errors
     }
-  }, [step, answers, path, claimToken, feedback, refinement, focusBoundaries])
+  }, [step, answers, path, claimToken, feedback, refinement, focusBoundaries, planLink])
 
   // Move focus to the new question. Without this a screen reader stays where
   // the old option was and never announces that the question changed.
@@ -410,6 +420,10 @@ export default function QuizClient() {
     // Which home page headline sent them, from the quiz link. Held in memory
     // for this visit only, never stored on the device (24 Dec 2026).
     setVariant(variantFromParam(params.get(VARIANT_PARAM)))
+    // The plan card that sent them, if any. Only replaces a restored one when
+    // the link itself names a plan.
+    const fromCard = readPlanLink(params)
+    if (fromCard) setPlanLink(fromCard)
   }, [])
 
   /*
@@ -596,7 +610,19 @@ export default function QuizClient() {
     const tokenSignInHref = claimToken
       ? `${APP_SIGNIN}?quiz=${encodeURIComponent(claimToken)}`
       : APP_SIGNIN
-    const signInHref = `${tokenSignInHref}${tokenSignInHref.includes('?') ? '&' : '?'}lang=${encodeURIComponent(locale)}`
+    const planNext = appNextForPlan(planLink)
+    const signInHref = `${tokenSignInHref}${tokenSignInHref.includes('?') ? '&' : '?'}lang=${encodeURIComponent(locale)}${
+      planNext ? `&next=${encodeURIComponent(planNext)}` : ''
+    }`
+    // Which door the app opens on. Someone finishing the quiz is new unless
+    // the app sent them here (Product Owner, 30 Dec 2026).
+    const createHref = `${signInHref}&${APP_MODE_PARAM}=${APP_MODE_CREATE}`
+    const loginHref = `${signInHref}&${APP_MODE_PARAM}=${APP_MODE_LOGIN}`
+    const [bodyBefore, bodyAfter] = (() => {
+      const body = quizDict.ui.savePatternBody
+      const at = body.indexOf(quizDict.ui.savePatternBodyLink)
+      return at < 0 ? [body, null] : [body.slice(0, at), body.slice(at + quizDict.ui.savePatternBodyLink.length)]
+    })()
 
     const englishPrimaryCta = fromApp
       ? 'Connect this to your account'
@@ -999,7 +1025,7 @@ export default function QuizClient() {
         {safetyTier === 'safety_first' ? (
           <div className="mt-6 text-center">
             <a
-              href={signInHref}
+              href={createHref}
               onClick={() => signInCtaClicked('result')}
               className="text-xs font-medium text-muted underline underline-offset-4 hover:text-accent"
             >
@@ -1026,9 +1052,23 @@ export default function QuizClient() {
               {quizDict.ui.savePatternHeadline}
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-muted">
-              {fromApp
-                ? quizDict.ui.savePatternReassurance
-                : quizDict.ui.savePatternBody}
+              {fromApp ? (
+                quizDict.ui.savePatternReassurance
+              ) : bodyAfter === null ? (
+                bodyBefore
+              ) : (
+                <>
+                  {bodyBefore}
+                  <a
+                    href={createHref}
+                    onClick={() => signInCtaClicked('result')}
+                    className="font-semibold text-accent underline underline-offset-4"
+                  >
+                    {quizDict.ui.savePatternBodyLink}
+                  </a>
+                  {bodyAfter}
+                </>
+              )}
             </p>
 
             {/* Tier 1 honest disclosure on non-English locales before sign-up */}
@@ -1037,7 +1077,7 @@ export default function QuizClient() {
             </div>
 
             <a
-              href={signInHref}
+              href={fromApp ? loginHref : createHref}
               onClick={() => signInCtaClicked('result')}
               className={ctaClass('primary', 'mt-5 w-full')}
             >
@@ -1050,7 +1090,7 @@ export default function QuizClient() {
                 <p className="text-sm text-muted">
                   {locale === 'en' ? APP_LOGIN_PROMPT : uiDict.nav.logIn}{' '}
                   <a
-                    href={signInHref}
+                    href={loginHref}
                     onClick={() => signInCtaClicked('result')}
                     className="font-semibold text-accent underline underline-offset-4"
                   >

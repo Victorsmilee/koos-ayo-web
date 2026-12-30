@@ -219,6 +219,16 @@ export const APP_SIGNIN = 'https://app.koos-ayo.com/signin'
 export const APP_HINT_PARAM = 'from'
 export const APP_HINT_VALUE = 'app'
 
+/**
+ * Which door the app's sign-in card opens on (Product Owner, 30 Dec 2026):
+ * someone new must meet "Create your account" first, because that is where
+ * the terms are accepted and a plan is tied to them. The app reads these in
+ * `apps/app/src/lib/signin-mode.ts` in the private repository.
+ */
+export const APP_MODE_PARAM = 'mode'
+export const APP_MODE_CREATE = 'create'
+export const APP_MODE_LOGIN = 'login'
+
 /** The app's sign-in route, for someone who already has an account. */
 export const APP_LOGIN_PROMPT = 'Already have an account?'
 export const APP_LOGIN_CTA = 'Log in'

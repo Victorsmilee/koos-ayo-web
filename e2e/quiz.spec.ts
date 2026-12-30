@@ -388,6 +388,17 @@ test('without the hint, the result offers Save my pattern and a way back in', as
   await expect(page.getByText(/Already have an account\?/i)).toBeVisible()
   await expect(page.getByRole('link', { name: /^Log in$/i })).toBeVisible()
 
+  // Product Owner, 30 Dec 2026: "Create an account" in the sentence is a
+  // link, and every door on the card names which side of the app's card it
+  // opens on, so someone new meets "Create your account", not "Welcome back".
+  const inSentence = page.getByRole('link', { name: 'Create an account', exact: true })
+  await expect(inSentence).toBeVisible()
+  expect(new URL((await inSentence.getAttribute('href'))!).searchParams.get('mode')).toBe('create')
+  const save = page.getByRole('link', { name: /Save my pattern/i })
+  expect(new URL((await save.getAttribute('href'))!).searchParams.get('mode')).toBe('create')
+  const logIn = page.getByRole('link', { name: /^Log in$/i })
+  expect(new URL((await logIn.getAttribute('href'))!).searchParams.get('mode')).toBe('login')
+
   // Dismissing the handoff keeps the full pattern reflection accessible.
   await page.getByRole('button', { name: 'Not right now' }).click()
   await expect(page.getByRole('button', { name: 'Show save options' })).toBeVisible()
@@ -434,6 +445,8 @@ test('both links carry the claim token, so neither path loses the answers', asyn
     .getByRole('link', { name: /Connect this to your account/i })
     .getAttribute('href')
   expect(href).toContain('app.koos-ayo.com/signin')
+  // Someone the app sent here has an account: the card opens on Log in.
+  expect(new URL(href!).searchParams.get('mode')).toBe('login')
 })
 
 test('high-distress answers trigger wellbeing check and safety override suppresses message softening', async ({
@@ -546,3 +559,29 @@ test('guided interactive reflection adapts to Q12 style and accuracy refinement 
     page.getByText(/Viewed through that lens, the core strain/i),
   ).toBeVisible()
 })
+
+/** The sign-up link on the result, decoded. */
+async function signUpLink(page: import('@playwright/test').Page) {
+  for (let i = 0; i < TOTAL_QUESTIONS; i++) await answer(page, i)
+  await openWhatHelps(page)
+  const href = await page.getByRole('link', { name: /Save my pattern/i }).first().getAttribute('href')
+  return new URL(href ?? '')
+}
+
+test('a plan picked on /pricing is carried to sign-up and opens Plan & Billing', async ({ page }) => {
+  // Product Owner request, 29 Dec 2026. `next` is the page the app opens
+  // after sign-in; every sign-in route already keeps it.
+  await start(page, '?plan=soul&period=yearly')
+  const link = await signUpLink(page)
+  expect(link.origin + link.pathname).toBe('https://app.koos-ayo.com/signin')
+  expect(link.searchParams.get('next')).toBe('/account?section=billing&plan=soul&period=yearly')
+})
+
+test('Free, a made-up plan and no plan all sign up exactly as before', async ({ page }) => {
+  for (const query of ['?plan=free', '?plan=gold&period=yearly', '']) {
+    await start(page, query)
+    const link = await signUpLink(page)
+    expect(link.searchParams.get('next'), query || 'no plan').toBeNull()
+  }
+})
+

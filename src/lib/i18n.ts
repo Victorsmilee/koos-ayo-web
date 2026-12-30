@@ -1,4 +1,4 @@
-import { APP_SIGNIN } from '@/lib/nav'
+import { APP_MODE_CREATE, APP_MODE_LOGIN, APP_MODE_PARAM, APP_SIGNIN } from '@/lib/nav'
 import { siteHref } from '@/lib/site'
 
 /**
@@ -210,9 +210,10 @@ export function localePath(locale: Locale, href: string): string {
  */
 export function appSignInHref(
   locale: Locale,
-  options?: { quizToken?: string | null },
+  options?: { quizToken?: string | null; mode?: typeof APP_MODE_CREATE | typeof APP_MODE_LOGIN },
 ): string {
   const url = new URL(APP_SIGNIN)
+  if (options?.mode) url.searchParams.set(APP_MODE_PARAM, options.mode)
   if (options?.quizToken) {
     url.searchParams.set('quiz', options.quizToken)
   }

@@ -19,7 +19,46 @@ whether the instrument moved. So far it never has.
 
 ---
 
+## 30 Dec 2026
+
+### "Create an account" on the pattern result is a link, and opens the app on sign-up
+
+Product Owner request. On the result of the pattern check, the sentence
+"Create an account only if you want to keep this starting point" named the
+step but was plain text, and every button sent people to the app's sign-in
+card, which opened on "Welcome back". Someone new had to find the way to
+create an account at the bottom of that card.
+
+- **The words "Create an account" in that sentence are now a link**, in all
+  six languages. The sentence itself is unchanged: the link is found inside
+  each translation, and a test fails if a translation stops containing it.
+- **Every link names which side of the app's card to open.** "Save my
+  pattern in KooS", the new link and the safety-first "later" link open on
+  "Create your account"; "Log in" opens on "Welcome back"; someone the app
+  sent here, who already has an account, goes to "Log in". The product pages'
+  "Sign up or log in" opens on sign-up, with Log in one tap away at the top
+  of the app's card. `APP_MODE_*` in `nav.ts`.
+
+The instrument did not move. The app half is in `koos-ayo`, which reads the
+same `mode` values.
+
 ## 29 Dec 2026
+
+### The plan card you click is the plan waiting after sign-up
+
+Product Owner request, 29 Dec 2026. Every plan card on /pricing used to send
+the same link to the pattern check, so which plan someone picked was lost
+at the first click. Each card now sends its own plan and the monthly or
+yearly choice. The pattern check holds it, through a language switch too,
+and hands it to sign-up as the page to open afterwards: Plan & Billing in
+the app, where the person confirms it with one button. Nothing is chosen or
+charged for them. Free changes nothing, because every account starts there.
+
+The middle dots in each card's list were too faint to read as bullets.
+They are now a check in a filled purple circle, the same as in the app.
+
+The instrument did not move. The pattern check's questions, options and
+result copy are unchanged; only the sign-up link carries one more value.
 
 ### Founding prices on the Plus and Soul cards, and Soul marked most popular
 

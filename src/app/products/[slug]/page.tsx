@@ -75,7 +75,8 @@ export default async function ProductDetailPage({
   const localized = pages.productsHub.products[product.slug]
   const labels = pages.productsHub.detailLabels
   const related = getRelatedProducts(product)
-  const signInHref = appSignInHref(locale)
+  // Someone on a product page is most likely new; Log in is at the top of the card.
+  const signInHref = appSignInHref(locale, { mode: 'create' })
 
   return (
     <>
