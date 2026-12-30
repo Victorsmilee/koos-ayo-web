@@ -33,11 +33,10 @@ slightly wider line at the same size, which the 640px prose cap absorbs.
 **16px is the floor for anything tappable.** A 36-question survey on a phone
 lives or dies on the option labels; nothing smaller than 16px gets a tap target.
 
-## Why there is no serif
-The first pass paired Lora with Inter. It read calm and editorial, and soft.
-Against a sharper reference the diagnosis was that the serif was the single
-biggest reason the pages lacked bite. Bold sans at negative tracking does the
-work instead, and it halves what the browser has to load.
+## Why Lora went and Fraunces stayed
+The first pass paired Lora with Inter. It read calm and editorial, and soft, and
+Lora was dropped. Fraunces is the one serif left, for headings and question text
+only. Everything a person taps or reads at length is Montserrat.
 
 ## Eyebrows do real work
 The uppercase kicker above each heading is not decoration. It gives every section

@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { therapistInterestSubmitted } from '@/lib/events'
+import { therapistEmailOpened } from '@/lib/events'
 import { CONTACT_EMAIL } from '@/lib/nav'
 import { ctaClass } from '@/components/ui/button'
 
@@ -11,7 +11,7 @@ import { ctaClass } from '@/components/ui/button'
  * 1. People looking for vetted licensed relationship therapists in their region.
  * 2. Certified relationship therapists interested in applying.
  *
- * Submits only an anonymous role count event (never names, emails, or text)
+ * Counts only that the email was opened, by role (never names, emails, or text)
  * and builds a prefilled mailto handoff to hello@koos-ayo.com so personal
  * inquiries never pass through a third-party form broker.
  */
@@ -38,7 +38,6 @@ function SeekerForm() {
       return
     }
     setError('')
-    therapistInterestSubmitted('seeker')
     setSubmitted(true)
   }
 
@@ -67,14 +66,18 @@ function SeekerForm() {
           className="mt-6 rounded-koos border border-accent/40 bg-accent-soft p-5"
         >
           <p className="text-sm font-semibold text-ink">
-            Interest noted. One quick step to send it directly to our team:
+            Not sent yet. Open the email and press send.
           </p>
           <p className="mt-2 text-sm leading-relaxed text-muted">
             To keep personal inquiries off third-party form processors, your
             note is prepared as a direct email to {CONTACT_EMAIL}.
           </p>
           <div className="mt-4 flex flex-wrap items-center gap-3">
-            <a href={mailtoHref} className={ctaClass('primary')}>
+            <a
+              href={mailtoHref}
+              onClick={() => therapistEmailOpened('seeker')}
+              className={ctaClass('primary')}
+            >
               Send request via email
             </a>
             <button
@@ -191,7 +194,6 @@ function TherapistForm() {
       return
     }
     setError('')
-    therapistInterestSubmitted('therapist')
     setSubmitted(true)
   }
 
@@ -221,14 +223,18 @@ function TherapistForm() {
           className="mt-6 rounded-koos border border-accent/40 bg-accent-soft p-5"
         >
           <p className="text-sm font-semibold text-ink">
-            Application note ready to send directly to {CONTACT_EMAIL}.
+            Not sent yet. Open the email to {CONTACT_EMAIL} and press send.
           </p>
           <p className="mt-2 text-sm leading-relaxed text-muted">
             We review practitioner inquiries directly and verify licensing
             credentials before any directory listing goes live.
           </p>
           <div className="mt-4 flex flex-wrap items-center gap-3">
-            <a href={mailtoHref} className={ctaClass('primary')}>
+            <a
+              href={mailtoHref}
+              onClick={() => therapistEmailOpened('therapist')}
+              className={ctaClass('primary')}
+            >
               Send application via email
             </a>
             <button

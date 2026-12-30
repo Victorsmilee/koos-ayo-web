@@ -1,0 +1,44 @@
+# Tells us when either site stops answering.
+#
+# GitHub emails the person who last edited the schedule when a scheduled run
+# fails, so a red run is the alert. It is a floor, not a monitoring service:
+# scheduled runs can start late, and GitHub switches a schedule off after 60
+# days without a commit to the repository.
+#
+# It reads public pages only, sends no secret and stores nothing.
+
+name: Are the sites up
+
+on:
+  schedule:
+    - cron: '7,22,37,52 * * * *' # every 15 minutes, off the hour
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ask each page for a 200 and the words it should carry
+        run: |
+          set -uo pipefail
+          failed=0
+          check() {
+            url="$1"; words="$2"
+            # Three tries: one dropped connection is not an outage.
+            if ! body=$(curl -fsSL --max-time 20 --retry 2 --retry-delay 10 --retry-all-errors "$url"); then
+              echo "::error::$url did not answer."
+              failed=1
+            elif ! grep -qi -- "$words" <<<"$body"; then
+              echo "::error::$url answered without the word '$words'."
+              failed=1
+            else
+              echo "$url: ok"
+            fi
+          }
+          check https://koos-ayo.com/ KooS
+          check https://koos-ayo.com/your-pattern KooS
+          check https://app.koos-ayo.com/signin KooS
+          exit "$failed"

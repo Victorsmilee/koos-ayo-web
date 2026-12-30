@@ -12,6 +12,7 @@ import {
   live,
   type HeaderNavEntry,
 } from '@/lib/nav'
+import AccountLinks from './account-links'
 import LanguageSelector from './language-selector'
 import { useLocale } from './locale-provider'
 import { ButtonArrow } from './ui/button'
@@ -240,6 +241,18 @@ export default function SiteHeader({
           : 'border-line/50 bg-bg/80 py-3.5',
       ].join(' ')}
     >
+      {/* A quiet line of its own above the bar on a desktop. The bar was
+          already too full at 1024px: in Portuguese the language picker
+          covered the "More" menu, so the picker sits up here too. */}
+      <div className="mx-auto hidden max-w-content items-center justify-end gap-5 px-10 pb-1.5 lg:flex">
+        <LanguageSelector variant="desktop" />
+        <AccountLinks
+          from="header"
+          className="flex items-center gap-5"
+          linkClassName="inline-flex min-h-[28px] items-center text-sm font-medium text-ink no-underline hover:text-accent hover:underline hover:underline-offset-4"
+          createClassName="inline-flex min-h-[28px] items-center text-sm font-semibold text-accent no-underline hover:underline hover:underline-offset-4"
+        />
+      </div>
       <div className="mx-auto flex max-w-content items-center justify-between gap-4 px-4 sm:px-6 lg:gap-5 lg:px-10">
         {/* Zone 1: Brand wordmark (always >= 120px per brand minimum) */}
         <Link
@@ -410,7 +423,7 @@ export default function SiteHeader({
               left a small phone with no navigation at all (FE-5, 23 Dec
               2026). The menu sheet carries the same picker, so nothing is
               lost; the theme toggle stays because the sheet has none. */}
-          <div className="hidden sm:block">
+          <div className="hidden sm:block lg:hidden">
             <LanguageSelector variant="desktop" />
           </div>
           <ThemeToggle />
@@ -471,6 +484,12 @@ export default function SiteHeader({
               </svg>
             </button>
           </div>
+
+          <AccountLinks
+            from="header"
+            className="mt-4 grid grid-cols-2 gap-2.5"
+            linkClassName="inline-flex min-h-[52px] items-center justify-center rounded-koos border border-control-line bg-surface px-3 text-center text-base font-semibold text-ink no-underline hover:border-accent"
+          />
 
           <nav aria-label="Menu" className="mt-4 flex-1 overflow-y-auto">
             <ul className="divide-y divide-line">

@@ -14,7 +14,7 @@ covers it. **Built, unverified** means the code is there and no test fails
 without it. **Closed** means the window for changing it has passed.
 **Not met** means it is open work.
 
-Last reviewed 23 December 2026. The route and test inventories below were
+Last reviewed 30 December 2026. The route and test inventories below were
 read from the repository, not typed from memory.
 
 ---
@@ -28,13 +28,17 @@ Eighteen routes: `/`, `/about`, `/contact`, `/guides`, `/guides/[slug]`,
 
 | # | Requirement | Status | Where |
 | --- | --- | --- | --- |
-| 1.1 | Every route answers, names itself, and fits the screen on a phone and a desktop | Built | `e2e/public.spec.ts`, run at both viewports |
+| 1.1 | Every route answers, names itself, and fits the screen on a phone and a desktop | Built | `e2e/ui.spec.ts` and `e2e/flows.spec.ts`, run at both viewports |
 | 1.2 | The home page states what KooS is for without leaning on what a partner does not know | Built | `tests/homepage.test.ts` |
 | 1.3 | Titles, descriptions and canonical URLs are set per route | Built | `tests/seo.test.ts` |
 | 1.4 | `/pricing` shows the early-access preview: free to test, no card required | Built | Product Owner decision, 12 Dec 2026 |
 | 1.5 | `/safety` lists crisis and support services, with a market-aware directory | Built | `safety-market-resources.tsx` |
 | 1.6 | `/terms` covers the information site, the quiz and the survey | Built | it says plainly there is no account to create here |
 | 1.7 | `/privacy` covers The AYO Relationship Study and nothing else | Built | the account is a different activity, recorded separately |
+| 1.9 | Log in and Create an account are in the header, the phone menu and the footer except on the survey, and on the pattern check, whose result has its own that carry the pattern | Built | `e2e/account-links.spec.ts`, 30 Dec 2026 |
+| 1.10 | Every declared analytics event is raised somewhere, and none on the survey | Built | `tests/events-have-callers.test.ts` |
+| 1.11 | A failed page is noticed: both sites are checked every 15 minutes | Built, unverified | `.github/workflows/uptime.yml`; it runs only once it is on `main` |
+| 1.12 | The therapist forms never say a message was sent; the person's own email program sends it | Built | `e2e/account-links.spec.ts` |
 | 1.8 | The default title and the manifest still say "KooS: learn how your relationship works" | **Not met** | stale against 1.2 |
 
 ## 2. The research instrument
@@ -101,14 +105,14 @@ Eighteen routes: `/`, `/about`, `/contact`, `/guides`, `/guides/[slug]`,
 | 6.10 | Mobile-first: single column, 52px tap targets, no horizontal scroll | Built | `tests/control-alignment.test.ts` |
 | 6.11 | In writing it is KooS; `tests/naming.test.ts` fails on `KOOS` anywhere but `wordmark.tsx` | Built | the logo is the only exemption |
 | 6.12 | The app icon is the two connected O's in the accent, drawn from the wordmark's own geometry | Built | `tests/wordmark.test.ts` compares the ratios |
-| 6.13 | `docs/brand/foundations/typography.md` carries a stale "Why there is no serif" section that contradicts "Fraunces is unchanged" | **Not met** | left over from dropping Lora |
+| 6.13 | `docs/brand/foundations/typography.md` no longer contradicts itself about serifs: Lora went, Fraunces stayed | Built | corrected 30 Dec 2026 |
 | 6.14 | Page titles are 28px, as they now are in `apps/app` | **Not met** | the token was applied only in the app |
 
 ## 7. Testing and delivery
 
 | # | Requirement | Status | Where |
 | --- | --- | --- | --- |
-| 7.1 | `npm run verify` runs typecheck, unit tests, both guards and the build | Built | 178 tests |
+| 7.1 | `npm run verify` runs typecheck, unit tests, both guards and the build | Built | every file in `tests/` |
 | 7.2 | `npm run e2e` runs Playwright across a phone and a desktop viewport | Built | the config finds the container's own browser; a version number in a documented command expires |
 | 7.3 | CI runs all of it on every pull request. A red check is the answer, not a comment saying it works | Built | `.github/workflows/ci.yml` |
 | 7.4 | A behaviour change has a test that fails without it | Built | process rule |
