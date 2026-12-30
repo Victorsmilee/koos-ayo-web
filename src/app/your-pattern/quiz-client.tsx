@@ -672,6 +672,37 @@ export default function QuizClient() {
         eyebrow={quizDict.ui.eyebrow}
         onBeforeLanguageSwitch={saveDraftBeforeSwitch}
       >
+        {/*
+          * Create an account or log in, at the top of the result (Product
+          * Owner, 30 Dec 2026): the same doors as the bottom of the page,
+          * carrying the same pattern and plan, without a long scroll to find
+          * them. Create comes first, because someone finishing the quiz is
+          * new unless the app sent them here.
+          */}
+        <div
+          role="group"
+          aria-label={primaryCtaLabel}
+          data-testid="result-account-top"
+          className="-mt-1 mb-6 flex flex-wrap items-center justify-end gap-2"
+        >
+          {!fromApp && (
+            <a
+              href={createHref}
+              onClick={() => signInCtaClicked('result')}
+              className="inline-flex min-h-[44px] items-center rounded-koos bg-accent px-4 text-sm font-semibold text-on-accent no-underline transition hover:bg-accent-hover"
+            >
+              {quizDict.ui.savePatternBodyLink}
+            </a>
+          )}
+          <a
+            href={loginHref}
+            onClick={() => signInCtaClicked('result')}
+            className="inline-flex min-h-[44px] items-center rounded-koos border border-control-line bg-surface px-4 text-sm font-semibold text-ink no-underline transition hover:border-accent"
+          >
+            {uiDict.nav.logIn}
+          </a>
+        </div>
+
         {/* 1. Pattern Mirror (understand first) */}
         <p className="text-sm font-semibold uppercase tracking-eyebrow text-accent">
           {quizDict.ui.mirrorEyebrow}
