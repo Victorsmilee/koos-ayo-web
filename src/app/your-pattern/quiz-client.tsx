@@ -38,6 +38,9 @@ import {
   APP_HINT_VALUE,
   APP_LOGIN_CTA,
   APP_LOGIN_PROMPT,
+  APP_MODE_CREATE,
+  APP_MODE_LOGIN,
+  APP_MODE_PARAM,
   APP_SIGNIN,
   SAFETY_HREF,
 } from '@/lib/nav'
@@ -611,6 +614,15 @@ export default function QuizClient() {
     const signInHref = `${tokenSignInHref}${tokenSignInHref.includes('?') ? '&' : '?'}lang=${encodeURIComponent(locale)}${
       planNext ? `&next=${encodeURIComponent(planNext)}` : ''
     }`
+    // Which door the app opens on. Someone finishing the quiz is new unless
+    // the app sent them here (Product Owner, 30 Dec 2026).
+    const createHref = `${signInHref}&${APP_MODE_PARAM}=${APP_MODE_CREATE}`
+    const loginHref = `${signInHref}&${APP_MODE_PARAM}=${APP_MODE_LOGIN}`
+    const [bodyBefore, bodyAfter] = (() => {
+      const body = quizDict.ui.savePatternBody
+      const at = body.indexOf(quizDict.ui.savePatternBodyLink)
+      return at < 0 ? [body, null] : [body.slice(0, at), body.slice(at + quizDict.ui.savePatternBodyLink.length)]
+    })()
 
     const englishPrimaryCta = fromApp
       ? 'Connect this to your account'
@@ -1013,7 +1025,7 @@ export default function QuizClient() {
         {safetyTier === 'safety_first' ? (
           <div className="mt-6 text-center">
             <a
-              href={signInHref}
+              href={createHref}
               onClick={() => signInCtaClicked('result')}
               className="text-xs font-medium text-muted underline underline-offset-4 hover:text-accent"
             >
@@ -1040,9 +1052,23 @@ export default function QuizClient() {
               {quizDict.ui.savePatternHeadline}
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-muted">
-              {fromApp
-                ? quizDict.ui.savePatternReassurance
-                : quizDict.ui.savePatternBody}
+              {fromApp ? (
+                quizDict.ui.savePatternReassurance
+              ) : bodyAfter === null ? (
+                bodyBefore
+              ) : (
+                <>
+                  {bodyBefore}
+                  <a
+                    href={createHref}
+                    onClick={() => signInCtaClicked('result')}
+                    className="font-semibold text-accent underline underline-offset-4"
+                  >
+                    {quizDict.ui.savePatternBodyLink}
+                  </a>
+                  {bodyAfter}
+                </>
+              )}
             </p>
 
             {/* Tier 1 honest disclosure on non-English locales before sign-up */}
@@ -1051,7 +1077,7 @@ export default function QuizClient() {
             </div>
 
             <a
-              href={signInHref}
+              href={fromApp ? loginHref : createHref}
               onClick={() => signInCtaClicked('result')}
               className={ctaClass('primary', 'mt-5 w-full')}
             >
@@ -1064,7 +1090,7 @@ export default function QuizClient() {
                 <p className="text-sm text-muted">
                   {locale === 'en' ? APP_LOGIN_PROMPT : uiDict.nav.logIn}{' '}
                   <a
-                    href={signInHref}
+                    href={loginHref}
                     onClick={() => signInCtaClicked('result')}
                     className="font-semibold text-accent underline underline-offset-4"
                   >

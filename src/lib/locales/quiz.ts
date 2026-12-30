@@ -63,6 +63,8 @@ export type QuizUiCopy = {
   savePatternEyebrow: string
   savePatternHeadline: string
   savePatternBody: string
+  /** The words in savePatternBody that link to creating an account. */
+  savePatternBodyLink: string
   savePatternCta: string
   savePatternReassurance: string
   /* The result is read through two lenses. These four name them. */
@@ -185,6 +187,7 @@ const EN_QUIZ: QuizDictionary = {
     savePatternHeadline: 'Save this pattern and carry it into KooS',
     savePatternBody:
       'Your reflection stays free to read here with no account. Create an account only if you want to keep this starting point and continue inside KooS.',
+    savePatternBodyLink: 'Create an account',
     savePatternCta: 'Save my pattern in KooS',
     savePatternReassurance:
       'Free to start. Private to you. Your answers are never shared with anyone else.',
@@ -696,6 +699,7 @@ const ES_QUIZ: QuizDictionary = {
     savePatternHeadline: 'Guarda este patrón y llévalo a KooS',
     savePatternBody:
       'Puedes leer esta reflexión gratis aquí sin crear cuenta. Crea una cuenta solo si deseas guardar este punto de partida y seguir dentro de KooS.',
+    savePatternBodyLink: 'Crea una cuenta',
     savePatternCta: 'Guardar mi patrón en KooS',
     savePatternReassurance:
       'Gratis para empezar. Privado para ti. Tus respuestas nunca se comparten con nadie.',
@@ -1211,6 +1215,7 @@ const PT_QUIZ: QuizDictionary = {
     savePatternHeadline: 'Salve este padrão e leve para o KooS',
     savePatternBody:
       'Sua reflexão continua gratuita aqui sem conta. Crie uma conta apenas se quiser guardar este ponto de partida e continuar no KooS.',
+    savePatternBodyLink: 'Crie uma conta',
     savePatternCta: 'Salvar meu padrão no KooS',
     savePatternReassurance:
       'Grátis para começar. Privado para você. Suas respostas nunca são compartilhadas.',
@@ -1712,6 +1717,7 @@ const ET_QUIZ: QuizDictionary = {
     savePatternHeadline: 'Salvesta see muster ja võta KooSi kaasa',
     savePatternBody:
       'Sinu peegeldust saab siin tasuta lugeda ilma kontota. Loo konto ainult siis, kui soovid selle lähtekoha salvestada ja KooSis jätkata.',
+    savePatternBodyLink: 'Loo konto',
     savePatternCta: 'Salvesta minu muster KooSis',
     savePatternReassurance:
       'Alustamine tasuta. Privaatne sulle. Sinu vastuseid ei jagata kellegagi.',
@@ -2205,6 +2211,7 @@ const IT_QUIZ: QuizDictionary = {
     savePatternHeadline: 'Salva questo schema e portalo in KooS',
     savePatternBody:
       'Questa riflessione resta gratuita qui senza account. Crea un account solo se vuoi salvare questo punto di partenza e continuare in KooS.',
+    savePatternBodyLink: 'Crea un account',
     savePatternCta: 'Salva il mio schema in KooS',
     savePatternReassurance:
       'Gratis per iniziare. Privato per te. Le tue risposte non vengono mai condivise.',
@@ -2704,6 +2711,7 @@ const YO_QUIZ: QuizDictionary = {
     savePatternHeadline: 'Fi àpẹẹrẹ yìí pamọ́ kí o gbé e lọ sínú KooS',
     savePatternBody:
       'Àyẹ̀wò rẹ wà lọ́fẹ̀ẹ́ láti kà níbí láìní àkọọ́lẹ̀. Ṣẹ̀dá àkọọ́lẹ̀ nìkan tí o bá fẹ́ fi ìbẹ̀rẹ̀ yìí pamọ́ kí o tẹ̀síwájú nínú KooS.',
+    savePatternBodyLink: 'Ṣẹ̀dá àkọọ́lẹ̀',
     savePatternCta: 'Fi àpẹẹrẹ mi pamọ́ sínú KooS',
     savePatternReassurance:
       'Ọ̀fẹ́ láti bẹ̀rẹ̀. Àṣírí rẹ nìkan. A kì í pín ìdáhùn rẹ pẹ̀lú ẹnikẹ́ni.',

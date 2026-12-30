@@ -65,7 +65,8 @@ export default async function ProductsPage() {
   const pages = getPagesDictionary(locale, pseudo)
   const ui = getUiDictionary(locale, pseudo)
   const hub = pages.productsHub
-  const signInUrl = appSignInHref(locale)
+  // Someone on a product page is most likely new; Log in is at the top of the card.
+  const signInUrl = appSignInHref(locale, { mode: 'create' })
 
   return (
     <>
