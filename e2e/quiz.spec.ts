@@ -386,18 +386,33 @@ test('without the hint, the result offers Save my pattern and a way back in', as
     page.getByRole('link', { name: /Save my pattern/i }),
   ).toBeVisible()
   await expect(page.getByText(/Already have an account\?/i)).toBeVisible()
-  await expect(page.getByRole('link', { name: /^Log in$/i })).toBeVisible()
+  // `.last()` is the bottom of the card; the top bar has the same two names.
+  const top = page.getByTestId('result-account-top')
+  await expect(page.getByRole('link', { name: /^Log in$/i }).last()).toBeVisible()
 
   // Product Owner, 30 Dec 2026: "Create an account" in the sentence is a
   // link, and every door on the card names which side of the app's card it
   // opens on, so someone new meets "Create your account", not "Welcome back".
-  const inSentence = page.getByRole('link', { name: 'Create an account', exact: true })
+  const inSentence = page.getByRole('link', { name: 'Create an account', exact: true }).last()
   await expect(inSentence).toBeVisible()
   expect(new URL((await inSentence.getAttribute('href'))!).searchParams.get('mode')).toBe('create')
   const save = page.getByRole('link', { name: /Save my pattern/i })
   expect(new URL((await save.getAttribute('href'))!).searchParams.get('mode')).toBe('create')
-  const logIn = page.getByRole('link', { name: /^Log in$/i })
+  const logIn = page.getByRole('link', { name: /^Log in$/i }).last()
   expect(new URL((await logIn.getAttribute('href'))!).searchParams.get('mode')).toBe('login')
+
+  // And the same two doors at the top of the result, Create first, so nobody
+  // scrolls the whole reflection to find them (Product Owner, 30 Dec 2026).
+  const topLinks = top.getByRole('link')
+  await expect(topLinks).toHaveText(['Create an account', 'Log in'])
+  expect(await topLinks.nth(0).getAttribute('href')).toBe(await inSentence.getAttribute('href'))
+  expect(await topLinks.nth(1).getAttribute('href')).toBe(await logIn.getAttribute('href'))
+  const box = await top.boundingBox()
+  const heading = await page.getByRole('heading', { level: 1 }).boundingBox()
+  expect(box!.y, 'the account links are not above the headline').toBeLessThan(heading!.y)
+  for (const link of await topLinks.all()) {
+    expect((await link.boundingBox())!.height, 'tap target').toBeGreaterThanOrEqual(44)
+  }
 
   // Dismissing the handoff keeps the full pattern reflection accessible.
   await page.getByRole('button', { name: 'Not right now' }).click()
@@ -421,7 +436,8 @@ test('with the app hint, it stops asking for a second account', async ({ page })
   expect(
     /Create an account/i.test(result),
     'someone who has an account was asked to make another',
-  ).toBe(false)
+  ).toBe(false)  // At the top, only the way back in.
+  await expect(page.getByTestId('result-account-top').getByRole('link')).toHaveText(['Log in'])
 })
 
 test('an unknown hint value changes nothing', async ({ page }) => {
