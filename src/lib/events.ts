@@ -21,7 +21,9 @@ import { track } from '@vercel/analytics'
  * - Anything typed. There is no free text in the quiz, and this keeps it so.
  *
  * A question number is the furthest this goes: "they stopped at 7" is what
- * drop-off means and it says nothing about the person.
+ * drop-off means and it says nothing about the person. Nothing raised that
+ * event until 30 Dec 2026, though the notice described it. A test now requires
+ * a caller for every event here.
  */
 
 type Variant = 'a' | 'b'
@@ -45,8 +47,7 @@ export const EVENTS = {
   reflectionCompleted: 'reflection_completed',
   safetyResourcesOpened: 'safety_resources_opened',
   signInCtaClicked: 'signin_cta_clicked',
-  surveyLinkClicked: 'survey_link_clicked',
-  therapistInterestSubmitted: 'therapist_interest_submitted',
+  therapistEmailOpened: 'therapist_email_opened',
   languageSelected: 'language_selected',
 } as const
 
@@ -105,13 +106,12 @@ export function signInCtaClicked(from: 'result' | 'header' | 'footer') {
   track(EVENTS.signInCtaClicked, { from })
 }
 
-export function surveyLinkClicked() {
-  track(EVENTS.surveyLinkClicked)
-}
-
-/** Records only which interest form was used, never names, regions, or emails. */
-export function therapistInterestSubmitted(role: TherapistInterestRole) {
-  track(EVENTS.therapistInterestSubmitted, { role })
+/**
+ * The person opened the prepared email. Whether they sent it is not something
+ * this site can know, so the name does not claim it. Role only.
+ */
+export function therapistEmailOpened(role: TherapistInterestRole) {
+  track(EVENTS.therapistEmailOpened, { role })
 }
 
 /** Records only the language code and UI placement, never user text or personal data. */

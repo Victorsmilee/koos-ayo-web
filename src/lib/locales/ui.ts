@@ -40,6 +40,7 @@ export interface UiDictionary {
     quizCta: string
     signUpOrLogIn: string
     logIn: string
+    createAccount: string
     alreadyHaveAccount: string
     openMenu: string
     closeMenu: string
@@ -128,6 +129,7 @@ export const UI_DICTIONARIES: Record<Locale, UiDictionary> = {
       quizCta: 'Discover your pattern',
       signUpOrLogIn: 'Sign up or log in',
       logIn: 'Log in',
+      createAccount: 'Create an account',
       alreadyHaveAccount: 'Already have an account?',
       openMenu: 'Open menu',
       closeMenu: 'Close menu',
@@ -277,6 +279,7 @@ export const UI_DICTIONARIES: Record<Locale, UiDictionary> = {
       quizCta: 'Descubre tu patrón',
       signUpOrLogIn: 'Crear cuenta o entrar',
       logIn: 'Iniciar sesión',
+      createAccount: 'Crea una cuenta',
       alreadyHaveAccount: '¿Ya tienes una cuenta?',
       openMenu: 'Abrir menú',
       closeMenu: 'Cerrar menú',
@@ -425,6 +428,7 @@ export const UI_DICTIONARIES: Record<Locale, UiDictionary> = {
       quizCta: 'Descobre o teu padrão',
       signUpOrLogIn: 'Criar conta ou entrar',
       logIn: 'Entrar',
+      createAccount: 'Crie uma conta',
       alreadyHaveAccount: 'Já tens conta?',
       openMenu: 'Abrir menu',
       closeMenu: 'Fechar menu',
@@ -573,6 +577,7 @@ export const UI_DICTIONARIES: Record<Locale, UiDictionary> = {
       quizCta: 'Avasta oma muster',
       signUpOrLogIn: 'Loo konto või logi sisse',
       logIn: 'Logi sisse',
+      createAccount: 'Loo konto',
       alreadyHaveAccount: 'Kas sul on juba konto?',
       openMenu: 'Ava menüü',
       closeMenu: 'Sulge menüü',
@@ -721,6 +726,7 @@ export const UI_DICTIONARIES: Record<Locale, UiDictionary> = {
       quizCta: 'Scopri il tuo schema',
       signUpOrLogIn: 'Registrati o accedi',
       logIn: 'Accedi',
+      createAccount: 'Crea un account',
       alreadyHaveAccount: 'Hai già un account?',
       openMenu: 'Apri menu',
       closeMenu: 'Chiudi menu',
@@ -869,6 +875,7 @@ export const UI_DICTIONARIES: Record<Locale, UiDictionary> = {
       quizCta: 'Mọ ìṣesí rẹ',
       signUpOrLogIn: 'Forúkọsílẹ̀ tàbí wọlé',
       logIn: 'Wọlé',
+      createAccount: 'Ṣẹ̀dá àkọọ́lẹ̀',
       alreadyHaveAccount: 'Ṣé o ti ní àkọọ́lẹ̀ tẹ́lẹ̀?',
       openMenu: 'Ṣí àkójọpọ̀',
       closeMenu: 'Pa àkójọpọ̀ dé',

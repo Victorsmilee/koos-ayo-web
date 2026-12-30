@@ -12,6 +12,7 @@ import QuizSafetyPanel from '@/components/quiz-safety-panel'
 import Tier1Disclosure from '@/components/tier1-disclosure'
 import { ButtonArrow, ctaClass } from '@/components/ui/button'
 import {
+  quizAbandoned,
   quizCompleted,
   quizFeedbackSubmitted,
   quizStarted,
@@ -445,6 +446,28 @@ export default function QuizClient() {
     const id = setTimeout(() => setRevealed(true), 250)
     return () => clearTimeout(id)
   }, [step])
+
+  /*
+   * Someone who leaves part-way is counted once, with the question number and
+   * nothing else, as /privacy describes. `pagehide` covers a closed tab and a
+   * link off the site; the clean-up covers a link to another page here.
+   */
+  const stoppedAt = useRef<number | null>(null)
+  useEffect(() => {
+    stoppedAt.current = typeof step === 'number' && !busy ? step + 1 : null
+  }, [step, busy])
+  useEffect(() => {
+    const report = () => {
+      if (stoppedAt.current === null) return
+      quizAbandoned(stoppedAt.current)
+      stoppedAt.current = null
+    }
+    window.addEventListener('pagehide', report)
+    return () => {
+      window.removeEventListener('pagehide', report)
+      report()
+    }
+  }, [])
 
   const questions = questionsFor(answers)
   const total = questions.length

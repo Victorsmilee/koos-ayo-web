@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
+import AccountLinks from '@/components/account-links'
 import Wordmark from '@/components/wordmark'
 import { LOCALE_CONFIG, LOCALES, localePath, stripLocalePrefix } from '@/lib/i18n'
 import { getUiDictionary, type UiDictionary } from '@/lib/locales/ui'
@@ -150,7 +151,12 @@ export default function SiteFooter() {
                 {CONTACT_EMAIL}
               </a>
             </p>
-            <p className="mt-4 text-xs leading-relaxed text-muted">
+            <AccountLinks
+              from="footer"
+              className="mt-3 flex flex-wrap gap-x-5"
+              linkClassName="inline-flex min-h-[44px] items-center text-sm font-semibold text-ink underline decoration-line-strong underline-offset-4 hover:text-accent hover:decoration-accent"
+            />
+            <p className="mt-2 text-xs leading-relaxed text-muted">
               {ui.footer.safetyLead}{' '}
               <Link
                 href={localePath(locale, SAFETY_HREF)}
