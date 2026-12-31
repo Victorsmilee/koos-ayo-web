@@ -701,7 +701,17 @@ export default function QuizClient() {
           * carrying the same pattern and plan, without a long scroll to find
           * them. Create comes first, because someone finishing the quiz is
           * new unless the app sent them here.
+          *
+          * The audit of 30 Dec 2026 found the honest Tier 1 language
+          * disclosure only below, at the bottom CTA: someone who clicked
+          * here instead never saw it. It renders above these doors too, not
+          * only beside the bottom pair.
           */}
+        {!fromApp && (
+          <div className="mb-3">
+            <Tier1Disclosure locale={locale} pseudo={pseudo} compact />
+          </div>
+        )}
         <div
           role="group"
           aria-label={primaryCtaLabel}

@@ -90,6 +90,3 @@ export function getSupabase(): KoosDb {
   return cached
 }
 
-export function currentSchema(): string {
-  return required('SUPABASE_DB_SCHEMA')
-}

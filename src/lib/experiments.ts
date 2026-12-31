@@ -67,8 +67,6 @@ export const EXPERIMENTS = {
   },
 } as const satisfies Record<string, Experiment>
 
-export type ExperimentKey = keyof typeof EXPERIMENTS
-
 /**
  * The split-test cookie's name until 24 Dec 2026. Kept only so middleware can
  * expire it in browsers that still hold it; nothing sets it any more.

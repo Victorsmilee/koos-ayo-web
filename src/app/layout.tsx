@@ -78,7 +78,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'KooS: learn how your relationship works',
     description:
-      'Pause before you react, choose a better response, and learn what actually works. In development.',
+      'Pause before you react, choose a better response, and learn what actually works. Free to test during early access.',
     url: SITE_URL,
     siteName: SITE_NAME,
     locale: 'en_GB',

@@ -176,7 +176,9 @@ test.describe('Multilingual marketing site (6 languages)', () => {
     }
 
     await openWhatHelps(page)
-    await expect(page.getByTestId('tier1-language-disclosure')).toBeVisible()
+    // Two now, one above each door into the app (audit F-31, 30 Dec 2026):
+    // the top CTA pair and the bottom one. Either is enough for this check.
+    await expect(page.getByTestId('tier1-language-disclosure').first()).toBeVisible()
     const appLink = page.locator('a[href^="https://app.koos-ayo.com/signin"]').first()
     await expect(appLink).toBeVisible()
     const href = await appLink.getAttribute('href')

@@ -25,9 +25,6 @@ import { analyticsAllowed } from '@/lib/analytics-scope'
  * mean both documents change in the same pass before a single event is sent.
  */
 
-/** The one route that gets no analytics. Checked by a test. */
-export const NO_ANALYTICS = '/whatdoyouthink'
-
 export default function SiteAnalytics() {
   // Locale-aware: '/en/whatdoyouthink' is the survey too (23 Dec 2026).
   if (!analyticsAllowed(usePathname())) return null

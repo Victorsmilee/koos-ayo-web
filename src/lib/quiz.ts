@@ -272,9 +272,6 @@ export const SCENARIO_IDS: readonly string[] = PATTERN_QUIZ_QUESTIONS.map(
  * now a wording variant on two questions rather than seven separate ones in
  * six languages.
  */
-export const SOLO_REWORDED_SCENARIOS: readonly string[] =
-  PATTERN_QUIZ_QUESTIONS.filter((q) => q.aftermath).map((q) => q.id)
-
 export const QUESTIONS = [
   ...CONTEXT_OPENING,
   ...SCENARIO_QUESTIONS,
@@ -530,8 +527,6 @@ export const TOTAL_QUESTIONS = QUESTIONS.length
 export const CONTEXT_QUESTION_COUNT =
   CONTEXT_OPENING.length + CONTEXT_CLOSING.length
 
-/** Every id, derived. Nothing downstream may spell one out. */
-export const QUESTION_IDS = QUESTIONS.map((q) => q.id)
 
 /** Every question, for validating an answers payload. */
 export const ALL_QUESTIONS: readonly QuizQuestion[] = QUESTIONS

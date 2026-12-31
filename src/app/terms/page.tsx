@@ -97,9 +97,10 @@ export default async function Terms() {
                 survey. There is no account to create here and nothing to buy.
               </p>
               <p>
-                KooS the product is in development. Anything on this site
-                described as planned has not been built, and nothing here is an
-                offer to supply it.
+                The KooS app itself is free to test during early access, open
+                to anyone at app.koos-ayo.com with no payment card required.
+                Anything on this site described as planned for later has not
+                been built, and nothing here is an offer to supply it.
               </p>
             </Clause>
 

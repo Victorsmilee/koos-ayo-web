@@ -1,5 +1,13 @@
 /**
- * Planned KooS product experiences catalog.
+ * KooS product experiences catalog.
+ *
+ * Every one of these is now built and live in the signed-in app at
+ * app.koos-ayo.com, free to test during early access (Product Owner
+ * decisions, 30 Dec 2026). This public website is a different surface from
+ * the app, so a reader here has not signed in yet; the copy stays written in
+ * conditional, careful language on purpose, not because the feature is
+ * unbuilt, but because a public page should never promise what an AI feature
+ * will do for a specific person before they are even in it.
  *
  * Powers the Products header dropdown, the /products overview hub, individual
  * statically generated /products/[slug] pages, /sitemap.xml, and Schema.org
@@ -9,10 +17,11 @@
  * - Product names match Brief v2 exactly: Reaction Interrupt, Before You Send,
  *   Two Truths, Challenge Me, Speak with Soul, Outcome Feedback, Relationship
  *   Playbook.
- * - Every unbuilt capability is written in conditional/planned language so
- *   scripts/check-claims.py stays green and visitors get honest expectations.
+ * - AI capability is written in conditional, careful language so
+ *   scripts/check-claims.py stays green and visitors get honest expectations,
+ *   not a guarantee about what will happen for them.
  * - Zero em dashes, zero exclamation marks, zero clinical labels, zero
- *   present-tense promises about unbuilt AI features.
+ *   present-tense promises about what an AI feature will do.
  */
 
 export type ProductStage =
@@ -239,7 +248,7 @@ export const PRODUCTS: readonly ProductExperience[] = [
         'Talking through what actually stung for two minutes, catching the real need underneath, and returning with one calm opening line.',
     },
     boundaries: [
-      'Currently planned and in development; not yet live on this public website.',
+      'Voice is used only for the reply you asked for, never kept as a running recording.',
       'Never shares audio or reflections with anyone else and never trains public AI models.',
       'Not therapy, not crisis care, and not a diagnosis.',
     ],
