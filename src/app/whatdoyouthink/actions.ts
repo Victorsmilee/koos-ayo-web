@@ -3,6 +3,7 @@
 import { cookies } from 'next/headers'
 import { TABLES, getSupabase } from '@/lib/supabase-server'
 import { logSaveFailure } from '@/lib/save-failure'
+import { allowSurveyEmailSave } from '@/lib/survey-rate-limit'
 import {
   answersSchema,
   emailSchema,
@@ -265,6 +266,12 @@ export async function saveEmail(
     return { ok: false, message: 'That email address does not look right.' }
   }
 
+  if (!allowSurveyEmailSave(email.data)) {
+    // Looks identical to success: nothing to learn from the difference, and
+    // the respondent's answers are already saved regardless of this step.
+    return { ok: true }
+  }
+
   const followUp = followUpSchema.safeParse(
     typeof rawFollowUp === 'string' ? rawFollowUp.toLowerCase() : rawFollowUp,
   )
@@ -289,9 +296,3 @@ export async function saveEmail(
   }
 }
 
-/** Validate answers without writing. Used by the client before final submit. */
-export async function validateAnswers(input: unknown): Promise<ActionResult> {
-  return answersSchema.safeParse(input).success
-    ? { ok: true }
-    : { ok: false, message: GENERIC_ERROR }
-}

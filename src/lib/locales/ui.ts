@@ -125,7 +125,7 @@ export const UI_DICTIONARIES: Record<Locale, UiDictionary> = {
       yourPattern: 'Your pattern',
       privacy: 'Privacy',
       terms: 'Terms',
-      seeAllProducts: 'See all planned experiences',
+      seeAllProducts: 'See all KooS experiences',
       quizCta: 'Discover your pattern',
       signUpOrLogIn: 'Sign up or log in',
       logIn: 'Log in',
@@ -183,9 +183,9 @@ export const UI_DICTIONARIES: Record<Locale, UiDictionary> = {
           'Understand recurring relationship conflicts, recognise your communication patterns and learn practical ways to handle disagreements. Start with a free two-minute quiz.',
       },
       products: {
-        title: 'Planned products and experiences',
+        title: 'KooS products and experiences',
         description:
-          'Explore the seven planned KooS experiences built for hard relationship moments: Reaction Interrupt, Before You Send, Two Truths, Challenge Me, Speak with Soul, Outcome Feedback, and Relationship Playbook.',
+          'Explore the seven KooS experiences built for hard relationship moments: Reaction Interrupt, Before You Send, Two Truths, Challenge Me, Speak with Soul, Outcome Feedback, and Relationship Playbook.',
       },
       howItWorks: {
         title: 'How it works',
@@ -225,7 +225,7 @@ export const UI_DICTIONARIES: Record<Locale, UiDictionary> = {
       pricing: {
         title: 'Early-access pricing preview',
         description:
-          'Free to test during early access with no payment card required. Preview the planned KooS Free, KooS Plus and KooS Soul plans, monthly or yearly, and the founding offer.',
+          'Free to test during early access with no payment card required. Preview the KooS Free, KooS Plus and KooS Soul plans, monthly or yearly, and the founding offer.',
       },
       therapists: {
         title: 'Certified Therapist Directory',
@@ -275,7 +275,7 @@ export const UI_DICTIONARIES: Record<Locale, UiDictionary> = {
       yourPattern: 'Tu patrón',
       privacy: 'Privacidad',
       terms: 'Términos',
-      seeAllProducts: 'Ver todas las experiencias previstas',
+      seeAllProducts: 'Ver todas las experiencias de KooS',
       quizCta: 'Descubre tu patrón',
       signUpOrLogIn: 'Crear cuenta o entrar',
       logIn: 'Iniciar sesión',
@@ -332,7 +332,7 @@ export const UI_DICTIONARIES: Record<Locale, UiDictionary> = {
           'Comprende tus patrones y cambia cómo respondes en momentos tensos. KooS es un espacio privado de reflexión en desarrollo con un test gratuito de dos minutos sin cuenta.',
       },
       products: {
-        title: 'Experiencias previstas de KooS',
+        title: 'Experiencias de KooS',
         description:
           'Explora las siete experiencias previstas de KooS para conversaciones difíciles: Reaction Interrupt, Before You Send, Two Truths, Challenge Me, Speak with Soul, Outcome Feedback y Relationship Playbook.',
       },
@@ -374,7 +374,7 @@ export const UI_DICTIONARIES: Record<Locale, UiDictionary> = {
       pricing: {
         title: 'Vista previa de precios de acceso anticipado',
         description:
-          'Gratis para probar durante el acceso anticipado sin tarjeta. Consulta los planes previstos de KooS.',
+          'Gratis para probar durante el acceso anticipado sin tarjeta. Consulta los planes de KooS.',
       },
       therapists: {
         title: 'Directorio de terapeutas certificados',
@@ -424,7 +424,7 @@ export const UI_DICTIONARIES: Record<Locale, UiDictionary> = {
       yourPattern: 'O teu padrão',
       privacy: 'Privacidade',
       terms: 'Termos',
-      seeAllProducts: 'Ver todas as experiências planeadas',
+      seeAllProducts: 'Ver todas as experiências da KooS',
       quizCta: 'Descobre o teu padrão',
       signUpOrLogIn: 'Criar conta ou entrar',
       logIn: 'Entrar',
@@ -481,9 +481,9 @@ export const UI_DICTIONARIES: Record<Locale, UiDictionary> = {
           'Compreende os teus padrões e escolhe respostas mais calmas em momentos tensos. A KooS é um espaço privado de reflexão em desenvolvimento com teste gratuito de dois minutos.',
       },
       products: {
-        title: 'Experiências planeadas da KooS',
+        title: 'Experiências da KooS',
         description:
-          'Explora as sete experiências planeadas da KooS para conversas difíceis, antes, durante e depois do conflito.',
+          'Explora as sete experiências da KooS para conversas difíceis, antes, durante e depois do conflito.',
       },
       howItWorks: {
         title: 'Como funciona a KooS',
@@ -523,7 +523,7 @@ export const UI_DICTIONARIES: Record<Locale, UiDictionary> = {
       pricing: {
         title: 'Pré-visualização de preços de acesso antecipado',
         description:
-          'Gratuito para testar durante o acesso antecipado, sem cartão. Consulta os planos planeados.',
+          'Gratuito para testar durante o acesso antecipado, sem cartão. Consulta os planos da KooS.',
       },
       therapists: {
         title: 'Diretório de terapeutas certificados',
@@ -573,7 +573,7 @@ export const UI_DICTIONARIES: Record<Locale, UiDictionary> = {
       yourPattern: 'Sinu muster',
       privacy: 'Privaatsus',
       terms: 'Tingimused',
-      seeAllProducts: 'Vaata kõiki kavandatud kogemusi',
+      seeAllProducts: 'Vaata kõiki KooSi kogemusi',
       quizCta: 'Avasta oma muster',
       signUpOrLogIn: 'Loo konto või logi sisse',
       logIn: 'Logi sisse',
@@ -630,9 +630,9 @@ export const UI_DICTIONARIES: Record<Locale, UiDictionary> = {
           'Märka oma suhtlusmustreid ja vali pingelistel hetkedel rahulikum vastus. KooS on arendamisel privaatne refleksiooniruum tasuta kaheminutilise mustritestiga.',
       },
       products: {
-        title: 'KooSi kavandatud kogemused',
+        title: 'KooSi kogemused',
         description:
-          'Tutvu seitsme kavandatud KooSi kogemusega keerulisteks vestlusteks enne, ajal ja pärast erimeelsust.',
+          'Tutvu seitsme KooSi kogemusega keerulisteks vestlusteks enne, ajal ja pärast erimeelsust.',
       },
       howItWorks: {
         title: 'Kuidas KooS töötab',
@@ -672,7 +672,7 @@ export const UI_DICTIONARIES: Record<Locale, UiDictionary> = {
       pricing: {
         title: 'Varajase ligipääsu hinnakirja eelvaade',
         description:
-          'Varajases ligipääsus tasuta testimiseks ilma maksekaardita. Tutvu kavandatud pakettidega.',
+          'Varajases ligipääsus tasuta testimiseks ilma maksekaardita. Tutvu KooSi pakettidega.',
       },
       therapists: {
         title: 'Sertifitseeritud terapeutide kataloog',
@@ -722,7 +722,7 @@ export const UI_DICTIONARIES: Record<Locale, UiDictionary> = {
       yourPattern: 'Il tuo schema',
       privacy: 'Privacy',
       terms: 'Termini',
-      seeAllProducts: 'Vedi tutte le esperienze previste',
+      seeAllProducts: 'Vedi tutte le esperienze KooS',
       quizCta: 'Scopri il tuo schema',
       signUpOrLogIn: 'Registrati o accedi',
       logIn: 'Accedi',
@@ -779,9 +779,9 @@ export const UI_DICTIONARIES: Record<Locale, UiDictionary> = {
           'Riconosci i tuoi schemi comunicativi e cambia come rispondi nei momenti tesi. KooS è uno spazio privato di riflessione in sviluppo con un test gratuito di due minuti.',
       },
       products: {
-        title: 'Esperienze previste di KooS',
+        title: 'Esperienze di KooS',
         description:
-          'Esplora le sette esperienze previste di KooS per affrontare conversazioni difficili con più calma.',
+          'Esplora le sette esperienze di KooS per affrontare conversazioni difficili con più calma.',
       },
       howItWorks: {
         title: 'Come funziona KooS',
@@ -821,7 +821,7 @@ export const UI_DICTIONARIES: Record<Locale, UiDictionary> = {
       pricing: {
         title: 'Anteprima prezzi accesso anticipato',
         description:
-          'Gratuito da provare in accesso anticipato senza carta. Scopri i piani previsti.',
+          'Gratuito da provare in accesso anticipato senza carta. Scopri i piani di KooS.',
       },
       therapists: {
         title: 'Elenco terapeuti certificati',
@@ -871,7 +871,7 @@ export const UI_DICTIONARIES: Record<Locale, UiDictionary> = {
       yourPattern: 'Ìṣesí rẹ',
       privacy: 'Àṣírí àti ìpamọ́',
       terms: 'Àwọn òfin ìlò',
-      seeAllProducts: 'Wo gbogbo àwọn irinṣẹ́ tí a ń kọ́',
+      seeAllProducts: 'Wo gbogbo àwọn irinṣẹ́ KooS',
       quizCta: 'Mọ ìṣesí rẹ',
       signUpOrLogIn: 'Forúkọsílẹ̀ tàbí wọlé',
       logIn: 'Wọlé',
@@ -928,9 +928,9 @@ export const UI_DICTIONARIES: Record<Locale, UiDictionary> = {
           'Mọ ìṣesí rẹ ní àsìkò ìṣòro kí o sì yan ìdáhùn tó dára jù. KooS jẹ́ ibi ìṣàròyé àdáni tí a ń kọ́ pẹ̀lú ìdánwò ìṣẹ́jú méjì ọ̀fẹ́ láìnílò àkọọ́lẹ̀.',
       },
       products: {
-        title: 'Àwọn ìrírí KooS tí a ń kọ́',
+        title: 'Àwọn ìrírí KooS',
         description:
-          'Wo àwọn irinṣẹ́ méje tí a ń kọ́ fún àwọn àsìkò ìbánisọ̀rọ̀ tó le koko ṣáájú, ní àárín, àti lẹ́yìn àìgbọ́ra-ẹni-yé.',
+          'Wo àwọn irinṣẹ́ méje KooS fún àwọn àsìkò ìbánisọ̀rọ̀ tó le koko ṣáájú, ní àárín, àti lẹ́yìn àìgbọ́ra-ẹni-yé.',
       },
       howItWorks: {
         title: 'Bí KooS ṣe ń ṣiṣẹ́',

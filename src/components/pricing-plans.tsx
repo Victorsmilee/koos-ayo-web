@@ -29,9 +29,9 @@ import {
  */
 
 const STATUS: Record<PlanId, string> = {
-  free: 'Pattern check available today',
-  plus: 'Planned · free to test during early access',
-  soul: 'Planned · free to test during early access',
+  free: 'Free to test today',
+  plus: 'Free to test during early access',
+  soul: 'Free to test during early access',
 }
 
 const PERIOD_LABEL: Record<BillingPeriod, string> = {

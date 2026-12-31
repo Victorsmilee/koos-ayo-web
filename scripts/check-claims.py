@@ -6,10 +6,14 @@ same reason: marketing copy drifts into the present tense long before the
 feature exists, nobody notices because it reads well, and by the time someone
 does the claim has been live for months.
 
-KooS has a stricter version of the problem. Brief v2 section 17 gates every AI
-feature behind survey evidence, and NONE of them is built. The site may say
-what KooS is FOR. It may not say what KooS DOES, in the present tense, about
-anything behind sign-in.
+KooS has a stricter version of the problem. The Product Owner waived Brief v2
+section 17's survey-evidence gate on 30 Dec 2026, and every AI feature is now
+built and live in the signed-in app. That makes the guard more important, not
+less: a public page that over-promises what an AI feature does, to someone in
+a difficult moment, is a bigger risk once the feature is real than while it
+was still a plan. The site may say what KooS is FOR, and may say the app
+exists and is free to test. It may not say what KooS's AI DOES, in the
+present tense, as a guarantee.
 
 What this looks for: a product term from the brief, in a sentence that also
 carries a present-tense verb of capability. "KooS learns what works for you"

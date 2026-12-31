@@ -10,6 +10,8 @@ import {
   PLAN_ORDER,
   PLANS,
   allowanceLine,
+  timesMoreLine,
+  soulConversations,
   foundingOfferEnds,
   foundingOfferLine,
   foundingOfferOpen,
@@ -148,4 +150,22 @@ test('once decided, the offer closes at the end of the window or the 100th seat'
   } finally {
     Object.assign(FOUNDING_OFFER, saved)
   }
+})
+
+
+/*
+ * Audit F-22, 30 Dec 2026. Plus listed Reaction Interrupt, Before You Send,
+ * Challenge Me, Two Truths, Outcome Feedback, the Playbook and a Soul trial
+ * as what it adds. Free has every one of them.
+ */
+test('no line on a plan names something the plan below already includes', () => {
+  const tools = /Challenge Me|Two Truths|Outcome Feedback|Playbook|to try, up to|three voices|Safety resources/
+  for (const id of ['plus', 'soul'] as const) {
+    for (const line of PLANS[id].includes) assert.ok(!tools.test(line), `${id}: ${line}`)
+  }
+  for (const tool of ['Challenge Me', 'Two Truths', 'Outcome Feedback', 'Relationship Playbook']) {
+    assert.ok(PLANS.free.includes.some((l) => l.includes(tool)), `Free does not say it has ${tool}`)
+  }
+  assert.ok(PLANS.plus.includes.includes(timesMoreLine('plus', 'free')))
+  assert.ok(PLANS.soul.includes.includes(`About ${soulConversations('soul')} Soul conversations a month, not one to try`))
 })

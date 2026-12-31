@@ -45,7 +45,6 @@ export type HeaderNavEntry =
 
 /** Named route constants for key public hubs and trust pages. */
 export const QUIZ_HREF = '/your-pattern'
-export const QUIZ_CTA = 'Discover your pattern'
 export const PRODUCTS_HREF = '/products'
 export const GUIDES_HREF = '/guides'
 export const PRICING_HREF = '/pricing'

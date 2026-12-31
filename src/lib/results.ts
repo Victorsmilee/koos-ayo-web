@@ -119,7 +119,6 @@ const resultsSchema = z
   })
 
 export type Results = z.infer<typeof resultsSchema>
-export type ResultsQuestion = z.infer<typeof questionSchema>
 
 /**
  * Parsed once at module load, which is build time for a static page. An

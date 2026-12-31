@@ -86,7 +86,7 @@ export interface HomeDictionary {
 
 export const HOME_DICTIONARIES: Record<Locale, HomeDictionary> = {
   en: {
-    heroEyebrow: 'Private relationship reflection · In development',
+    heroEyebrow: 'Private relationship reflection · Free in early access',
     heroTitleA: 'Understand your relationship patterns. Change how you respond.',
     heroTitleB: 'Learn how your relationship actually works.',
     heroLead:
@@ -242,7 +242,7 @@ export const HOME_DICTIONARIES: Record<Locale, HomeDictionary> = {
   },
 
   es: {
-    heroEyebrow: 'Reflexión privada de pareja · En desarrollo',
+    heroEyebrow: 'Reflexión privada de pareja · Gratis en acceso anticipado',
     heroTitleA: 'Entiende tus patrones de relación. Cambia cómo respondes.',
     heroTitleB: 'Aprende cómo funciona realmente tu relación.',
     heroLead:
@@ -393,7 +393,7 @@ export const HOME_DICTIONARIES: Record<Locale, HomeDictionary> = {
   },
 
   pt: {
-    heroEyebrow: 'Reflexão privada sobre relações · Em desenvolvimento',
+    heroEyebrow: 'Reflexão privada sobre relações · Gratuito no acesso antecipado',
     heroTitleA: 'Compreende os padrões da tua relação. Muda como respondes.',
     heroTitleB: 'Aprende como a tua relação funciona na prática.',
     heroLead:
@@ -544,7 +544,7 @@ export const HOME_DICTIONARIES: Record<Locale, HomeDictionary> = {
   },
 
   et: {
-    heroEyebrow: 'Privaatne suhtereflektsioon · Arendamisel',
+    heroEyebrow: 'Privaatne suhtereflektsioon · Varajases ligipääsus tasuta',
     heroTitleA: 'Mõista oma suhte mustreid. Muuda seda, kuidas reageerid.',
     heroTitleB: 'Õpi tundma, kuidas sinu suhe tegelikult toimib.',
     heroLead:
@@ -695,7 +695,7 @@ export const HOME_DICTIONARIES: Record<Locale, HomeDictionary> = {
   },
 
   it: {
-    heroEyebrow: 'Riflessione privata di coppia · In sviluppo',
+    heroEyebrow: 'Riflessione privata di coppia · Gratuito in accesso anticipato',
     heroTitleA: 'Comprendi gli schemi della tua relazione. Cambia come rispondi.',
     heroTitleB: 'Scopri come funziona davvero la tua relazione.',
     heroLead:
@@ -846,7 +846,7 @@ export const HOME_DICTIONARIES: Record<Locale, HomeDictionary> = {
   },
 
   yo: {
-    heroEyebrow: 'Ìṣàròyé àdáni nípa ìbáṣepọ̀ · A ń kọ́ ọ lọ́wọ́',
+    heroEyebrow: 'Ìṣàròyé àdáni nípa ìbáṣepọ̀ · Ọ̀fẹ́ ní àsìkò ìdánwò àkọ́kọ́',
     heroTitleA: 'Mọ ìlànà ìbáṣepọ̀ rẹ. Yí bí o ṣe ń dáhùn padà.',
     heroTitleB: 'Kọ́ bí ìbáṣepọ̀ rẹ ṣe ń ṣiṣẹ́ gan-an.',
     heroLead:

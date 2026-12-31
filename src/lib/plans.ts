@@ -14,6 +14,10 @@
  * What a plan includes is written as nouns, never as "KooS does X": the
  * website may not claim in the present tense what is not live, and
  * `scripts/check-claims.py` reads this file for that reason.
+ *
+ * Every tool is open on every plan (Product Owner decision, 30 Dec 2026).
+ * Plus and Soul sell more use and more voice time, so no line on a plan names
+ * something the plan below already includes (audit F-22, 30 Dec 2026).
  */
 
 export type PlanId = 'free' | 'plus' | 'soul'
@@ -64,6 +68,20 @@ export function allowanceLine(id: PlanId): string {
   )
 }
 
+/** How much more a plan gives than the one below, from the allowances. */
+export function timesMoreLine(id: PlanId, below: PlanId): string {
+  const times = (f: AiFeature) => Math.floor(ALLOWANCES[id][f] / ALLOWANCES[below][f])
+  return (
+    `${times('reaction_interrupt')} times the Reaction Interrupts and ` +
+    `${times('before_you_send')} times the Before You Sends of ${below === 'free' ? 'Free' : 'Plus'}`
+  )
+}
+
+/** Soul's monthly replies as conversations the length of the one to try. */
+export function soulConversations(id: PlanId): number {
+  return Math.floor(ALLOWANCES[id].soul / ALLOWANCES.free.soul)
+}
+
 export interface Plan {
   id: PlanId
   name: string
@@ -73,7 +91,7 @@ export interface Plan {
   includes: readonly string[]
   /** What the plan includes of each AI feature in a calendar month. */
   allowances: Record<AiFeature, number>
-  /** Soul conversations to try, for a plan without Soul's voice. */
+  /** Soul conversations to try, for a plan that does not sell voice time. */
   soulTrialConversations: number
   soulVoice: boolean
 }
@@ -85,10 +103,11 @@ export const PLANS: Record<PlanId, Plan> = {
     priceCents: { monthly: 0, yearly: 0 },
     summary: 'Something real every month, with no card and no deadline.',
     includes: [
-      'The pattern check, always free',
+      'Every KooS tool, and the pattern check',
       allowanceLine('free'),
+      'Challenge Me, Two Truths, Outcome Feedback and your Relationship Playbook',
       `One Soul conversation to try, up to ${ALLOWANCES.free.soul} replies`,
-      'Journal, check-ins and safety resources',
+      'Safety resources, always',
       'Export or delete your data at any time',
     ],
     allowances: ALLOWANCES.free,
@@ -99,13 +118,11 @@ export const PLANS: Record<PlanId, Plan> = {
     id: 'plus',
     name: 'KooS Plus',
     priceCents: { monthly: 799, yearly: 5999 },
-    summary: 'The full reflection loop for the moments that keep coming back.',
+    summary: 'The same tools as Free, with room for the moments that keep coming back.',
     includes: [
       'Everything in Free, with more of it every month',
-      'Reaction Interrupt, Before You Send, Challenge Me and Two Truths',
       allowanceLine('plus'),
-      'Outcome Feedback and an editable Relationship Playbook',
-      `One Soul conversation to try, up to ${ALLOWANCES.plus.soul} replies`,
+      timesMoreLine('plus', 'free'),
     ],
     allowances: ALLOWANCES.plus,
     soulTrialConversations: 1,
@@ -115,13 +132,12 @@ export const PLANS: Record<PlanId, Plan> = {
     id: 'soul',
     name: 'KooS Soul',
     priceCents: { monthly: 1299, yearly: 9999 },
-    summary: 'Everything in Plus, with Soul to talk to out loud.',
+    summary: 'Everything in Plus, with time to talk things through with Soul.',
     includes: [
       'Everything in Plus, with more of it every month',
       allowanceLine('soul'),
-      'Speak with Soul: voice reflection with a calm spoken reply',
-      `${ALLOWANCES.soul.soul} Soul replies a month`,
-      'A choice of three voices for Soul',
+      `${ALLOWANCES.soul.soul} spoken Soul replies a month`,
+      `About ${soulConversations('soul')} Soul conversations a month, not one to try`,
     ],
     allowances: ALLOWANCES.soul,
     soulTrialConversations: 0,

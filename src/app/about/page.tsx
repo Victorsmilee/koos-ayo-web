@@ -272,13 +272,14 @@ export default async function About() {
             }
           >
             <SectionEyebrow>Where this is</SectionEyebrow>
-            <SectionTitle>In development, in the open</SectionTitle>
+            <SectionTitle>Free to test, in the open</SectionTitle>
             <Prose>
               <p className="mt-5 text-lg leading-relaxed text-ink">
-                There is no product behind a sign in yet. What exists today is the
-                quiz and the research. Everything described on this site as
-                planned is exactly that, and we would rather say so than let a
-                well written page imply otherwise.
+                The KooS app is free to test during early access, open to
+                anyone at app.koos-ayo.com. What this website carries itself
+                is the quiz and the research. Everything described here as
+                planned for later is exactly that, and we would rather say so
+                than let a well written page imply otherwise.
               </p>
               <p className="mt-4 text-base leading-relaxed text-muted">
                 If you want to see where it is going, the{' '}

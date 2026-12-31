@@ -20,9 +20,23 @@ slightly wider line at the same size, which the 640px prose cap absorbs.
 
 ## The scale
 
+Audit F-55, 30 Dec 2026: this table named a "Page title" role at 32px mobile /
+48px desktop, and nothing on either site rendered that pair. The app's
+in-product page title is one size, 28px on every screen (Product Owner
+decision, `apps/app/tailwind.config.ts`'s `page-title` token, `requirements.md`
+row 9.7): pages used to carry the same kind of heading at 30px on a phone and
+36 or 48px on a desktop, a different size depending on screen width for no
+reason tied to the content, and 28px everywhere replaced that. This site's own
+hero headings (the home page, a guide, the privacy summary) are a different,
+larger display role with no single fixed size: each is tuned to its own
+layout, which is why no component here reads this table's old numbers either.
+The row below states the app's actual page-title size, the one value both
+`requirements.md` and this table can now agree on; a large marketing hero is
+sized in its own component, not from this row.
+
 | Role | Weight / size | Tracking |
 |---|---|---|
-| Page title | 700 · 32px mobile / 48px desktop | `-0.03em` |
+| Page title (in-product) | 700 · 28px, every screen | `-0.02em` |
 | Section heading | 700 · 24px / 30px | `-0.02em` |
 | Eyebrow | 600 · 12px · UPPERCASE · `accent` | `+0.08em` |
 | Question text | 600 · 17px | `-0.01em` |
