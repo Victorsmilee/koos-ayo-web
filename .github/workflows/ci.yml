@@ -16,7 +16,7 @@ jobs:
     name: types, tests, guards, build
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: 22
@@ -41,7 +41,7 @@ jobs:
     name: end to end
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: 22
@@ -94,7 +94,7 @@ jobs:
       PGPASSWORD: postgres
       PSQL: psql -h localhost -U postgres -v ON_ERROR_STOP=1
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # BYPASSRLS is not a detail. RLS is on with zero policies, so every role
       # is denied and the server writes only because its role bypasses RLS.
