@@ -243,9 +243,15 @@ export default function SiteHeader({
     >
       {/* A quiet line of its own above the bar on a desktop. The bar was
           already too full at 1024px: in Portuguese the language picker
-          covered the "More" menu, so the picker sits up here too. */}
-      <div className="mx-auto hidden max-w-content items-center justify-end gap-5 px-10 pb-1.5 lg:flex">
-        <LanguageSelector variant="desktop" />
+          covered the "More" menu, so the picker sits up here too. The theme
+          toggle moved up beside it at this width too, so the two "how this
+          page looks" controls sit together rather than the toggle living a
+          row away, down by the quiz CTA. */}
+      <div className="mx-auto hidden max-w-content items-center justify-end gap-3 px-10 pb-1.5 lg:flex">
+        <div className="flex items-center gap-2.5">
+          <LanguageSelector variant="desktop" />
+          <ThemeToggle />
+        </div>
         <AccountLinks
           from="header"
           className="flex items-center gap-5"
@@ -422,11 +428,16 @@ export default function SiteHeader({
               the menu button: at 320px it pushed the menu off-screen, which
               left a small phone with no navigation at all (FE-5, 23 Dec
               2026). The menu sheet carries the same picker, so nothing is
-              lost; the theme toggle stays because the sheet has none. */}
+              lost; the theme toggle stays here below lg because the sheet
+              has none. From lg up, both controls live in the quiet row
+              above instead, so this copy steps aside rather than doubling
+              it. */}
           <div className="hidden sm:block lg:hidden">
             <LanguageSelector variant="desktop" />
           </div>
-          <ThemeToggle />
+          <div className="lg:hidden">
+            <ThemeToggle />
+          </div>
 
           <Link
             href={quizHref}

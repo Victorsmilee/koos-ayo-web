@@ -112,6 +112,21 @@ test('a chosen theme survives a reload with no flash of the wrong one', async ({
   expect(await html.getAttribute('data-theme')).toBe(after)
 })
 
+test('on a desktop the theme toggle sits beside the language selector, not by the quiz CTA', async ({
+  page,
+}, testInfo) => {
+  // Product Owner feedback, 31 Dec 2026: the toggle used to live a row down,
+  // next to "Discover your pattern". It now shares the quiet row above with
+  // the language picker at this width, the two "how this page looks"
+  // controls together rather than apart.
+  test.skip(testInfo.project.name !== 'desktop', 'desktop header layout only')
+
+  await page.goto('/')
+  const quietRow = page.locator('header > div').first()
+  await expect(quietRow.getByRole('button', { name: /theme|light|dark|system/i })).toBeVisible()
+  await expect(quietRow.getByRole('button', { name: /language|EN/i }).first()).toBeVisible()
+})
+
 test('the privacy notice names the registered company as controller', async ({ page }) => {
   // INF-103, the change of controller on 27 Oct 2026. The published notice and
   // docs/gdpr/ropa.md in the private repo must name the same entity, because a
